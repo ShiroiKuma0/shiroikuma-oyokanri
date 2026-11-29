@@ -10,6 +10,62 @@ the pin · our build counter) and the pin carries the commit's **time** as well 
 syncs landing on one day still sort. Earlier versions used `customBaseVersionName+customBuildNumber`.
 Nothing already published is ever retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+139 — 2026-11-29
+
+Built on upstream App Manager **4.1.1**, commit `dc4154f4` (2026-11-03) — the base did not move.
+This release covers builds `+135` to `+139`. **It has not been checked on a device yet.**
+
+### Vetting an APK on a freshly installed phone
+
+- **The VirusTotal vetting dialog asks for all-files access before it reads the file.** On a
+  phone where that access was never granted, every vetting — and with it every install from the
+  dialog — ended in an empty frame and the raw message “Could not open file for reading:
+  file:///…apk”. The system's all-files screen now opens first, and the scan starts on return.
+- **Refused access is named.** The dialog closes with a message that says which access is
+  missing and where to allow it, in English and Japanese.
+- Only a request that names a file path is held up; a stored report from the history opens as
+  before.
+
+### The API-key dialog can be silenced
+
+- **“Don't show again” (今後は表示しない)** on the key dialog that opens by itself over the vetting
+  screen. Tick it and tap Cancel, and the dialog no longer opens by itself — meant for a phone
+  that is to stay without a VirusTotal key.
+- The **Set up VirusTotal** pill still opens the dialog on request, and saving a key lifts the
+  setting. The install button is unaffected.
+
+### The app is named 白い熊 応用管理 everywhere
+
+- **No text in the app says “App Manager” any more** — settings descriptions, notifications,
+  the lock screen prompt, pairing instructions, the disclaimer, the crash-report and
+  missing-signatures mail subjects, the permission note, the screen-time widget, and the update
+  history. This holds for English, Japanese and the 40 other languages.
+- Three languages that translated the name instead of keeping it (Hindi, Persian, Spanish of
+  Spain) still carry their translated form.
+- Left on purpose: the `AppManager` directory on shared storage and the two texts that quote
+  it — it is the real directory that holds the backups — and the name the app presents when
+  pairing over wireless debugging.
+
+### The About screen
+
+- **Source code** shows this repository and its releases page, nothing else.
+- **Get help** opens this repository's issues.
+- The upstream author line under the app name, the **Community** row and the **Website** row
+  are removed.
+- **The upstream copyright notice now sits in the License row**, below the GPL link:
+  “© 2020–2026 Muntashir Al-Islam”. The disclaimer dialog no longer carries it as a footer.
+- Upstream's funding-campaign notice in Settings is never shown.
+
+### The user manual is no longer bundled
+
+- Upstream's manual left the package, together with its About row and its entry in the main
+  menu. The APK is about 0.5 MB smaller.
+
+### Artefact
+
+- `shiroikuma-oyokanri_4.1.1+2026-11-03.19-47.gdc4154f4+139_arm64-v8a.apk` — signed release,
+  `arm64-v8a`.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+134 — 2026-11-27
 
 Built on upstream App Manager **4.1.1**, commit `dc4154f4` (2026-11-03) — the base did not move.
