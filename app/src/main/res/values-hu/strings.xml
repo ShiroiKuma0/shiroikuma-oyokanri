@@ -196,8 +196,8 @@
     <string name="pref_app_theme">App téma</string>
     <string name="long_integer_value">Hosszú egész érték</string>
     <string name="delete">Törlés</string>
-    <string name="pref_export_msg">Blokkoló szabályok exportálása -amit az App Manager konfigurált- a külső tárhelybe.</string>
-    <string name="pref_import_msg">Előzőleg az App Managerből exportált blokkoló szabályok importálása.</string>
+    <string name="pref_export_msg">Blokkoló szabályok exportálása -amit az 白い熊 応用管理 konfigurált- a külső tárhelybe.</string>
+    <string name="pref_import_msg">Előzőleg az 白い熊 応用管理ből exportált blokkoló szabályok importálása.</string>
     <string name="user_with_id">Felhasználó: <xliff:g id="user_id" example="0">%1$d</xliff:g></string>
     <string name="failed_to_uninstall_app">Eltávolítás sikertelen</string>
     <string name="failed_to_deny_dangerous_app_ops">Nem sikerült visszavonni minden veszélyes app oppot</string>
@@ -236,7 +236,7 @@
     <string name="export_failed">Nem sikerült exportálni!</string>
     <string name="touchscreen">Érintőképernyő</string>
     <string name="battery_mode">Akkumlátor mód</string>
-    <string name="pref_about_msg">App Manager verzió, licensz, alkotók, stb.</string>
+    <string name="pref_about_msg">白い熊 応用管理 verzió, licensz, alkotók, stb.</string>
     <string name="day">Nappali</string>
     <string name="night">Éjszakai</string>
     <string name="sort_by_denied_app_ops">Először tagadva</string>
@@ -246,10 +246,7 @@
     <string name="block_trackers">Trekkerek blokkolása</string>
     <string name="sort_by_permission_names">Engedély neve</string>
     <string name="sort_by_component_name">Komponens neve</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • 
-\n<a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="block_unblock_trackers_description">A hirdetések és trekkerek blokkolása és engedélyezése minden telepített appban</string>
-    <string name="community_links"><a href="https://t.me/AppManagerChannel">Telegram csatorna</a> • <a href="https://twitter.com/AppManagerNews">Twitter</a></string>
     <string name="block_components_dots">Komponensek blokkolása…</string>
     <string name="usage_today">Ma</string>
     <string name="app_signing_signatures">Aláírások</string>

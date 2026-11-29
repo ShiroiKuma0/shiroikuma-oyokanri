@@ -49,8 +49,24 @@ public final class VtApiKeyDialog {
         prompt(activity, null, onSaved);
     }
 
+    /**
+     * Fork (白い熊, +136): the prompt a screen opens <em>by itself</em> because a scan is parked for
+     * a key. It carries a “Don't show again” box, honoured on Cancel, and is not shown at all once
+     * that was ticked. A prompt the user asks for (the Set up pill, Settings) goes through
+     * {@link #prompt} and always opens; saving a key lifts the suppression.
+     */
+    public static void promptUnasked(@NonNull Activity activity, @Nullable OnSaved onSaved) {
+        if (Prefs.VirusTotal.keyPromptSuppressed()) return;
+        prompt(activity, null, onSaved, true);
+    }
+
     public static void prompt(@NonNull Activity activity, @Nullable CharSequence reason,
                               @Nullable OnSaved onSaved) {
+        prompt(activity, reason, onSaved, false);
+    }
+
+    private static void prompt(@NonNull Activity activity, @Nullable CharSequence reason,
+                               @Nullable OnSaved onSaved, boolean unasked) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         CharSequence helper = reason != null ? reason
                 : activity.getText(R.string.vt_apikey_dialog_helper);
@@ -61,11 +77,14 @@ public final class VtApiKeyDialog {
                 .setInputTypeface(Typeface.MONOSPACE)
                 .setInputInputType(InputType.TYPE_CLASS_TEXT)
                 .setInputImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfoCompat.IME_FLAG_NO_PERSONALIZED_LEARNING)
-                .setNegativeButton(R.string.cancel, null)
+                .setCheckboxLabel(unasked ? R.string.vt_apikey_dont_show_again : 0)
+                .setNegativeButton(R.string.cancel, (dialog, which, inputText, isChecked) -> {
+                    if (unasked && isChecked) Prefs.VirusTotal.setKeyPromptSuppressed(true);
+                })
                 .setNeutralButton(R.string.vt_apikey_get, (dialog, which, inputText, isChecked) -> {
                     openSignup(activity);
                     // Reopen so the entered text and the intent are not lost.
-                    prompt(activity, reason, onSaved);
+                    prompt(activity, reason, onSaved, unasked);
                 })
                 .setPositiveButton(R.string.save, (dialog, which, inputText, isChecked) -> {
                     String key = inputText != null ? inputText.toString().trim() : "";
@@ -114,6 +133,7 @@ public final class VtApiKeyDialog {
 
     private static void save(@NonNull Activity activity, @NonNull String key) {
         Prefs.VirusTotal.setApiKey(key);
+        Prefs.VirusTotal.setKeyPromptSuppressed(false);
         // Item 10: saving a key enables what the VirusTotal feature check requires, so a stored key
         // never leaves the scan silently unavailable.
         FeatureController fc = FeatureController.getInstance();

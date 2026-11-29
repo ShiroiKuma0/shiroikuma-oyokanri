@@ -302,7 +302,6 @@
     </plurals>
     <string name="sort_by_denied_app_ops">우선 거부</string>
     <string name="source_code">소스 코드</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram 채널</a> • <a href="https://twitter.com/AppManagerNews">트위터</a></string>
     <string name="pref_import_existing">기존 규칙 가져오기</string>
     <string name="block_unblock_trackers_description">설치된 모든 앱에서 광고 및 트래킹 구성 요소 차단 또는 차단 해제</string>
     <string name="deny_app_ops_description">다음 상수값으로 식별되는 앱 작업 모드 설정하기, <tt>63</tt> 또는 <tt>RUN_IN_BACKGROUND</tt></string>
@@ -475,7 +474,6 @@
     <string name="orientation_unspecified">지정되지 않음</string>
     <string name="pref_backup_volume_msg">백업이 저장될 볼륨 또는 디스크를 선택하십시오.</string>
     <string name="launch_mode_single_task">단일 작업</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">깃허브</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="orientation_full_sensor">전체 센서</string>
     <string name="orientation_full_user">전체 사용자</string>
     <string name="orientation_no_sensor">센서 없음</string>
@@ -506,7 +504,7 @@
     <string name="open_as_video">비디오</string>
     <string name="on_unfreeze_open_application">고정 해제 후 앱 열기</string>
     <string name="suspend_app_description">이것은 가장 약한 고정 방법입니다. 중지된 앱이 홈 화면에 계속 나타날 수 있지만 회색으로 표시되어 실행할 수 없습니다.</string>
-    <string name="pref_reload_apps_msg">예기치 않은 동작이 발생할 경우 App Manager 데이터베이스에 저장된 앱 목록을 다시 로드합니다.</string>
+    <string name="pref_reload_apps_msg">예기치 않은 동작이 발생할 경우 白い熊 応用管理 데이터베이스에 저장된 앱 목록을 다시 로드합니다.</string>
     <string name="pref_saved_apk_name_format_msg">APK 파일을 저장할 때 이름을 지정하는 데 사용되는 형식입니다.</string>
     <string name="file_modified_are_you_sure">파일이 수정되었습니다. 모든 변경 사항을 취소하고 종료하시겠습니까\?</string>
     <string name="failed_to_enable_magisk_deny_list">Magisk 거부 목록을 사용하도록 설정할 수 없습니다</string>
@@ -587,7 +585,7 @@
     <string name="backup_apps_cannot_be_restored">다음 앱은 기본 백업이 없으므로 복원할 수 없습니다:</string>
     <string name="backup_apps_cannot_be_backed_up">다음 앱이 설치되어 있지 않으므로 백업할 수 없습니다:</string>
     <string name="restart_device">장치 재시작</string>
-    <string name="import_backups_warning_delete_backups_after_import">백업을 App Manager로 가져온 후 삭제하시겠습니까\? 각 백업은 성공적으로 가져온 후에 개별적으로 삭제됩니다. 확실하지 않으면 <b>아니오</b>를 선택하십시오.</string>
+    <string name="import_backups_warning_delete_backups_after_import">백업을 白い熊 応用管理로 가져온 후 삭제하시겠습니까\? 각 백업은 성공적으로 가져온 후에 개별적으로 삭제됩니다. 확실하지 않으면 <b>아니오</b>를 선택하십시오.</string>
     <string name="pref_sign_apk_no_signing_key">서명 키 없음</string>
     <string name="failed_to_freeze"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g>.를 중지할 수 없습니다.</string>
     <string name="failed_to_unfreeze"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g>를 해제할 수 없습니다.</string>
@@ -615,11 +613,11 @@
     <string name="pref_advanced_pref">사용자, APK 이름 형식, 병렬 실행 등.</string>
     <string name="pref_version_changelog">버전/변경된로그</string>
     <string name="vt_failed">VirusTotal: 실패</string>
-    <string name="vt_disclaimer">VirusTotal 및 해당 로고는 Chronicle LLC의 상표입니다. App Manager(API 클라이언트)와 작성자는 사용자가 VirusTotal로 전송할 수 있는 데이터에 대해 책임지지 않습니다.</string>
+    <string name="vt_disclaimer">VirusTotal 및 해당 로고는 Chronicle LLC의 상표입니다. 白い熊 応用管理(API 클라이언트)와 작성자는 사용자가 VirusTotal로 전송할 수 있는 데이터에 대해 책임지지 않습니다.</string>
     <string name="notice">공지</string>
     <string name="pref_display_changes_msg">버전, 추적기, 구성 요소, 권한, 서명, SDK 등의 변경 사항을 버전 제어 방식으로 표시합니다.</string>
     <string name="pref_rules_msg">즉각적인 차단, 규칙 가져오기/내보내기/제거 등.</string>
-    <string name="notice_saf">볼륨과 달리 선택한 디렉터리는 저장된 APK 및 백업을 포함하여 App Manager와 관련된 모든 파일을 저장하는 데 사용됩니다. SAF(Storage Access Framework)는 매우 느리므로 다른 옵션을 사용할 수 없는 경우에만 이 옵션을 사용해야 합니다.</string>
+    <string name="notice_saf">볼륨과 달리 선택한 디렉터리는 저장된 APK 및 백업을 포함하여 白い熊 応用管理와 관련된 모든 파일을 저장하는 데 사용됩니다. SAF(Storage Access Framework)는 매우 느리므로 다른 옵션을 사용할 수 없는 경우에만 이 옵션을 사용해야 합니다.</string>
     <string name="keystore_pass_cannot_be_empty">KeyStore 암호는 비워 둘 수 없습니다.</string>
     <string name="filter_choice">검색 기준</string>
     <string name="log_saved">로그가 저장되었습니다.</string>
@@ -642,7 +640,7 @@
     <string name="pref_log_viewer_msg">로그 표시 방법을 구성합니다.</string>
     <string name="restart_log_viewer_to_see_changes">로그 뷰어 창을 다시 시작하여 변경 내용을 확인합니다.</string>
     <string name="filename">파일이름</string>
-    <string name="screen_lock_msg">Android 화면 잠금을 사용하여 App Manager 잠금</string>
+    <string name="screen_lock_msg">Android 화면 잠금을 사용하여 白い熊 応用管理 잠금</string>
     <string name="battery_optimization">배터리 최적화</string>
     <string name="has_net_policy">넷 정책</string>
     <string name="initializing">초기화중…</string>
@@ -737,7 +735,7 @@
     <string name="storage">저장소</string>
     <string name="netpolicy_reject_background_data">백그라운드 데이터 거부</string>
     <string name="process_id">프로세스 ID</string>
-    <string name="pref_vt_apikey_description">API 키를 사용하면 App Manager가 APK 파일을 VirusTotal에 업로드하고 보고서를 가져올 수 있습니다. API 키를 무료로 받으려면 https://virustotal.com에서 가입하십시오.</string>
+    <string name="pref_vt_apikey_description">API 키를 사용하면 白い熊 応用管理가 APK 파일을 VirusTotal에 업로드하고 보고서를 가져올 수 있습니다. API 키를 무료로 받으려면 https://virustotal.com에서 가입하십시오.</string>
     <string name="notification_title">로그 기록 진행 중</string>
     <string name="open_developer_options_page">Android 설정에서 개발자 옵션 페이지 열기</string>
     <string name="paste">복사</string>
@@ -765,7 +763,7 @@
     <string name="ssaid_info">SSAID(<tt>Settings.Secure.ANDROID_아이디(ID)</tt>는 안드로이드 8 오레오 이후의 각 앱에 할당된 장치 식별자이다. 사용자를 추적하기 위해 앱에서 널리 사용된다.</string>
     <string name="change_backup_volume">볼륨 변경</string>
     <string name="failed_to_block_trackers">추적기를 차단할 수 없습니다</string>
-    <string name="keystore_password_info">다음은 App Manager KeyStore 암호입니다. App Manager KeyStore를 백업/복원하려면 안전한 장소에 보관하십시오. <b>이 메시지는 다시 표시되지 않습니다.</b></string>
+    <string name="keystore_password_info">다음은 白い熊 応用管理 KeyStore 암호입니다. 白い熊 応用管理 KeyStore를 백업/복원하려면 안전한 장소에 보관하십시오. <b>이 메시지는 다시 표시되지 않습니다.</b></string>
     <string name="netpolicy_reject_vpn_data">VPN 데이터 거부</string>
     <string name="replace">대체</string>
     <string name="running_services_logcat_hint">항목을 클릭하여 해당 프로세스 ID를 기본 필터로 사용하여 로그 뷰어를 엽니다.</string>
@@ -787,7 +785,7 @@
     <string name="pref_default_blocking_method_description">차단 방법을 선택할 수 있는 옵션이 없는 위치에서 기본적으로 사용할 방법입니다.</string>
     <string name="generate_key">생성</string>
     <string name="memory_chart_info">● %1$s 어플리케이션 ● %2$s 캐시됨 ● %3$s 버퍼 ● %4$s 사용가능</string>
-    <string name="backup_volume_dialog_description">접두사가 <tt>/tree</tt>인 볼륨은 SAF(Storage Access Framework)를 사용하여 선택한 폴더입니다. 이러한 폴더를 제외한 App Manager의 기본 디렉터리는 <tt>AppManager</tt>라는 하위 폴더입니다.</string>
+    <string name="backup_volume_dialog_description">접두사가 <tt>/tree</tt>인 볼륨은 SAF(Storage Access Framework)를 사용하여 선택한 폴더입니다. 이러한 폴더를 제외한 白い熊 応用管理의 기본 디렉터리는 <tt>AppManager</tt>라는 하위 폴더입니다.</string>
     <string name="backup_volume_unavailable_warning">선택한 백업 볼륨을 현재 사용할 수 없습니다. 외부 저장소에 있는 경우 삽입하거나 백업 볼륨을 변경하십시오.</string>
     <string name="adb_connect_port_number_description">포트 번호는 <b> 아래에 있습니다.<b>장치 이름</b> 섹션 바로 아래의 IP 주소 &amp; 포트 </b> 섹션입니다.</string>
     <string name="paired_successfully">연결됨.</string>
@@ -998,7 +996,7 @@
     <string name="vendor">판매 회사</string>
     <string name="unlock_app_manager">앱 관리자 잠금 해제</string>
     <string name="select_user">사용자 선택</string>
-    <string name="backup_rules_description">App Manager 내에서 설정된 백업 규칙입니다. <font fgcolor="ff0000">권한에 따라 일부 규칙은 복원되지 않을 수 있습니다.</font> </string>
+    <string name="backup_rules_description">白い熊 応用管理 내에서 설정된 백업 규칙입니다. <font fgcolor="ff0000">권한에 따라 일부 규칙은 복원되지 않을 수 있습니다.</font> </string>
     <string name="redo_existing_backups_msg">이전 백업이 있는 설치된 앱에 대해 백업을 다시 실행합니다.</string>
     <string name="magisk_hide_enabled">MagiskHide</string>
     <string name="security_providers">보안 제공업체</string>
@@ -1044,7 +1042,7 @@
     <string name="install_location_internal_only">내부 전용</string>
     <string name="v4_scheme">v4 방식(Android 11 이후)</string>
     <string name="input_keystore_pass">KeyStore 암호 입력</string>
-    <string name="input_keystore_pass_description">App Manager KeyStore 암호를 입력합니다. 처음 보는 경우 암호 생성기를 사용하여 암호를 생성하고 여기에 암호를 삽입하기 전에 안전한 장소에 저장하십시오.</string>
+    <string name="input_keystore_pass_description">白い熊 応用管理 KeyStore 암호를 입력합니다. 처음 보는 경우 암호 생성기를 사용하여 암호를 생성하고 여기에 암호를 삽입하기 전에 안전한 장소에 저장하십시오.</string>
     <string name="input_keystore_pass_msg">KeyStore 암호를 입력하려면 여기를 누르십시오</string>
     <string name="encryption">암호화</string>
     <string name="none">없음</string>
@@ -1127,7 +1125,7 @@
     <string name="apps">앱</string>
     <string name="filter_apps">앱</string>
     <string name="sort_by_process_name">프로세스 이름</string>
-    <string name="allow_open_pgp_operation">App Manager가 OpenPGP를 사용하도록 허용</string>
+    <string name="allow_open_pgp_operation">白い熊 応用管理가 OpenPGP를 사용하도록 허용</string>
     <string name="sort_by_apps_first">앱 우선</string>
     <string name="expiry_date">유통기한</string>
     <string name="expired">만료</string>
@@ -1168,8 +1166,8 @@
     <string name="issued_date">발행일</string>
     <string name="issuer">발행자</string>
     <string name="scanner">스캐너</string>
-    <string name="view_missing_signatures">App Manager의 라이브러리 데이터베이스에 아직 저장되지 않은 서명을 보거나 보내려면 누르십시오.</string>
-    <string name="am_crashed">App Manager이 충돌이 발생했습니다</string>
+    <string name="view_missing_signatures">白い熊 応用管理의 라이브러리 데이터베이스에 아직 저장되지 않은 서명을 보거나 보내려면 누르십시오.</string>
+    <string name="am_crashed">白い熊 応用管理이 충돌이 발생했습니다</string>
     <string name="file_change_open_with">연결 프로그램 변경</string>
     <string name="sort_by_filename">이름</string>
     <string name="app_manager_build_expired">업데이트 필요</string>
@@ -1179,11 +1177,11 @@
     <string name="app_manager_build_expired_message">디바이스와 데이터의 안전을 위해, 이 앱 버전이 만료되었습니다. 계속 사용하려면 업데이트해야 합니다. 업데이트가 불가능하다면 앱을 제거하세요.</string>
     <string name="calculating_file_size">크기 계산 중…</string>
     <string name="export_option_xml">XML</string>
-    <string name="grant_overlay_permission_message">App Manager가 다른 앱 위에 표시하도록 허용해 주세요</string>
+    <string name="grant_overlay_permission_message">白い熊 応用管理가 다른 앱 위에 표시하도록 허용해 주세요</string>
     <string name="line_separator">개행 문자</string>
     <string name="block_unblock_components_dots">구성 요소 차단/해제…</string>
     <string name="unblock_components_dots">구성 요소 차단 해제…</string>
-    <string name="app_manager_build_expiring_soon_warning">이 App Manager 버전은 곧 만료됩니다. 최신 버전으로 업데이트해주세요.</string>
+    <string name="app_manager_build_expiring_soon_warning">이 白い熊 応用管理 버전은 곧 만료됩니다. 최신 버전으로 업데이트해주세요.</string>
     <string name="grant_required_permission">필요한 권한 부여하기</string>
     <string name="optimize_option_force_dexopt">Dex 최적화 수행하기</string>
     <string name="title_perform_runtime_optimization_to_apps">ART 최적화 수행하기</string>

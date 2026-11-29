@@ -197,7 +197,7 @@
     <string name="third_party">Thư viện và biểu tượng bên thứ ba</string>
     <string name="tracker_details">Chi tiết trình theo dõi</string>
     <string name="version">Phiên bản</string>
-    <string name="pref_about_msg">Phiên bản App Manager, giấy phép, ghi nhận, v.v.</string>
+    <string name="pref_about_msg">Phiên bản 白い熊 応用管理, giấy phép, ghi nhận, v.v.</string>
     <string name="apply">Áp dụng</string>
     <string name="select_theme">Chủ đề</string>
     <string name="night">Đêm</string>
@@ -205,8 +205,8 @@
     <string name="battery_mode">Chế độ pin</string>
     <string name="follow_system">Theo hệ thống</string>
     <string name="pref_app_theme">Chủ đề ứng dụng</string>
-    <string name="pref_import_msg">Nhập các quy tắc chặn đã được xuất trước từ App Manager.</string>
-    <string name="pref_export_msg">Xuất các quy tắc chặn đã thiết lập trong App Manager ra bộ nhớ ngoài.</string>
+    <string name="pref_import_msg">Nhập các quy tắc chặn đã được xuất trước từ 白い熊 応用管理.</string>
+    <string name="pref_export_msg">Xuất các quy tắc chặn đã thiết lập trong 白い熊 応用管理 ra bộ nhớ ngoài.</string>
     <string name="touchscreen">Màn hình cảm ứng</string>
     <string name="navigation">Điều hướng</string>
     <string name="keyboard_type">Loại bàn phím</string>
@@ -421,7 +421,7 @@
     <string name="expiry_date_cannot_be_empty">Ngày hết hạn không thể trống.</string>
     <string name="signing_key">Mã ký</string>
     <string name="app_signing_signatures">Chữ ký</string>
-    <string name="backup_rules_description">Sao lưu các quy tắc được định cấu hình trong App Manager. <font fgcolor="#ff0000">Tùy thuộc vào quyền, không phải tất cả quy tắc đều có thể được áp dụng lại trong quá trình khôi phục.</font></string>
+    <string name="backup_rules_description">Sao lưu các quy tắc được định cấu hình trong 白い熊 応用管理. <font fgcolor="#ff0000">Tùy thuộc vào quyền, không phải tất cả quy tắc đều có thể được áp dụng lại trong quá trình khôi phục.</font></string>
     <string name="backup_extras_description">Sao lưu các quyền của ứng dụng, các tùy chọn tiết kiệm pin và sử dụng dữ liệu, trạng thái MagiskHide, SSAID, v.v. <font fgcolor="#ff0000">Tùy thuộc vào các quyền, không phải tất cả các tính năng bổ sung đều có thể được khôi phục.</font></string>
     <string name="backup_extras">Bổ sung</string>
     <string name="backup_cache_description">Sao lưu các thư mục <b>cache</b>, <b>no_cache</b> và <b>no_backup</b>.</string>
@@ -535,7 +535,7 @@
     <string name="only_works_in_root_or_adb_mode">Chỉ hoạt động trong chế độ root hoặc ADB</string>
     <string name="input_app_ops_description_profile">Nhập tên hoạt động ứng dụng và/hoặc hằng số có dấu cách, vd: <tt>WAKE_LOCK 63 72 CAMERA</tt>, v.v. Sử dụng <tt>*</tt> để áp dụng cho tất cả hoạt động ứng dụng đã thiết lập.</string>
     <string name="deny_app_ops_description">Đặt một chế độ cho hoạt động ứng dụng được nhận dạng bởi các giá trị hằng số, vd: <tt>63</tt> hoặc <tt>RUN_IN_BACKGROUND</tt></string>
-    <string name="pref_import_existing_msg">Thêm các thành phần bị các ứng dụng khác tắt vào App Manager. Hãy cẩn thận khi sử dụng công cụ này vì có thể có nhiều mục dương tính sai. Chỉ chọn các ứng dụng mà bạn chắc chắn về chúng.</string>
+    <string name="pref_import_existing_msg">Thêm các thành phần bị các ứng dụng khác tắt vào 白い熊 応用管理. Hãy cẩn thận khi sử dụng công cụ này vì có thể có nhiều mục dương tính sai. Chỉ chọn các ứng dụng mà bạn chắc chắn về chúng.</string>
     <string name="pref_import_existing">Nhập các quy tắc đang tồn tại</string>
     <string name="backup_skip_signature_checks_description">Khôi phục các bản sao lưu xác minh mã kiểm tra thất bại hoặc có chữ ký APK khác với các bản sao lưu trước của chúng.</string>
     <string name="backup_multiple_description">Tạo một bản sao lưu <i>được đặt tên</i> riêng thay vì bản sao lưu cơ sở.</string>
@@ -577,7 +577,7 @@
     <string name="input_keystore_alias_pass_description">Nhập mật khẩu cho bí danh <b>%1$s</b>. Bạn có thể để trống nếu mật khẩu y hệt như mật khẩu KeyStore.</string>
     <string name="input_keystore_alias_pass">Mật khẩu cho bí danh <b>%1$s</b></string>
     <string name="input_keystore_pass_msg">Nhấn vào đây để nhập mật khẩu KeyStore</string>
-    <string name="input_keystore_pass_description">Nhập mật khẩu KeyStore của App Manager. Nếu bạn đang thấy điều này lần đầu tiên, hãy vui lòng sử dụng một trình tạo mật khẩu để tạo một mật khẩu và lưu nó trong một nơi bảo mật trước khi chèn nó vào đây.</string>
+    <string name="input_keystore_pass_description">Nhập mật khẩu KeyStore của 白い熊 応用管理. Nếu bạn đang thấy điều này lần đầu tiên, hãy vui lòng sử dụng một trình tạo mật khẩu để tạo một mật khẩu và lưu nó trong một nơi bảo mật trước khi chèn nó vào đây.</string>
     <string name="input_keystore_pass">Nhập mật khẩu KeyStore</string>
     <string name="splits">Tách</string>
     <string name="source_stamp_verified">SourceStamp đã được xác minh.</string>
@@ -591,7 +591,6 @@
     <string name="pref_apk_signing_msg">Đặt đề án chữ ký, mã ký tùy chỉnh, v.v.</string>
     <string name="apk_signing">Ký APK</string>
     <string name="app_signing_signature_schemes">Đề án chữ ký</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="key_name_cannot_be_null">Tên mã không thể trống</string>
     <string name="key_name">Tên mã</string>
     <string name="boolean_value">Giá trị sự thật</string>
@@ -624,7 +623,7 @@
     <string name="failed">Thất bại</string>
     <string name="confirm_import_keystore">Bạn có chắc bạn muốn thay thế KeyStore đang tồn tại không\? Hành động này không thể được hoàn tác.</string>
     <string name="import_keystore">Nhập KeyStore</string>
-    <string name="pref_import_export_keystore_msg">Nhập/xuất Bouncy Castle KeyStore (BKS) được App Manager sử dụng nội bộ.</string>
+    <string name="pref_import_export_keystore_msg">Nhập/xuất Bouncy Castle KeyStore (BKS) được 白い熊 応用管理 sử dụng nội bộ.</string>
     <string name="pref_import_export_keystore">Nhập/xuất KeyStore</string>
     <string name="latest_backup">Bản sao lưu mới nhất</string>
     <string name="gz_bz2_compressed">Đã nén %1$s</string>
@@ -745,11 +744,11 @@
     <string name="invalid_rsa_key_size">Kích cỡ mã khoá không hợp lệ cho mã hoá RSA. Kích cỡ mã khoá có thể là 1024, 2048 hoặc 4096 bit.</string>
     <string name="crypto_key_size">Kích cỡ mã khoá</string>
     <string name="invalid_aes_key_size">Kích cỡ mã khoá không hợp lệ cho mã hoá AES. Kích cỡ mã khoá có thể là 128 hoặc 256 bit.</string>
-    <string name="failed_to_initialize_key_store">Không thể khởi tạo KeyStore của App Manager.</string>
+    <string name="failed_to_initialize_key_store">Không thể khởi tạo KeyStore của 白い熊 応用管理.</string>
     <string name="failed_to_save_key">Không thể lưu mã khoá.</string>
     <string name="generate_key">Tạo</string>
     <string name="last_actions">Những hành động cuối</string>
-    <string name="pref_enable_disable_features_msg">Bật hoặc tắt các tính năng trong App Manager.</string>
+    <string name="pref_enable_disable_features_msg">Bật hoặc tắt các tính năng trong 白い熊 応用管理.</string>
     <string name="ssaid_info">SSAID (<tt>Settings.Secure.ANDROID_ID</tt>) là một mã nhận dạng thiết bị được phân cho mỗi ứng dụng (từ Android 8 \"Oreo\" trở đi). Nó được các ứng dụng sử dụng rộng rãi để theo dõi người dùng.</string>
     <string name="ssaid">SSAID</string>
     <string name="add_to_profile">Thêm vào hồ sơ</string>
@@ -769,9 +768,9 @@
     <string name="type_int_array">Mảng số nguyên</string>
     <string name="type_component_name">Tên thành phần</string>
     <string name="type_null">Không có giá trị</string>
-    <string name="screen_lock_msg">Khoá App Manager bằng khoá màn hình của Android</string>
+    <string name="screen_lock_msg">Khoá 白い熊 応用管理 bằng khoá màn hình của Android</string>
     <string name="screen_lock">Khoá màn hình</string>
-    <string name="unlock_app_manager">Mở khoá App Manager</string>
+    <string name="unlock_app_manager">Mở khoá 白い熊 応用管理</string>
     <string name="sd_card">Thẻ SD</string>
     <string name="external_storage">Bộ nhớ ngoài</string>
     <string name="internal_storage">Bộ nhớ trong</string>
@@ -827,7 +826,7 @@
     <string name="select_apk">Chọn APK</string>
     <string name="send_crash_report">Gửi báo cáo dừng đột ngột</string>
     <string name="tap_to_submit_crash_report">Nhấn để gửi đi báo cáo dừng đột ngột.</string>
-    <string name="am_crashed">App Manager vừa bị dừng đột ngột</string>
+    <string name="am_crashed">白い熊 応用管理 vừa bị dừng đột ngột</string>
     <string name="un_apkm">UnApkm</string>
     <string name="in_progress">Đang thực hiện</string>
     <string name="conversion_failed">Chuyển đổi thất bại.</string>
@@ -853,9 +852,9 @@
     <string name="failed_to_uninstall_updates">Không thể gỡ cài đặt các bản cập nhật của <xliff:g id="app_name" example="App Manager">%1$s</xliff:g>.</string>
     <string name="update_uninstalled_successfully">Các bản cập nhật của <xliff:g id="app_name" example="App Manager">%1$s</xliff:g> đã được gỡ cài đặt.</string>
     <string name="uninstall_updates">Gỡ cài đặt các bản cập nhật</string>
-    <string name="allow_open_pgp_operation">Nhấn để cho phép App Manager sử dụng OpenPGP</string>
+    <string name="allow_open_pgp_operation">Nhấn để cho phép 白い熊 応用管理 sử dụng OpenPGP</string>
     <string name="confirm_installation">Xác nhận cài đặt</string>
-    <string name="view_missing_signatures">Nhấn để xem hoặc gửi đi các chữ ký chưa có trong cơ sở dữ liệu các thư viện của App Manager.</string>
+    <string name="view_missing_signatures">Nhấn để xem hoặc gửi đi các chữ ký chưa có trong cơ sở dữ liệu các thư viện của 白い熊 応用管理.</string>
     <string name="tap_to_see_details">Nhấn để xem chi tiết</string>
     <string name="lib_details">Chi tiết thư viện</string>
     <string name="backup_obb_media">OBB và Phương tiện</string>
@@ -968,18 +967,18 @@
     <string name="help_app_ops_tab">Nhấn vào một mục để <b>cho phép</b> hoặc <b>bỏ qua</b> nó. Nhấn giữ một mục để thấy các chế độ được hỗ trợ khác.</string>
     <string name="saved_filters">Bộ lọc đã lưu</string>
     <string name="permission_flags">Thuộc tính quyền</string>
-    <string name="pref_selected_users_msg">Giới hạn App Manager chỉ hoạt động với những người dùng đã chọn.</string>
+    <string name="pref_selected_users_msg">Giới hạn 白い熊 応用管理 chỉ hoạt động với những người dùng đã chọn.</string>
     <string name="pref_selected_users">Người dùng đã chọn</string>
     <string name="error_with_details">Lỗi: %s</string>
     <string name="files">Tệp</string>
     <string name="storage">Bộ nhớ</string>
-    <string name="notice_saf">Không giống các kho, thư mục được chọn sẽ được sử dụng để lưu trữ tất cả tệp liên quan đến App Manager, bao gồm cả các tệp APK đã lưu và các bản sao lưu. Storage Access Framework (SAF) rất là chậm, do đó bạn chỉ nên sử dụng tùy chọn này khi những tùy chọn khác không thể sử dụng được.</string>
+    <string name="notice_saf">Không giống các kho, thư mục được chọn sẽ được sử dụng để lưu trữ tất cả tệp liên quan đến 白い熊 応用管理, bao gồm cả các tệp APK đã lưu và các bản sao lưu. Storage Access Framework (SAF) rất là chậm, do đó bạn chỉ nên sử dụng tùy chọn này khi những tùy chọn khác không thể sử dụng được.</string>
     <string name="notice">Thông báo</string>
     <string name="paired_successfully">Đã ghép đôi.</string>
     <string name="adb_pair">Ghép đôi</string>
     <string name="invalid_password">Mật khẩu không hợp lệ, hãy thử lại.</string>
     <string name="keystore_pass_cannot_be_empty">Mật khẩu KeyStore không thể trống.</string>
-    <string name="keystore_password_info">Đây là mật khẩu KeyStore của App Manager. Vui lòng lưu trữ nó ở một nơi bảo mật nếu bạn có kế hoạch sao lưu/khôi phục KeyStore của App Manager. <b>Thông báo này sẽ không được hiển thị lại.</b></string>
+    <string name="keystore_password_info">Đây là mật khẩu KeyStore của 白い熊 応用管理. Vui lòng lưu trữ nó ở một nơi bảo mật nếu bạn có kế hoạch sao lưu/khôi phục KeyStore của 白い熊 応用管理. <b>Thông báo này sẽ không được hiển thị lại.</b></string>
     <string name="running_services_logcat_hint">Nhấn vào một mục để mở trình xem nhật ký với ID tiến trình tương ứng là bộ lọc mặc định.</string>
     <string name="pid">ID tiến trình</string>
     <plurals name="pref_thread_count_msg">
@@ -991,7 +990,7 @@
     <string name="type_uri_array">Mảng các URI</string>
     <string name="pref_always_on_background_msg">Luôn cài đặt ứng dụng trong nền và hiển thị thông báo khi hoàn tất.</string>
     <string name="pref_always_on_background">Cài đặt trong nền</string>
-    <string name="pref_block_trackers_msg">Chặn các thành phần theo dõi sau khi cài đặt một ứng dụng bằng App Manager.</string>
+    <string name="pref_block_trackers_msg">Chặn các thành phần theo dõi sau khi cài đặt một ứng dụng bằng 白い熊 応用管理.</string>
     <string name="next">Tiếp</string>
     <string name="installer_app_installed">Đã cài đặt ứng dụng</string>
     <string name="staging_apk_files">Đang chuẩn bị…</string>
@@ -1002,7 +1001,7 @@
     <string name="paste">Dán</string>
     <string name="set_package_name_first">Hãy đặt tên gói trước tiên!</string>
     <string name="identifier">Định danh</string>
-    <string name="backup_volume_dialog_description">Các kho có tiền tố <tt>/tree</tt> là các thư mục được chọn bằng Storage Access Framework (SAF). Trừ các thư mục đó ra, thư mục mặc định của App Manager là một thư mục con có tên là <tt>AppManager</tt>.</string>
+    <string name="backup_volume_dialog_description">Các kho có tiền tố <tt>/tree</tt> là các thư mục được chọn bằng Storage Access Framework (SAF). Trừ các thư mục đó ra, thư mục mặc định của 白い熊 応用管理 là một thư mục con có tên là <tt>AppManager</tt>.</string>
     <string name="second_degree_tracker_note">Tiền tố ² có nghĩa là trình theo dõi đang ở trong <a href="https://etip.exodus-privacy.eu.org/">danh sách chờ của ETIP</a>, vd: việc chúng có phải là trình theo dõi thật hay không vẫn đang được điều tra.</string>
     <string name="failed_to_uninstall_app">Gỡ cài đặt thất bại</string>
     <string name="explore">Truy cập</string>
@@ -1064,8 +1063,8 @@
     <plurals name="usage_minutes">
         <item quantity="other">%1$d phút</item>
     </plurals>
-    <string name="vt_disclaimer">VirusTotal và logo của nó là một thương hiệu của Chronicle LLC. App Manager — API client — cũng như nhà phát triển đều không chịu trách nhiệm về bất kỳ dữ liệu nào bạn đã có thể gửi tới VirusTotal.</string>
-    <string name="pref_vt_apikey_description">Khóa API cho phép App Manager tải tệp APK lên VirusTotal cũng như tạo báo cáo. Đăng ký tại https://virustotal.com để nhận khóa API miễn phí.</string>
+    <string name="vt_disclaimer">VirusTotal và logo của nó là một thương hiệu của Chronicle LLC. 白い熊 応用管理 — API client — cũng như nhà phát triển đều không chịu trách nhiệm về bất kỳ dữ liệu nào bạn đã có thể gửi tới VirusTotal.</string>
+    <string name="pref_vt_apikey_description">Khóa API cho phép 白い熊 応用管理 tải tệp APK lên VirusTotal cũng như tạo báo cáo. Đăng ký tại https://virustotal.com để nhận khóa API miễn phí.</string>
     <string name="memory_chart_info">● %1$s Quá trình ● %2$s đã sử dụng ● %3$s Buffers ● %4$s còn trống</string>
     <string name="uses_play_app_signing_description">Ứng dụng này chứa một số đánh dấu cho thấy rằng <i>nó có thể</i> đang sử dụng <a href="https://support.google.com/googleplay/android-developer/answer/9842756">Chữ ký Google Play</a>. Với cơ chế này, các khóa ký được lưu trữ trong máy chủ của Google và Google chịu trách nhiệm ký ứng dụng. Lưu ý rằng thông tin chữ ký hợp lệ là cách duy nhất để xác minh rằng ứng dụng chưa bị sửa đổi bởi bất kỳ người nào khác ngoài nhà phát triển (và trong trường hợp này, Google cũng vậy).</string>
     <string name="failed_to_change_app_op_mode">Không thể thay đổi chế độ ủy quyền ứng dụng.</string>
@@ -1111,7 +1110,7 @@
     <string name="backup_apps_cannot_be_restored">Các ứng dụng sau không thể được khôi phục vì chúng không có bản sao lưu cơ sở:</string>
     <string name="backup_apps_cannot_be_backed_up">Các ứng dụng sau không được cài đặt và không thể được sao lưu:</string>
     <string name="restart_device">Khởi động lại thiết bị</string>
-    <string name="import_backups_warning_delete_backups_after_import">Xóa các bản sao lưu sau khi nhập vào App Manager\? Mỗi bản sao lưu được xóa lần lượt sau khi nhập thành công. Hãy chọn <b>Không</b> nếu không chắc.</string>
+    <string name="import_backups_warning_delete_backups_after_import">Xóa các bản sao lưu sau khi nhập vào 白い熊 応用管理\? Mỗi bản sao lưu được xóa lần lượt sau khi nhập thành công. Hãy chọn <b>Không</b> nếu không chắc.</string>
     <string name="log_stop_recording">Dừng ghi</string>
     <string name="apk_checksums">Mã kiểm tra APK</string>
     <string name="item_select">Chọn</string>
@@ -1132,7 +1131,7 @@
     <string name="pref_sign_apk_error_signing_key_not_added">Bắt buộc phải có mã khoá ký hợp lệ để ký tệp APK.</string>
     <string name="troubleshooting">Xử lý sự cố</string>
     <string name="pref_reload_apps">Tải lại các ứng dụng</string>
-    <string name="pref_reload_apps_msg">Tải lại danh sách ứng dụng được lưu trong cơ sở dữ liệu của App Manager trong trường hợp xảy ra hành vi không mong đợi.</string>
+    <string name="pref_reload_apps_msg">Tải lại danh sách ứng dụng được lưu trong cơ sở dữ liệu của 白い熊 応用管理 trong trường hợp xảy ra hành vi không mong đợi.</string>
     <string name="changelog_type_new">Mới</string>
     <string name="changelog_type_fix">Sửa</string>
     <string name="changelog_type_improve">Cải thiện</string>
@@ -1192,7 +1191,7 @@
     <string name="tap_to_freeze_app">Nhấn để đóng băng</string>
     <string name="waiting_for_the_phone_to_be_locked">Đang đợi điện thoại khóa…</string>
     <string name="action_stop_service">Dừng</string>
-    <string name="funding_campaign_dialog_message">Chúng tôi đang chạy <b>chiến dịch tài trợ</b> cho App Manager trong một khoảng thời gian giới hạn. Truy cập <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> để tìm hiểu thêm về chiến dịch. Thông báo này sẽ không được hiển thị lại, nhưng bạn có thể tìm thấy nó trong trang Thiết đặt trong toàn bộ chiến dịch.</string>
+    <string name="funding_campaign_dialog_message">Chúng tôi đang chạy <b>chiến dịch tài trợ</b> cho 白い熊 応用管理 trong một khoảng thời gian giới hạn. Truy cập <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> để tìm hiểu thêm về chiến dịch. Thông báo này sẽ không được hiển thị lại, nhưng bạn có thể tìm thấy nó trong trang Thiết đặt trong toàn bộ chiến dịch.</string>
     <string name="adb_incomplete_usb_debugging_message">Có vẻ như Gỡ lỗi USB không được định cấu hình đúng cách. Vui lòng đọc <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">tài liệu</a> để biết các bước bổ sung. Nếu bạn đã biết các bước, vui lòng nhấp vào “Mở” để mở tùy chọn nhà phát triển hoặc nhấp vào “Đóng” để tiếp tục sử dụng chế độ không root.</string>
     <string name="sort_by_data_usage">Dữ liệu đã dùng</string>
     <string name="filter_apps_with_keystore">Với KeyStore</string>
@@ -1202,8 +1201,8 @@
     <string name="install_for_another_user">Cài đặt cho…</string>
     <string name="confirm_uninstallation">Xác nhận gỡ cài đặt</string>
     <string name="grant_required_permission">Cấp quyền cần thiết</string>
-    <string name="grant_overlay_permission_message">Cho phép App Manager hiển thị một cửa sổ nổi trên tất cả các cửa sổ khác</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">Cho phép App Manager sử dụng tính năng trợ năng để theo dõi nội dung của cửa sổ chính.</string>
+    <string name="grant_overlay_permission_message">Cho phép 白い熊 応用管理 hiển thị một cửa sổ nổi trên tất cả các cửa sổ khác</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">Cho phép 白い熊 応用管理 sử dụng tính năng trợ năng để theo dõi nội dung của cửa sổ chính.</string>
     <string name="class_hierarchy">Hệ thống cấp bậc</string>
     <string name="title_ui_tracker">Trình theo dõi giao diện người dùng</string>
     <string name="title_terminal_emulator">Terminal</string>
@@ -1229,8 +1228,8 @@
     <string name="file_group_id">Nhóm (GID)</string>
     <string name="file_owner_id">Chủ sở hữu (UID)</string>
     <string name="calculating_file_size">Đang tính…</string>
-    <string name="app_manager_build_expired_message">Để đảm bảo an toàn cho thiết bị và dữ liệu của bạn, phiên bản App Manager bạn đang sử dụng đã ngừng hoạt động. Bạn phải cập nhật lên phiên bản mới nhất để tiếp tục sử dụng hoặc gỡ cài đặt nếu không có bản cập nhật.</string>
-    <string name="app_manager_build_expiring_soon_warning">Phiên bản App Manager này sẽ sớm hết hạn. Vui lòng cập nhật nó lên phiên bản mới nhất.</string>
+    <string name="app_manager_build_expired_message">Để đảm bảo an toàn cho thiết bị và dữ liệu của bạn, phiên bản 白い熊 応用管理 bạn đang sử dụng đã ngừng hoạt động. Bạn phải cập nhật lên phiên bản mới nhất để tiếp tục sử dụng hoặc gỡ cài đặt nếu không có bản cập nhật.</string>
+    <string name="app_manager_build_expiring_soon_warning">Phiên bản 白い熊 応用管理 này sẽ sớm hết hạn. Vui lòng cập nhật nó lên phiên bản mới nhất.</string>
     <string name="sort_by_filename">Tên</string>
     <string name="app_can_write_and_execute_in_same_place">Ứng dụng vi phạm <a href="https://en.wikipedia.org/wiki/W%5EX">chính sách W^X</a> và có khả năng viết và thực thi trong cùng một thư mục hoặc trong cùng một phần của bộ nhớ. Điều này cho phép thực thi các tệp thực thi tùy ý bằng cách sửa đổi các tệp thực thi được nhúng trong ứng dụng hoặc bằng cách tải chúng xuống từ Internet. Trừ khi đây là hành vi dự định của ứng dụng (ví dụ: trình giả lập thiết bị đầu cuối), bạn nên tìm phiên bản mới hơn của ứng dụng nhắm mục tiêu SDK 29 (Android 10) trở lên hoặc tìm các giải pháp thay thế.</string>
     <string name="sort_by_last_modified">Sửa đổi gần đây</string>
@@ -1243,7 +1242,7 @@
     <string name="export_option_xml">XML</string>
     <string name="export_option_markdown">Markdown</string>
     <string name="adb_incomplete_usb_debugging_title">Gỡ lỗi USB chưa hoàn thành</string>
-    <string name="funding_campaign_text">Chúng tôi đang chạy <b>chiến dịch tài trợ</b> cho App Manager trong một khoảng thời gian giới hạn. <a href="https://opencollective.com/app-manager#category-ABOUT">tìm hiểu thêm…</a></string>
+    <string name="funding_campaign_text">Chúng tôi đang chạy <b>chiến dịch tài trợ</b> cho 白い熊 応用管理 trong một khoảng thời gian giới hạn. <a href="https://opencollective.com/app-manager#category-ABOUT">tìm hiểu thêm…</a></string>
     <string name="source_stamp_verified_and_identified_to_be_from_source">SourceStamp đã được xác minh và xác định là từ <xliff:g id="source" example="Google Play">%1$s</xliff:g>.</string>
     <string name="title_domains_supported_by_the_app">Miền được hỗ trợ</string>
     <string name="block_unblock_components_dots">Chặn/bỏ chặn các thành phần…</string>
@@ -1256,7 +1255,7 @@
     <string name="title_code_editor">Trình chỉnh sửa mã</string>
     <string name="redo">Làm lại</string>
     <string name="read_only_file">Tập tin chỉ đọc</string>
-    <string name="read_only_file_warning">Không thể ghi các thay đổi vào tệp, có thể do tệp nằm trong ổ đĩa mà App Manager không có quyền ghi vào. Bạn có muốn lưu nó ở một nơi khác không\?</string>
+    <string name="read_only_file_warning">Không thể ghi các thay đổi vào tệp, có thể do tệp nằm trong ổ đĩa mà 白い熊 応用管理 không có quyền ghi vào. Bạn có muốn lưu nó ở một nơi khác không\?</string>
     <string name="line_separator">Dấu tách dòng</string>
     <string name="action_replace_all">Thay thế tất cả</string>
     <string name="search_option_whole_word">Cả từ</string>
@@ -1333,9 +1332,9 @@
     <string name="browse_files">Duyệt</string>
     <string name="pref_files_msg">Định cấu hình trình quản lý tệp.</string>
     <string name="pref_files_remember_last_path_msg">Khi tùy chọn này được bật, việc mở một cửa sổ mới sẽ mở thư mục được mở lần cuối thay vì thư mục chính.</string>
-    <string name="app_manager_is_unlocked">App Manager đã được mở khóa</string>
+    <string name="app_manager_is_unlocked">白い熊 応用管理 đã được mở khóa</string>
     <string name="pref_enable_auto_lock">Tự động khóa</string>
-    <string name="pref_enable_persistent_session_msg">Chạy App Manager trong nền giúp giảm độ trễ khởi tạo. Hữu ích nếu bạn sử dụng App Manager thường xuyên.</string>
+    <string name="pref_enable_persistent_session_msg">Chạy 白い熊 応用管理 trong nền giúp giảm độ trễ khởi tạo. Hữu ích nếu bạn sử dụng 白い熊 応用管理 thường xuyên.</string>
     <string name="debloat_removal_caution_short_description">Chú ý khi tập luyện</string>
     <string name="pref_files_remember_last_path">Ghi nhớ đường dẫn được mở lần cuối và vị trí của nó</string>
     <string name="pref_set_home">Đặt trang chủ</string>
@@ -1343,18 +1342,18 @@
     <string name="title_description">Mô tả</string>
     <string name="module_name">Tên mô-đun</string>
     <string name="tap_to_open_notification_settings">Nhấn để ẩn</string>
-    <string name="app_manager_is_running">App Manager đang chạy</string>
+    <string name="app_manager_is_running">白い熊 応用管理 đang chạy</string>
     <string name="action_lock_app">Khóa</string>
-    <string name="pref_enable_persistent_session">Chạy App Manager trong nền</string>
+    <string name="pref_enable_persistent_session">Chạy 白い熊 応用管理 trong nền</string>
     <string name="path_does_not_exist">“%1$s” không tồn tại</string>
-    <string name="pref_enable_auto_lock_msg">Khóa App Manager khi thiết bị đã khóa.</string>
+    <string name="pref_enable_auto_lock_msg">Khóa 白い熊 応用管理 khi thiết bị đã khóa.</string>
     <string name="path_not_a_folder">“%1$s” không phải là một thư mục</string>
     <string name="profile_modified_are_you_sure">Hồ sơ đã được sửa đổi. Hủy tất cả thay đổi của bạn và thoát\?</string>
     <string name="apply_profile">Áp dụng hồ sơ “%1$s”</string>
     <string name="copy_profile_id">Sao chép ID hồ sơ</string>
     <string name="profile_id">ID hồ sơ</string>
     <string name="choose_a_profile_state">Chọn trạng thái hồ sơ</string>
-    <string name="pref_toggle_internet_msg">Kích hoạt các tính năng Internet trong App Manager</string>
+    <string name="pref_toggle_internet_msg">Kích hoạt các tính năng Internet trong 白い熊 応用管理</string>
     <string name="launch_activity_dialog_title">Khởi chạy hoạt động: Hành động bắt buộc</string>
     <string name="finder_title">Trình tìm kiếm</string>
     <string name="select_filter">Chọn một bộ lọc</string>
@@ -1374,8 +1373,8 @@
     <string name="adb_pairing_found_pairing_service_with_port">Đã tìm thấy dịch vụ có cổng %d</string>
     <string name="adb_pairing_retry_pairing">Thử lại</string>
     <string name="adb_pairing_pairing_in_progress">Đang ghép nối…</string>
-    <string name="mode_of_op_custom_command">Nếu không thể sử dụng bất kỳ chế độ nào, bạn có thể chạy lệnh sau trong bất kỳ shell nào được hỗ trợ để chạy App Manager ở chế độ đặc quyền:</string>
-    <string name="launch_activity_dialog_message">App Manager đang cố gắng khởi chạy hoạt động thông qua <b>Trợ lý tìm kiếm</b> (thường là Trợ lý Google), nhưng không thể thực hiện được do không có đủ quyền. Để mở hoạt động, vui lòng kích hoạt <b>Trợ lý tìm kiếm</b> theo cách thủ công (việc này thường được thực hiện bằng cách nhấp và giữ nút Trang chủ). Nhấp vào nút <b>Đóng</b> sau khi bạn khởi chạy xong hoạt động để quay lại trợ lý ban đầu.</string>
+    <string name="mode_of_op_custom_command">Nếu không thể sử dụng bất kỳ chế độ nào, bạn có thể chạy lệnh sau trong bất kỳ shell nào được hỗ trợ để chạy 白い熊 応用管理 ở chế độ đặc quyền:</string>
+    <string name="launch_activity_dialog_message">白い熊 応用管理 đang cố gắng khởi chạy hoạt động thông qua <b>Trợ lý tìm kiếm</b> (thường là Trợ lý Google), nhưng không thể thực hiện được do không có đủ quyền. Để mở hoạt động, vui lòng kích hoạt <b>Trợ lý tìm kiếm</b> theo cách thủ công (việc này thường được thực hiện bằng cách nhấp và giữ nút Trang chủ). Nhấp vào nút <b>Đóng</b> sau khi bạn khởi chạy xong hoạt động để quay lại trợ lý ban đầu.</string>
     <string name="pref_use_vt_no_internet">VirusTotal yêu cầu Internet để hoạt động nhưng Internet chưa được kích hoạt. Trước tiên, hãy bật <a href="app-manager://settings/privacy_prefs/toggle_internet">“Sử dụng Internet”</a>.</string>
     <string name="netpolicy_reject_metered_background_data">Từ chối dữ liệu nền trên mạng có đồng hồ đo</string>
     <string name="netpolicy_reject_metered_data">Từ chối dữ liệu trên mạng có đồng hồ đo</string>

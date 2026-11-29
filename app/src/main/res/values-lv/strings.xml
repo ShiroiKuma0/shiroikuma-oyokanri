@@ -99,12 +99,11 @@
     <string name="sort_by_overlay_names">Pārklājuma nosaukuma</string>
     <string name="sort_by_priority">Prioritātes</string>
     <string name="sort_by_blocked_components">Bloķētās augšgalā</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a>﻿</string>
     <string name="sort_by_screen_time">Lietošanas ilguma</string>
     <string name="sort_by_times_opened">Atvēršanas skaita</string>
     <string name="sort_by_mobile_data">Izmantotā mobilo datu apjoma</string>
     <string name="sort_by_wifi_data">Izmantotā Wi-Fi datu apjoma</string>
-    <string name="pref_about_msg">App Manager versija, licence, pateicības, saites utt.</string>
+    <string name="pref_about_msg">白い熊 応用管理 versija, licence, pateicības, saites utt.</string>
     <string name="sort_by_component_name">Komponenta nosaukuma</string>
     <string name="sort_by_app_ops_names">Lietotnes darbību nosaukuma</string>
     <string name="sort_by_app_ops_values">Lietotnes darbību vērtības</string>
@@ -113,7 +112,6 @@
     <string name="sort_by_tracker_components">Izsekotājus augšgalā</string>
     <string name="sort_by_denied_app_ops">Liegtās darbības augšgalā</string>
     <string name="sort_by_denied_permissions">Liegtajām atļaujām augšgalā</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://x.com/AppManagerNews">Twitter/X</a> • <a href="https://floss.social/@appmanager">Mastodon</a>﻿</string>
     <string name="about_device">Par ierīci</string>
     <string name="pref_about_device_msg">Pamatinformācija par ierīci - Android versija, CPU, GPU, RAM, baterija utt.</string>
     <string name="last_actions">Nesenās darbības</string>
@@ -175,7 +173,7 @@
     <string name="app_data_will_be_lost">Esošie dati tiks zaudēti.</string>
     <string name="only_install">Tikai uzstādīt</string>
     <string name="copy">Kopēt</string>
-    <string name="am_crashed">App Manager tikko avarēja</string>
+    <string name="am_crashed">白い熊 応用管理 tikko avarēja</string>
     <string name="tap_to_submit_crash_report">Noklikšķiniet, lai nosūtītu avārijas ziņojumu.</string>
     <string name="send_crash_report">Nosūtīt avārijas ziņojumu</string>
     <string name="select_apk">Atlasīt APK</string>
@@ -259,7 +257,7 @@
         <item quantity="other">%1$d reizes</item>
     </plurals>
     <string name="running_apps">Palaistās lietotnes</string>
-    <string name="unlock_app_manager">Atbloķēt App Manager</string>
+    <string name="unlock_app_manager">Atbloķēt 白い熊 応用管理</string>
     <string name="minimum_version">Minim. versija: %d</string>
     <string name="pid">Procesa ID</string>
     <string name="process_id">Procesa ID</string>
@@ -274,7 +272,7 @@
     <string name="changelog_type_improve">Uzlabojums</string>
     <string name="file_owner_id">Īpašnieks (UID)</string>
     <string name="file_group_id">Grupa (GID)</string>
-    <string name="app_manager_build_expiring_soon_warning">Šīs App Manager lietotnes versijas derīguma termiņš ļoti drīz beigsies. Lūdzu, atjauniniet lietotni uz jaunāko versiju.</string>
+    <string name="app_manager_build_expiring_soon_warning">Šīs 白い熊 応用管理 lietotnes versijas derīguma termiņš ļoti drīz beigsies. Lūdzu, atjauniniet lietotni uz jaunāko versiju.</string>
     <string name="app_manager_build_expired">Nepieciešams atjaunināt</string>
     <string name="debloat_list_type">Saraksts</string>
     <string name="ago">atpakaļ</string>
@@ -335,7 +333,7 @@
     <string name="search_type_contains">satur</string>
     <string name="search_type_regular_expressions">regulāra izteiksme</string>
     <string name="toggle_internet">Izmantot internetu</string>
-    <string name="pref_toggle_internet_msg">Aktivizēt interneta funkcijas App Manager</string>
+    <string name="pref_toggle_internet_msg">Aktivizēt interneta funkcijas 白い熊 応用管理</string>
     <string name="pref_vt_apikey">VirusTotal API atslēga</string>
     <string name="threads">Pavedienu skaits</string>
     <string name="state">Procesa stāvoklis</string>
@@ -381,7 +379,7 @@
     <string name="v2_scheme">v2 shēma (kopš Android 7.0)</string>
     <string name="input_keystore_alias_pass_msg">Noklikšķiniet šeit, lai ievadītu %1$s paroli</string>
     <string name="magisk_hide_enabled">MagiskHide</string>
-    <string name="screen_lock_msg">Bloķēt App Manager, izmantojot Android ekrāna bloķēšanu</string>
+    <string name="screen_lock_msg">Bloķēt 白い熊 応用管理, izmantojot Android ekrāna bloķēšanu</string>
     <string name="screen_lock_not_enabled">Lūdzu, ieslēdziet ekrāna bloķēšanu Android iestatījumos vai notīriet lietotnes datus.</string>
     <string name="invalid_rsa_key_size">Nederīgs RSA šifrēšanas atslēgas lielums. Atslēgas lielums var būt 1024, 2048 vai 4096 biti.</string>
     <string name="enter_good_filename">Lūdzu, ievadiet derīgu faila nosaukumu.</string>
@@ -430,7 +428,7 @@
     <string name="export_failed">Neizdevās izgūt!</string>
     <string name="import_from_tb">Ievietot Titanium Backup dublējumkopijas</string>
     <string name="pref_import_blocker">Ievietot Blocker noteikumus</string>
-    <string name="pref_import_msg">Ievietot iepriekš izgūtos App Manager bloķēšanas noteikumus.</string>
+    <string name="pref_import_msg">Ievietot iepriekš izgūtos 白い熊 応用管理 bloķēšanas noteikumus.</string>
     <string name="delete_backup">Dzēst dublējumkopiju</string>
     <plurals name="failed_to_import_files">
         <item quantity="zero">Nevarēja importēt %1$d datnes.</item>
@@ -453,7 +451,7 @@
     <string name="pref_selected_users">Atlasītie lietotāji</string>
     <string name="keep_data_and_app_signing_signatures">Saglabāt datus un parakstus</string>
     <string name="send_selected">Nosūtīt atlasītos</string>
-    <string name="pref_selected_users_msg">Atļaut App Manager strādāt tikai ar atlasītajiem lietotājiem.</string>
+    <string name="pref_selected_users_msg">Atļaut 白い熊 応用管理 strādāt tikai ar atlasītajiem lietotājiem.</string>
     <string name="pref_backup_volume_msg">Atlasiet krātuvi vai disku, kur saglabāt dublējumus.</string>
     <string name="install_app_message">Vai tiešām uzstādīt šo lietotni?</string>
     <string name="installer_error_blocked_device">ierīce</string>
@@ -575,10 +573,10 @@
     <string name="pref_import_watt_msg">Ievieto Watt bloķēšanas noteikumus, katra datne satur vienas lietotnes noteikumus, piemēram, <tt>packagename.xml</tt> utt.</string>
     <string name="pref_import_blocker_msg">Ievieto Blocker bloķēšanas noteikumus, katra datne satur vienas lietotnes noteikumus.</string>
     <string name="pref_import_export_keystore">Ievietot/izgūt atslēgu krātuvi</string>
-    <string name="pref_import_export_keystore_msg">Ievieto/izgūst Bouncy Castle atslēgu krātuvi (BKS), ko iekšēji izmanto App Manager.</string>
+    <string name="pref_import_export_keystore_msg">Ievieto/izgūst Bouncy Castle atslēgu krātuvi (BKS), ko iekšēji izmanto 白い熊 応用管理.</string>
     <string name="import_keystore">Ievietot atslēgu krātuvi</string>
     <string name="confirm_import_keystore">Vai tiešām vēlaties aizstāt esošo atslēgu krātuvi? Šo darbību nevar atsaukt.</string>
     <string name="pref_rules_msg">Nekavējoša bloķēšana, ievietot/izgūt/noņemt noteikumus utt.</string>
     <string name="pref_import_backups_hint">Atlasiet mapi, kurā atrodas datņu (Swift Backup/Titanium Backup) vai mapju (OAndBackup) dublējumkopijas</string>
-    <string name="import_backups_warning_delete_backups_after_import">Vai dzēst dublējumkopijas pēc to ievietošanas App Manager? Katru dublējumkopiju dzēš atsevišķi pēc tās sekmīgas ievietošanas. Ja neesiet pārliecināti, atlasiet <b>Nē</b>.</string>
+    <string name="import_backups_warning_delete_backups_after_import">Vai dzēst dublējumkopijas pēc to ievietošanas 白い熊 応用管理? Katru dublējumkopiju dzēš atsevišķi pēc tās sekmīgas ievietošanas. Ja neesiet pārliecināti, atlasiet <b>Nē</b>.</string>
 </resources>

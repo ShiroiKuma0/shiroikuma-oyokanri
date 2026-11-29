@@ -56,7 +56,8 @@ public class MainPreferences extends PreferenceFragment {
         buildExpiringNotice.setVisible(!Boolean.FALSE.equals(BuildExpiryChecker.buildExpired()));
         // Funding campaign notice
         Preference fundingCampaignNotice = requirePreference("funding_campaign_notice");
-        fundingCampaignNotice.setVisible(FundingCampaignChecker.campaignRunning());
+        // Fork (白い熊, +137): upstream's funding campaign is not this build's — never shown.
+        fundingCampaignNotice.setVisible(false);
         // Custom locale
         mLocalePref = requirePreference("custom_locale");
         // Mode of operation

@@ -781,7 +781,7 @@ public class AppDetailsPermissionsFragment extends AppDetailsFragment {
             protectionLevel += '|' + (permissionItem.isGranted() ? "granted" : "revoked");
             if (permissionItem.hasOverlayState() && permissionItem.permission.isGranted()
                     && !permissionItem.isGranted()) {
-                protectionLevel += " (by App Manager)";
+                protectionLevel += " (by 白い熊 応用管理)";
             }
             holder.textView3.setText(String.format(Locale.ROOT, "⚑ %s", protectionLevel));
             // Set background color

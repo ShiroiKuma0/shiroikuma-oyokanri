@@ -185,7 +185,7 @@
     <string name="orientation_sensor_portrait">Senzor portret</string>
     <string name="import_failed">Importare eșuată!</string>
     <string name="clear_app_cache">Șterge memoria cache a aplicației</string>
-    <string name="pref_about_msg">Versiunea App Manager, licență, credite, etc.</string>
+    <string name="pref_about_msg">Versiunea 白い熊 応用管理, licență, credite, etc.</string>
     <string name="disable">Dezactivat</string>
     <string name="deny_dangerous_app_ops">Refuzați operațiile periculoase ale aplicațiilor</string>
     <string name="format">Format</string>
@@ -218,7 +218,7 @@
     <string name="keyboard_type">Tip tastatură</string>
     <string name="navigation">Navigare</string>
     <string name="touchscreen">Ecran tactil</string>
-    <string name="pref_export_msg">Exportă regulile de blocare configurate în App Manager în memoria externă.</string>
+    <string name="pref_export_msg">Exportă regulile de blocare configurate în 白い熊 応用管理 în memoria externă.</string>
     <string name="pref_app_theme">Tema aplicației</string>
     <string name="sort_by_app_ops_names">Numele aplicației de operare</string>
     <string name="deny_dangerous_permissions">Respinge permisiunile periculoase</string>
@@ -255,7 +255,7 @@
     <string name="serial_no">Număr de serie</string>
     <string name="rsa_modulus">Modulul</string>
     <string name="app_data_will_be_lost">Datele existente vor fi pierdute.</string>
-    <string name="view_missing_signatures">Apasă pentru a vizualiza sau a trimite semnături care nu sunt încă prezente în baza de date a librăriilor din App Manager.</string>
+    <string name="view_missing_signatures">Apasă pentru a vizualiza sau a trimite semnături care nu sunt încă prezente în baza de date a librăriilor din 白い熊 応用管理.</string>
     <string name="input_profile_name">Numele profilului</string>
     <string name="new_profile">Profil nou</string>
     <string name="duplicate">Duplicat</string>
@@ -359,7 +359,7 @@
     <string name="no_matching_package_found">Nu s-a putut găsi nici o astfel de aplicație</string>
     <string name="failed_to_fetch_package_info">Nu s-au putut prelua informații despre pachet</string>
     <string name="unblock_trackers">Deblocare urmăritori</string>
-    <string name="allow_open_pgp_operation">Apasă pentru a permite App Manager să utilizeze OpenPGP</string>
+    <string name="allow_open_pgp_operation">Apasă pentru a permite 白い熊 応用管理 să utilizeze OpenPGP</string>
     <string name="installer">Installer</string>
     <string name="pid_and_ppid">ID proces: %1$d, ID proces părinte: %2$d</string>
     <string name="only_works_in_root_or_adb_mode">Funcționează numai în modul root sau ADB</string>
@@ -369,7 +369,7 @@
     <string name="clear_app_cache_description">Șterge memoria cache a tuturor aplicațiilor</string>
     <string name="navigation_trackball">Bilă de căutare</string>
     <string name="process_state">Stare: <xliff:g id="process_state" example="Sleeping">%1$s</xliff:g></string>
-    <string name="am_crashed">App Manager s-a blocat</string>
+    <string name="am_crashed">白い熊 応用管理 s-a blocat</string>
     <string name="long_integer_value">Valoare Integer lungă</string>
     <string name="apply">Aplicare</string>
     <string name="block_unblock_trackers">Blochează/deblochează urmăritori</string>
@@ -426,7 +426,6 @@
     <string name="installer_error_incompatible">Aplicația este incompatibilă cu acest dispozitiv</string>
     <string name="input_backup_name_description">Numele backup-ului nu trebuie să înceapă cu o cifră și nici să conțină spații. Lăsați-l gol dacă doriți să utilizați data-ora curentă.</string>
     <string name="user_profile_with_id">Profil: %1$s (%2$d)</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://twitter.com/AppManagerNews">Twitter</a></string>
     <string name="unblock">Deblochează</string>
     <string name="sort_by_backup">Mai întâi copiile Backup</string>
     <string name="failed_to_grant_permission">Nu s-a putut acorda permisiunea</string>
@@ -450,7 +449,6 @@
     <string name="block_unblock_trackers_description">Blocare sau deblocare componente publicitare și de urmărire în toate aplicațiile instalate</string>
     <string name="state_session_leader">Liderul sesiunii</string>
     <string name="rsa_exponent">Exponent</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="blocking_rules">Reguli de blocare</string>
     <string name="orientation_unspecified">Nespecificat</string>
     <string name="apply_to_system_apps_question">Se aplică și la aplicațiile de sistem\? Selectează \"Nu\" dacă nu ești sigur.</string>
@@ -465,7 +463,7 @@
     <string name="pref_import">Import</string>
     <string name="_undefined">Nedefinit</string>
     <string name="not_verified">Nu s-a verificat</string>
-    <string name="pref_import_msg">Importă regulile de blocare exportate anterior din App Manager.</string>
+    <string name="pref_import_msg">Importă regulile de blocare exportate anterior din 白い熊 応用管理.</string>
     <string name="open_pgp_provider">Furnizor OpenPGP</string>
     <string name="dsa_affine_y">Coordonata Affine y</string>
     <string name="are_you_sure">Ești sigur\?</string>
@@ -520,7 +518,7 @@
     <string name="the_export_was_successful">Exportat</string>
     <string name="failed_to_uninstall_app">Dezinstalare eșuată</string>
     <string name="second_degree_tracker_note">Prefixul ² indică faptul că urmăritorii se află în <a href="https://etip.exodus-privacy.eu.org/">Lista de așteptare ETIP</a>, adică încă se investighează dacă aceștia sunt urmăritori reali.</string>
-    <string name="pref_import_existing_msg">Adăugare componente dezactivat de alte aplicații în App Manager. Atenție la utilizarea acestui instrument, deoarece pot exista multe rezultate fals pozitive. Alege doar aplicațiile de care ești sigur.</string>
+    <string name="pref_import_existing_msg">Adăugare componente dezactivat de alte aplicații în 白い熊 応用管理. Atenție la utilizarea acestui instrument, deoarece pot exista multe rezultate fals pozitive. Alege doar aplicațiile de care ești sigur.</string>
     <string name="block_components_dots">Blocare componente…</string>
     <string name="filter_apps_with_activities">Cu activități</string>
     <string name="one_click_ops">Operațiuni cu 1 clic</string>
@@ -741,6 +739,6 @@
     <string name="input_keystore_alias_pass">Parola pentru alias <b>%1$s</b></string>
     <string name="source_stamp_verified_and_identified_to_be_from_source">SourceStamp verificat și identificat ca fiind din <xliff:g id="source" example="Google Play">%1$s</xliff:g>.</string>
     <string name="input_keystore_alias_pass_msg">Apasă aici pentru a furniza parola pentru %1$s</string>
-    <string name="input_keystore_pass_description">Introdu parola App Manager KeyStore. Dacă vezi acest lucru pentru prima dată, utilizează un generator de parole pentru a genera o parolă și salveaz-o într-un loc sigur înainte de a o introduce aici.</string>
+    <string name="input_keystore_pass_description">Introdu parola 白い熊 応用管理 KeyStore. Dacă vezi acest lucru pentru prima dată, utilizează un generator de parole pentru a genera o parolă și salveaz-o într-un loc sigur înainte de a o introduce aici.</string>
     <string name="input_keystore_alias_pass_description">Introdu parola pentru alias-ul <b>%1$s</b>. Lasă spațiu gol dacă parola este aceeași cu parola KeyStore.</string>
 </resources>

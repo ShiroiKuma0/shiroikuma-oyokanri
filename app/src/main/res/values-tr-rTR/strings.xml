@@ -156,7 +156,7 @@
     <string name="failed_to_uninstall_updates"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> için güncellemeler kaldırılamadı.</string>
     <string name="update_uninstalled_successfully"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> için güncellemeler kaldırıldı.</string>
     <string name="uninstall_updates">Güncellemeleri kaldır</string>
-    <string name="allow_open_pgp_operation">App Manager\'in OpenPGP\'yi kullanmasına izin vermek için dokunun</string>
+    <string name="allow_open_pgp_operation">白い熊 応用管理\'in OpenPGP\'yi kullanmasına izin vermek için dokunun</string>
     <string name="confirm_installation">Kurulumu onayla</string>
     <string name="pref_backup_flags_msg">Yedekleme seçenekleri için bir ön ayar eklemek, her yedekleme/geri yükleme işleminizde işaretleri seçme yükünü ortadan kaldırır.</string>
     <string name="pref_compression_method">Sıkıştırma yöntemi</string>
@@ -326,7 +326,7 @@
     <string name="block_components_dots">Bileşenleri engelle…</string>
     <string name="block_unblock_trackers_description">Tüm kurulu uygulamalarda reklam ve izleme bileşenlerini engelleyin veya engelini kaldırın</string>
     <string name="clear_cache">Önbelleği temizle</string>
-    <string name="pref_import_existing_msg">Diğer uygulamalar tarafından devre dışı bırakılan bileşenleri App Manager\'e ekleyin. Çok sayıda yanlış pozitif olabileceğinden bu aracı kullanırken dikkatli olun. Yalnızca emin olduğunuz uygulamaları seçin.</string>
+    <string name="pref_import_existing_msg">Diğer uygulamalar tarafından devre dışı bırakılan bileşenleri 白い熊 応用管理\'e ekleyin. Çok sayıda yanlış pozitif olabileceğinden bu aracı kullanırken dikkatli olun. Yalnızca emin olduğunuz uygulamaları seçin.</string>
     <string name="pref_import_existing">Var olan kuralları içe aktar</string>
     <string name="source_code">Kaynak kodları</string>
     <string name="update">Güncelle</string>
@@ -365,7 +365,7 @@
     <string name="block_trackers">İzleyicileri engelle</string>
     <string name="sort_by_wifi_data">Wi-Fi verisi</string>
     <string name="version">Sürüm</string>
-    <string name="pref_about_msg">App Manager sürümü, lisansı, katkıda bulunanlar, vs.</string>
+    <string name="pref_about_msg">白い熊 応用管理 sürümü, lisansı, katkıda bulunanlar, vs.</string>
     <string name="apply">Uygula</string>
     <string name="select_theme">Tema</string>
     <string name="night">Gece</string>
@@ -375,8 +375,8 @@
     <string name="pref_app_theme">Uygulama teması</string>
     <string name="pref_import_blocker_msg">Engelleme kurallarını Blocker\'dan içe aktarın, her dosya tek bir paket için kurallar içerir.</string>
     <string name="pref_import_watt_msg">Engelleme kurallarını Watt\'tan içe aktarın, her dosya <tt>paket_adı.xml</tt> şeklinde adlandırılmış olarak tek bir paket için kurallar içerir.</string>
-    <string name="pref_import_msg">App Manager\'den daha önce dışa aktarılan engelleme kurallarını içe aktarın.</string>
-    <string name="pref_export_msg">App Manager içinde yapılandırılan engelleme kurallarını harici depolamaya aktarın.</string>
+    <string name="pref_import_msg">白い熊 応用管理\'den daha önce dışa aktarılan engelleme kurallarını içe aktarın.</string>
+    <string name="pref_export_msg">白い熊 応用管理 içinde yapılandırılan engelleme kurallarını harici depolamaya aktarın.</string>
     <string name="touchscreen">Dokunmatik ekran</string>
     <string name="navigation">Gezinme</string>
     <string name="keyboard_type">Klavye türü</string>
@@ -568,7 +568,7 @@
     <string name="usage_access_not_supported">İlgili ayarlar sayfası olmadığı için kullanım erişimi istenemedi.</string>
     <string name="sys_config">Sistem yapılandırması</string>
     <string name="copy">Kopyala</string>
-    <string name="view_missing_signatures">Henüz App Manager\'ın kütüphane veri tabanında bulunmayan imzaları görüntülemek veya göndermek için dokunun.</string>
+    <string name="view_missing_signatures">Henüz 白い熊 応用管理\'ın kütüphane veri tabanında bulunmayan imzaları görüntülemek veya göndermek için dokunun.</string>
     <string name="tap_to_see_details">Ayrıntıları görmek için dokunun</string>
     <string name="lib_details">Kütüphane ayrıntıları</string>
     <string name="no_libs">Kütüphane yok</string>
@@ -601,7 +601,7 @@
     <string name="select_apk">APK seç</string>
     <string name="send_crash_report">Çökme bildirimi gönder</string>
     <string name="tap_to_submit_crash_report">Çökme bildirimini göndermek için dokunun.</string>
-    <string name="am_crashed">App Manager az önce çöktü</string>
+    <string name="am_crashed">白い熊 応用管理 az önce çöktü</string>
     <string name="un_apkm">UnApkm</string>
     <string name="in_progress">Devam ediyor</string>
     <string name="conversion_failed">Dönüştürme başarısız oldu.</string>
@@ -671,7 +671,7 @@
     <string name="input_keystore_alias_pass_description"><b>%1$s</b> takma adı için parolayı girin. Parola, KeyStore parolasıyla aynıysa bunu boş bırakabilirsiniz.</string>
     <string name="input_keystore_alias_pass"><b>%1$s</b> takma adı için parola</string>
     <string name="input_keystore_pass_msg">KeyStore parolasını girmek için buraya dokunun</string>
-    <string name="input_keystore_pass_description">App Manager KeyStore parolasını girin. Bunu ilk kez görüyorsanız, lütfen bir parola oluşturucu kullanarak bir parola oluşturun ve buraya girmeden önce güvenli bir yere kaydedin.</string>
+    <string name="input_keystore_pass_description">白い熊 応用管理 KeyStore parolasını girin. Bunu ilk kez görüyorsanız, lütfen bir parola oluşturucu kullanarak bir parola oluşturun ve buraya girmeden önce güvenli bir yere kaydedin.</string>
     <string name="input_keystore_pass">KeyStore parolasını gir</string>
     <string name="no_app_ops_permission">Uygulama işlemlerini görüntüleme izni yok</string>
     <string name="pref_backup_android_keystore_msg">Geri yüklendikten sonra bazı uygulamalar çalışmayacaktır. KeyStore\'u geri yüklemek çoğu aygıtta çalışmaz.</string>
@@ -789,9 +789,9 @@
     <string name="enable_battery_optimization">Pil iyileştirmesi etkinleştirilsin mi\?</string>
     <string name="battery_optimization">Pil iyileştirmesi</string>
     <string name="no_battery_optimization">Pil iyileştirmesi yok</string>
-    <string name="screen_lock_msg">Android ekran kilidini kullanarak App Manager\'i kilitleyin</string>
+    <string name="screen_lock_msg">Android ekran kilidini kullanarak 白い熊 応用管理\'i kilitleyin</string>
     <string name="screen_lock">Ekran kilidi</string>
-    <string name="unlock_app_manager">App Manager\'in kilidini aç</string>
+    <string name="unlock_app_manager">白い熊 応用管理\'in kilidini aç</string>
     <string name="sd_card">SD kart</string>
     <string name="external_storage">Harici depolama</string>
     <string name="internal_storage">Dahili depolama</string>
@@ -814,7 +814,7 @@
     <string name="user_with_id">Kullanıcı: <xliff:g id="user_id" example="0">%1$d</xliff:g></string>
     <string name="installed_apps">Kurulu uygulamalar</string>
     <string name="last_actions">Son eylemler</string>
-    <string name="pref_enable_disable_features_msg">App Manager\'da özellikleri etkinleştirin veya devre dışı bırakın.</string>
+    <string name="pref_enable_disable_features_msg">白い熊 応用管理\'da özellikleri etkinleştirin veya devre dışı bırakın.</string>
     <string name="enable_disable_features">Özellikleri etkinleştir/devre dışı bırak</string>
     <string name="isolated">Yalıtıldı</string>
     <string name="screen_lock_not_enabled">Lütfen Android ayarlarından bir ekran kilidi seçin veya uygulama verilerini temizleyin.</string>
@@ -855,12 +855,11 @@
     <string name="invalid_rsa_key_size">RSA şifrelemesi için geçersiz anahtar boyutu. Anahtar boyutu 1024, 2048 veya 4096 bit olabilir.</string>
     <string name="crypto_key_size">Anahtar boyutu</string>
     <string name="invalid_aes_key_size">AES şifrelemesi için geçersiz anahtar boyutu. Anahtar boyutu 128 veya 256 bit olabilir.</string>
-    <string name="failed_to_initialize_key_store">App Manager anahtar deposu başlatılamadı.</string>
+    <string name="failed_to_initialize_key_store">白い熊 応用管理 anahtar deposu başlatılamadı.</string>
     <string name="failed_to_save_key">Anahtar kaydedilemedi.</string>
     <string name="generate_key">Oluştur</string>
     <string name="input_key">Anahtarı girin (onaltılık olarak)</string>
     <string name="input_keystore_alias_pass_msg">%1$s parolasını girmek için buraya dokunun</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="pref_installer_msg">Uygulama kurucusunun davranışlarını yapılandırın.</string>
     <string name="trackers_unblocked_successfully">İzleyicilerin engeli artık kaldırıldı</string>
     <string name="trackers_blocked_successfully">İzleyiciler artık engellendi</string>
@@ -955,7 +954,7 @@
     <string name="failed">Başarısız oldu</string>
     <string name="confirm_import_keystore">Var olan KeyStore\'u değiştirmek istediğinizden emin misiniz\? Bu eylem geri alınamaz.</string>
     <string name="import_keystore">KeyStore\'u içe aktar</string>
-    <string name="pref_import_export_keystore_msg">App Manager tarafından dahili olarak kullanılan Bouncy Castle KeyStore\'u (BKS) içe/dışa aktarın.</string>
+    <string name="pref_import_export_keystore_msg">白い熊 応用管理 tarafından dahili olarak kullanılan Bouncy Castle KeyStore\'u (BKS) içe/dışa aktarın.</string>
     <string name="pref_import_export_keystore">KeyStore\'u içe/dışa aktar</string>
     <string name="app_signing_signatures">İmzalar</string>
     <string name="pref_rules_msg">Anında engelleme, kuralları içe/dışa aktarma/kaldırma vs.</string>
@@ -986,7 +985,6 @@
     <string name="wireless_debugging">Kablosuz hata ayıklama</string>
     <string name="unknown_net_policy">Bilinmeyen ağ politikası (%1$s - %2$X)</string>
     <string name="failed_to_prevent_background_run">%1$s arka planda çalışması engellenemedi</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://x.com/AppManagerNews">Twitter/X</a> • <a href="https://floss.social/@appmanager">Mastodon</a></string>
     <string name="community">Topluluk</string>
     <plurals name="alert_failed_to_import_backups">
         <item quantity="one">%1$d yedek içe aktarılamadı</item>
@@ -1003,10 +1001,10 @@
     <string name="help_app_ops_tab"><b>İzin vermek</b> veya <b>yok saymak</b> için bir ögeye tıklayın. Desteklenen diğer modları görmek için bir ögeye uzun tıklayın.</string>
     <string name="saved_filters">Kaydedilen filtreler</string>
     <string name="permission_flags">İzin işaretleri</string>
-    <string name="pref_selected_users_msg">App Manager\'i yalnızca seçilen kullanıcılarla çalışacak şekilde kısıtlayın.</string>
+    <string name="pref_selected_users_msg">白い熊 応用管理\'i yalnızca seçilen kullanıcılarla çalışacak şekilde kısıtlayın.</string>
     <string name="pref_selected_users">Seçilen kullanıcılar</string>
     <string name="error_with_details">Hata: %s</string>
-    <string name="notice_saf">Birimlerin aksine, seçilen dizin, kaydedilmiş APK\'lar ve yedekler dahil olmak üzere App Manager ile ilgili tüm dosyaları depolamak için kullanılacaktır. Depolama Erişim Sistemi (SAF) çok yavaştır, bu nedenle bu seçeneği yalnızca diğerleri kullanılamadığında kullanmalısınız.</string>
+    <string name="notice_saf">Birimlerin aksine, seçilen dizin, kaydedilmiş APK\'lar ve yedekler dahil olmak üzere 白い熊 応用管理 ile ilgili tüm dosyaları depolamak için kullanılacaktır. Depolama Erişim Sistemi (SAF) çok yavaştır, bu nedenle bu seçeneği yalnızca diğerleri kullanılamadığında kullanmalısınız.</string>
     <string name="files">Dosyalar</string>
     <string name="storage">Depolama</string>
     <string name="notice">Dikkat</string>
@@ -1014,7 +1012,7 @@
     <string name="adb_pair">Eşleştir</string>
     <string name="invalid_password">Geçersiz parola, tekrar deneyin.</string>
     <string name="keystore_pass_cannot_be_empty">KeyStore parolası boş olamaz.</string>
-    <string name="keystore_password_info">Aşağıdaki, App Manager KeyStore parolasıdır. App Manager KeyStore\'u yedekleyecek/geri yükleyecekseniz lütfen güvenli bir yerde saklayın. <b>Bu mesaj tekrar görüntülenmeyecek.</b></string>
+    <string name="keystore_password_info">Aşağıdaki, 白い熊 応用管理 KeyStore parolasıdır. 白い熊 応用管理 KeyStore\'u yedekleyecek/geri yükleyecekseniz lütfen güvenli bir yerde saklayın. <b>Bu mesaj tekrar görüntülenmeyecek.</b></string>
     <string name="running_services_logcat_hint">Öntanımlı filtre olarak karşılık gelen işlem kimliğiyle günlük görüntüleyiciyi açmak için bir ögeye tıklayın.</string>
     <string name="pid">İşlem kimliği</string>
     <plurals name="pref_thread_count_msg">
@@ -1027,7 +1025,7 @@
     <string name="type_uri_array">URI\'lerin dizisi</string>
     <string name="pref_always_on_background_msg">Uygulamaları her zaman arka planda kur ve bittiğinde bir bildirim görüntüle.</string>
     <string name="pref_always_on_background">Arka planda kur</string>
-    <string name="pref_block_trackers_msg">App Manager kullanarak bir uygulama kurduktan sonra izleme bileşenlerini engelle.</string>
+    <string name="pref_block_trackers_msg">白い熊 応用管理 kullanarak bir uygulama kurduktan sonra izleme bileşenlerini engelle.</string>
     <string name="next">İleri</string>
     <string name="installer_app_installed">Uygulama kuruldu</string>
     <string name="staging_apk_files">Hazırlanıyor…</string>
@@ -1038,7 +1036,7 @@
     <string name="paste">Yapıştır</string>
     <string name="set_package_name_first">Önce paket adını ayarlayın!</string>
     <string name="identifier">Tanımlayıcı</string>
-    <string name="backup_volume_dialog_description"><tt>/tree</tt> ön ekine sahip birimler, Depolama Erişim Sistemi (SAF) kullanılarak seçilen klasörlerdir. Bu klasörler dışında, App Manager için öntanımlı dizin <tt>AppManager</tt> adlı bir alt klasördür.</string>
+    <string name="backup_volume_dialog_description"><tt>/tree</tt> ön ekine sahip birimler, Depolama Erişim Sistemi (SAF) kullanılarak seçilen klasörlerdir. Bu klasörler dışında, 白い熊 応用管理 için öntanımlı dizin <tt>AppManager</tt> adlı bir alt klasördür.</string>
     <string name="second_degree_tracker_note">² ön eki, izleyicilerin <a href="https://etip.exodus-privacy.eu.org/">ETIP bekleme listesinde</a> olduğunu gösterir, yani gerçek izleyiciler olup olmadıkları hala araştırılmaktadır.</string>
     <string name="failed_to_uninstall_app">Kaldırma başarısız oldu</string>
     <string name="import_from_sb">Swift Backup 3.0 – 3.2\'den içe aktar</string>
@@ -1075,7 +1073,7 @@
     <string name="vt_queued">VirusTotal: Sıraya alındı</string>
     <string name="vt_success">VirusTotal: %1$d/%2$d</string>
     <string name="pref_vt_apikey">VirusTotal API Anahtarı</string>
-    <string name="pref_vt_apikey_description">Bir API anahtarı, App Manager\'in APK dosyalarını VirusTotal\'a yüklemesini ve raporları almasını sağlar. Ücretsiz bir API anahtarı almak için https://virustotal.com adresinde kaydolun.</string>
+    <string name="pref_vt_apikey_description">Bir API anahtarı, 白い熊 応用管理\'in APK dosyalarını VirusTotal\'a yüklemesini ve raporları almasını sağlar. Ücretsiz bir API anahtarı almak için https://virustotal.com adresinde kaydolun.</string>
     <string name="pref_vt_apikey_summary">APK dosyalarını VirusTotal ile taramayı etkinleştirin.</string>
     <string name="uses_play_app_signing">Play uygulama imzalama</string>
     <string name="scan_in_vt">VirusTotal\'da Tara</string>
@@ -1104,7 +1102,7 @@
     <string name="vt_checking">VirusTotal: Denetleniyor…</string>
     <string name="vt_permalink">VirusTotal için kalıcı bağlantı</string>
     <string name="vt_slowness_warning">İnternet hızına ve sunucudaki yüke bağlı olarak bu biraz zaman alabilir.</string>
-    <string name="vt_disclaimer">VirusTotal ve logoları Chronicle LLC\'nin ticari markasıdır. Ne App Manager (API istemcisi) ne de yazarları VirusTotal\'a gönderebileceğiniz hiçbir veriden sorumlu değildir.</string>
+    <string name="vt_disclaimer">VirusTotal ve logoları Chronicle LLC\'nin ticari markasıdır. Ne 白い熊 応用管理 (API istemcisi) ne de yazarları VirusTotal\'a gönderebileceğiniz hiçbir veriden sorumlu değildir.</string>
     <string name="uses_play_app_signing_description">Bu uygulama, <a href="https://support.google.com/googleplay/android-developer/answer/9842756">Play Uygulama İmzalama</a> kullanıyor <i>olabileceğini</i> gösteren belirli işaretler içeriyor. Bu şemayla, imzalama anahtarları Google\'ın sunucularında saklanır ve uygulamanın imzalanmasından Google sorumludur. İmzalama bilgilerinin eşleşmesinin, uygulamanın geliştiricisi (ve bu durumda Google) dışında herhangi bir kişi tarafından değiştirilmediğini doğrulamanın tek yolu olduğunu unutmayın.</string>
     <string name="vt_scan_date">Tarama tarihi: %1$s</string>
     <string name="failed_to_enable_magisk_deny_list">Magisk Reddetme Listesi etkinleştirilemedi</string>
@@ -1162,10 +1160,10 @@
     <string name="frozen">Donduruldu</string>
     <string name="freeze">Dondur</string>
     <string name="unfreeze">Çöz</string>
-    <string name="import_backups_warning_delete_backups_after_import">Yedekler App Manager\'a aktarıldıktan sonra silinsin mi\? Her yedek başarılı bir şekilde içe aktarıldıktan sonra ayrı ayrı silinir. Emin değilseniz <b>Hayır</b> seçeneğini seçin.</string>
+    <string name="import_backups_warning_delete_backups_after_import">Yedekler 白い熊 応用管理\'a aktarıldıktan sonra silinsin mi\? Her yedek başarılı bir şekilde içe aktarıldıktan sonra ayrı ayrı silinir. Emin değilseniz <b>Hayır</b> seçeneğini seçin.</string>
     <string name="backup_no_backups_present">Yedekleme yok.</string>
     <string name="backup_apps_cannot_be_backed_up">Aşağıdaki uygulamalar kurulu değil ve yedeklenemiyor:</string>
-    <string name="pref_reload_apps_msg">Beklenmedik davranış durumunda App Manager veri tabanında depolanan uygulamaların listesini yeniden yükleyin.</string>
+    <string name="pref_reload_apps_msg">Beklenmedik davranış durumunda 白い熊 応用管理 veri tabanında depolanan uygulamaların listesini yeniden yükleyin.</string>
     <string name="changelog_type_new">Yeni</string>
     <string name="changelog_type_fix">Düzeltme</string>
     <string name="changelog_type_improve">İyileştirme</string>
@@ -1240,7 +1238,7 @@
     <string name="export_app_list_select_format">Uygulama listesini dışa aktarmak için biçim seçin</string>
     <string name="install_for_another_user">Şunun için kur…</string>
     <string name="adb_incomplete_usb_debugging_message">USB hata ayıklama düzgün yapılandırılmamış gibi görünüyor. Lütfen ek adımlar için <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">belgelendirmeyi</a> okuyun. Adımları zaten biliyorsanız, lütfen geliştirici seçeneklerini açmak için “Aç” düğmesine, veya root yok modunu kullanmaya devam etmek için “Kapat” düğmesine tıklayın.</string>
-    <string name="grant_overlay_permission_message">App Manager\'in diğer tüm pencerelerin üstünde kayan bir pencere görüntülemesine izin verin</string>
+    <string name="grant_overlay_permission_message">白い熊 応用管理\'in diğer tüm pencerelerin üstünde kayan bir pencere görüntülemesine izin verin</string>
     <string name="grant_required_permission">Gerekli izni ver</string>
     <string name="option_display_dot_files">Noktayla başlayan dosyalar</string>
     <string name="export_option_markdown">Markdown</string>
@@ -1248,17 +1246,17 @@
     <string name="export_option_xml">XML</string>
     <string name="option_display_folders_on_top">Klasörler üstte</string>
     <string name="adb_incomplete_usb_debugging_title">Eksik USB hata ayıklama</string>
-    <string name="funding_campaign_dialog_message">Sınırlı bir süre boyunca App Manager için bir <b>fonlama kampanyası</b> yapıyoruz. Kampanya hakkında daha fazla bilgi edinmek için <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> adresini ziyaret edin. Bu bildirim bir daha gösterilmeyecektir, ancak tüm kampanya süresince Ayarlar sayfasında bulabilirsiniz.</string>
-    <string name="funding_campaign_text">Sınırlı bir süre boyunca App Manager için bir <b>fonlama kampanyası</b> yapıyoruz. <a href="https://opencollective.com/app-manager#category-ABOUT">Daha fazla bilgi edinin…</a></string>
+    <string name="funding_campaign_dialog_message">Sınırlı bir süre boyunca 白い熊 応用管理 için bir <b>fonlama kampanyası</b> yapıyoruz. Kampanya hakkında daha fazla bilgi edinmek için <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> adresini ziyaret edin. Bu bildirim bir daha gösterilmeyecektir, ancak tüm kampanya süresince Ayarlar sayfasında bulabilirsiniz.</string>
+    <string name="funding_campaign_text">Sınırlı bir süre boyunca 白い熊 応用管理 için bir <b>fonlama kampanyası</b> yapıyoruz. <a href="https://opencollective.com/app-manager#category-ABOUT">Daha fazla bilgi edinin…</a></string>
     <string name="confirm_uninstallation">Kaldırma işlemini onayla</string>
     <string name="class_hierarchy">Hiyerarşi</string>
     <string name="title_ui_tracker">Kullanıcı arayüzü izleyici</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">App Manager\'ın öndeki pencerenin içeriğini izlemek için erişilebilirlik özelliğini kullanmasına izin verin.</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">白い熊 応用管理\'ın öndeki pencerenin içeriğini izlemek için erişilebilirlik özelliğini kullanmasına izin verin.</string>
     <string name="title_terminal_emulator">Terminal</string>
     <string name="title_labs_activity">Laboratuvarlar</string>
     <string name="app_manager_build_expired">Güncelleme gerekli</string>
-    <string name="app_manager_build_expired_message">Aygıtınızın ve verilerinizin güvenliğini sağlamak için, kullanmakta olduğunuz App Manager sürümü kullanımdan kaldırıldı. Kullanmaya devam etmek için en son sürüme güncellemeniz veya güncelleme yoksa kaldırmanız gerekir.</string>
-    <string name="app_manager_build_expiring_soon_warning">App Manager\'ın bu sürümünün süresi çok yakında dolacak. Lütfen en son sürüme güncelleyin.</string>
+    <string name="app_manager_build_expired_message">Aygıtınızın ve verilerinizin güvenliğini sağlamak için, kullanmakta olduğunuz 白い熊 応用管理 sürümü kullanımdan kaldırıldı. Kullanmaya devam etmek için en son sürüme güncellemeniz veya güncelleme yoksa kaldırmanız gerekir.</string>
+    <string name="app_manager_build_expiring_soon_warning">白い熊 応用管理\'ın bu sürümünün süresi çok yakında dolacak. Lütfen en son sürüme güncelleyin.</string>
     <string name="app_can_write_and_execute_in_same_place">Uygulama <a href="https://en.wikipedia.org/wiki/W%5EX">W^X politikasını</a> ihlal ediyor ve aynı dizinde veya belleğin aynı bölümünde yazma ve çalıştırma yeteneğine sahiptir. Bu, uygulama içine gömülü çalıştırılabilir dosyaların değiştirilmesi ya da internetten indirilmesi yoluyla herhangi bir dosyanın çalıştırılmasına izin verir. Uygulamanın amaçlanan davranışı bu olmadığı sürece (örn. terminal öykünücüleri), uygulamanın SDK 29 (Android 10) ve sonrasını hedefleyen daha yeni bir sürümünü veya alternatiflerini bulmanız tavsiye edilir.</string>
     <string name="renamed_successfully">Yeniden adlandırıldı</string>
     <string name="selinux_context">SELinux bağlamı</string>

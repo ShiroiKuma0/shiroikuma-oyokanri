@@ -315,7 +315,7 @@
     <string name="update">升级</string>
     <string name="source_code">源代码</string>
     <string name="pref_import_existing">导入现有规则</string>
-    <string name="pref_import_existing_msg">将被其他应用禁用的组件添加到 App Manager.。使用此工具时要小心，因为可能有许多误报。 请只选择您确定的应用。</string>
+    <string name="pref_import_existing_msg">将被其他应用禁用的组件添加到 白い熊 応用管理.。使用此工具时要小心，因为可能有许多误报。 请只选择您确定的应用。</string>
     <string name="clear_cache">清除缓存</string>
     <string name="block_unblock_trackers_description">禁用或解禁所有已安装应用的广告和跟踪组件</string>
     <string name="block_components_dots">屏蔽组件…</string>
@@ -500,7 +500,7 @@
     <string name="rules">规则</string>
     <string name="other">其他</string>
     <string name="changes_not_saved">未保存更改</string>
-    <string name="allow_open_pgp_operation">点击以允许 App Manager 使用 OpenPGP</string>
+    <string name="allow_open_pgp_operation">点击以允许 白い熊 応用管理 使用 OpenPGP</string>
     <string name="confirm_installation">确认安装</string>
     <string name="touchscreen_no_touch">无触控</string>
     <string name="non_critical_exts">非关键扩展</string>
@@ -558,7 +558,7 @@
         <item quantity="other">2 个跟踪器 <xliff:g id="class_no" example="50">%1$d</xliff:g> 个 classes</item>
     </plurals>
     <string name="copy">复制</string>
-    <string name="view_missing_signatures">点击以查看或发送 App Manager 的库数据库中还没有的签名。</string>
+    <string name="view_missing_signatures">点击以查看或发送 白い熊 応用管理 的库数据库中还没有的签名。</string>
     <plurals name="missing_signatures">
         <item quantity="other">%1$d 个签名缺失</item>
     </plurals>
@@ -567,7 +567,7 @@
     <string name="select_apk">选择 APK</string>
     <string name="send_crash_report">发送崩溃报告</string>
     <string name="tap_to_submit_crash_report">点击提交崩溃报告。</string>
-    <string name="am_crashed">App Manager 刚崩溃了</string>
+    <string name="am_crashed">白い熊 応用管理 刚崩溃了</string>
     <string name="un_apkm">将 apkm 文件转换为 apks 文件</string>
     <string name="in_progress">进行中</string>
     <string name="conversion_failed">转换失败。</string>
@@ -636,7 +636,7 @@
     <string name="input_keystore_alias_pass_description">插入别名 <b>%1$s</b> 的密码。如果该密码与密钥存储库密码相同，可以留空。</string>
     <string name="input_keystore_alias_pass">别名 <b>%1$s</b> 的密码</string>
     <string name="input_keystore_pass_msg">点击此处输入密钥库密码</string>
-    <string name="input_keystore_pass_description">输入 App Manager 密钥库密码。如果您是第一次看到这个，请使用密码生成器生成一个密码，并在插入之前将其保存在一个安全的地方。</string>
+    <string name="input_keystore_pass_description">输入 白い熊 応用管理 密钥库密码。如果您是第一次看到这个，请使用密码生成器生成一个密码，并在插入之前将其保存在一个安全的地方。</string>
     <string name="input_keystore_pass">输入密钥库密码</string>
     <string name="no_app_ops_permission">没有显示应用操作的权限</string>
     <string name="pref_backup_android_keystore_msg">并不是所有的应用程序在恢复后都能正常工作。恢复密钥存储库在大多数设备上无法工作。</string>
@@ -692,7 +692,7 @@
     <string name="patch_level">安全补丁级别</string>
     <string name="backup_skip_signature_checks_description">还原校验和验证失败或具有与先前备份不同的 APK 签名的备份。</string>
     <string name="backup_multiple_description">使用一个单独<i>命名的</i>备份，而不是基本备份。</string>
-    <string name="backup_rules_description">备份 App Manager 内配置的规则。<font fgcolor="#ff0000">取决于权限，并非所有规则都可以在还原期间被重新应用。</font></string>
+    <string name="backup_rules_description">备份 白い熊 応用管理 内配置的规则。<font fgcolor="#ff0000">取决于权限，并非所有规则都可以在还原期间被重新应用。</font></string>
     <string name="backup_extras_description">备份应用权限、节电和数据使用选项、MagiskHide 状态、SSAID 等。<font fgcolor="#ff0000">取决于权限，并非所有提取的应用都可以被还原。</font></string>
     <string name="backup_extras">附加</string>
     <string name="backup_cache_description">备份<b>cache</b>、<b>no_cache</b> 和 <b>no_backup</b> 文件夹。</string>
@@ -760,9 +760,9 @@
     <string name="enable_battery_optimization">启用电池优化？</string>
     <string name="battery_optimization">电池优化</string>
     <string name="no_battery_optimization">无电池优化</string>
-    <string name="screen_lock_msg">用安卓屏幕锁锁定 App Manager</string>
+    <string name="screen_lock_msg">用安卓屏幕锁锁定 白い熊 応用管理</string>
     <string name="screen_lock">屏幕锁</string>
-    <string name="unlock_app_manager">解锁 App Manager</string>
+    <string name="unlock_app_manager">解锁 白い熊 応用管理</string>
     <string name="sd_card">SD卡</string>
     <string name="external_storage">外部存储</string>
     <string name="internal_storage">内部存储</string>
@@ -785,7 +785,7 @@
     <string name="user_with_id">用户：<xliff:g id="user_id" example="0">%1$d</xliff:g></string>
     <string name="installed_apps">已安装的应用</string>
     <string name="last_actions">上次操作</string>
-    <string name="pref_enable_disable_features_msg">启用/禁用 App Manager 中的功能。</string>
+    <string name="pref_enable_disable_features_msg">启用/禁用 白い熊 応用管理 中的功能。</string>
     <string name="enable_disable_features">启用/禁用功能</string>
     <string name="isolated">已隔离</string>
     <string name="screen_lock_not_enabled">请在安卓系统设置中选择一个屏幕锁或清除应用数据。</string>
@@ -826,12 +826,11 @@
     <string name="invalid_rsa_key_size">RSA加密的密钥大小无效。 密钥大小可以是1024位、2048位或4096位。</string>
     <string name="crypto_key_size">密钥大小</string>
     <string name="invalid_aes_key_size">AES加密的密钥大小无效。 密钥大小要么是128位，要么是256位。</string>
-    <string name="failed_to_initialize_key_store">无法初始化 App Manager 密钥库。</string>
+    <string name="failed_to_initialize_key_store">无法初始化 白い熊 応用管理 密钥库。</string>
     <string name="failed_to_save_key">无法保存密钥。</string>
     <string name="generate_key">生成</string>
     <string name="input_key">输入密钥 (以十六进制表示）</string>
     <string name="input_keystore_alias_pass_msg">轻按此处提供 %1$s 的密码</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="pref_installer_msg">配置应用安装程序的行为。</string>
     <string name="filter_choice_tag">标签</string>
     <string name="filter_choice_pid">PID</string>
@@ -925,7 +924,7 @@
     <string name="failed">失败了</string>
     <string name="confirm_import_keystore">你确定要替换现有的密钥存储库吗\?此操作无法撤消。</string>
     <string name="import_keystore">导入密钥库</string>
-    <string name="pref_import_export_keystore_msg">导入/导出 App Manager 内部使用的 Bouncy Castle KeyStore (BKS)。</string>
+    <string name="pref_import_export_keystore_msg">导入/导出 白い熊 応用管理 内部使用的 Bouncy Castle KeyStore (BKS)。</string>
     <string name="pref_import_export_keystore">导入/导出密钥库</string>
     <string name="app_signing_signatures">签名</string>
     <string name="pref_rules_msg">即时拦截，导入/导出/移除规则等。</string>
@@ -955,7 +954,6 @@
     <string name="wireless_debugging">无线调试</string>
     <string name="unknown_net_policy">未知的 netpolicy (%1$s - %2$X)</string>
     <string name="failed_to_prevent_background_run">无法防止 %1$s 在后台运行</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://x.com/AppManagerNews">Twitter/X</a>• <a href="https://floss.social/@appmanager">Mastodon</a></string>
     <string name="community">社区</string>
     <plurals name="alert_failed_to_import_backups">
         <item quantity="other">无法导入 %1$d 个备份</item>
@@ -971,18 +969,18 @@
     <string name="help_app_ops_tab">点击项目以<b>允许</b>或<b>忽略</b>它。长按某个项目可查看其他支持的模式。</string>
     <string name="saved_filters">已保存的过滤器</string>
     <string name="permission_flags">权限标志位</string>
-    <string name="pref_selected_users_msg">限制 App Manager 仅与选定的用户一起工作。</string>
+    <string name="pref_selected_users_msg">限制 白い熊 応用管理 仅与选定的用户一起工作。</string>
     <string name="pref_selected_users">选中的用户</string>
     <string name="error_with_details">错误: %s</string>
     <string name="files">文件</string>
     <string name="storage">存储</string>
-    <string name="notice_saf">与卷不同，所选目录将用于存储与App Manager相关的所有文件，包括保存的APK和备份。存储访问框架(Storage Access Framework, SAF)非常慢，因此，您应该只在其他选项无法使用时使用此选项。</string>
+    <string name="notice_saf">与卷不同，所选目录将用于存储与白い熊 応用管理相关的所有文件，包括保存的APK和备份。存储访问框架(Storage Access Framework, SAF)非常慢，因此，您应该只在其他选项无法使用时使用此选项。</string>
     <string name="notice">通知</string>
     <string name="paired_successfully">已配对。</string>
     <string name="adb_pair">配对</string>
     <string name="invalid_password">密码无效，请重试。</string>
     <string name="keystore_pass_cannot_be_empty">KeyStore 密码不能为空。</string>
-    <string name="keystore_password_info">以下是 App Manager KeyStore 密码。如果您要备份/恢复 App Manager KeyStore，请将其存储在一个安全的地方。<b>此信息将不再显示。</b></string>
+    <string name="keystore_password_info">以下是 白い熊 応用管理 KeyStore 密码。如果您要备份/恢复 白い熊 応用管理 KeyStore，请将其存储在一个安全的地方。<b>此信息将不再显示。</b></string>
     <string name="staging_apk_files">分阶段进行中…</string>
     <string name="running_services_logcat_hint">单击一个项目打开日志查看器，并将相应的进程 ID 作为默认筛选器。</string>
     <string name="pid">进程 ID</string>
@@ -995,7 +993,7 @@
     <string name="type_uri_array">URI 数组</string>
     <string name="pref_always_on_background_msg">总是在后台安装应用程序，完成后显示通知。</string>
     <string name="pref_always_on_background">后台安装</string>
-    <string name="pref_block_trackers_msg">安装应用程序后使用 App Manager 拦截跟踪组件。</string>
+    <string name="pref_block_trackers_msg">安装应用程序后使用 白い熊 応用管理 拦截跟踪组件。</string>
     <string name="next">下一个</string>
     <string name="installer_app_installed">应用已安装</string>
     <string name="background">后台</string>
@@ -1005,7 +1003,7 @@
     <string name="paste">粘贴</string>
     <string name="set_package_name_first">先设置包名称！</string>
     <string name="identifier">标识符</string>
-    <string name="backup_volume_dialog_description">带<tt>tree</tt>前缀的卷是使用存储访问框架 (SAF）选中的文件夹。除了这些文件夹外，App Manager 的默认目录是一个子文件夹，名为 <tt>AppMangaer</tt>。</string>
+    <string name="backup_volume_dialog_description">带<tt>tree</tt>前缀的卷是使用存储访问框架 (SAF）选中的文件夹。除了这些文件夹外，白い熊 応用管理 的默认目录是一个子文件夹，名为 <tt>AppMangaer</tt>。</string>
     <string name="second_degree_tracker_note">² 前缀表明跟踪器位于 <a href="https://etip.exodus-privacy.eu.org/">ETIP 备用名单</a> 中。即它们是否真是跟踪器仍在调查中。</string>
     <string name="failed_to_uninstall_app">卸载失败</string>
     <string name="pref_import_backups_hint">选择备份文件所在路径 (Swift Backup/Titanium backup) 或路径 (OAndBackup)</string>
@@ -1066,8 +1064,8 @@
     <string name="vt_checking">VirusTotal: 检查中…</string>
     <string name="pref_vt_apikey">VirusTotal API 密钥</string>
     <string name="vt_permalink">VirusTotal 永久链接</string>
-    <string name="pref_vt_apikey_description">API 密钥使 App Manager 可以上传 APK 文件到 VirusTotal 以及获取报告。在 https://virustotal.com 注册，免费获得一个 API 密钥。</string>
-    <string name="vt_disclaimer">VirusTotal 及其标识是 Chronicle LLC 的注册商标。App Manager- API 客户端及其作者都不对您可能发送给 VirusTotal 的任何数据负责。</string>
+    <string name="pref_vt_apikey_description">API 密钥使 白い熊 応用管理 可以上传 APK 文件到 VirusTotal 以及获取报告。在 https://virustotal.com 注册，免费获得一个 API 密钥。</string>
+    <string name="vt_disclaimer">VirusTotal 及其标识是 Chronicle LLC 的注册商标。白い熊 応用管理- API 客户端及其作者都不对您可能发送给 VirusTotal 的任何数据负责。</string>
     <string name="uses_play_app_signing_description">此应用包含表明其<i>可能</i>使用<a href="https://support.google.com/googleplay/android-developer/answer/9842756">Play 应用签名</a>的特定标记。在这个方案中，签名密钥存储在谷歌的服务器中，谷歌负责对应用程序进行签名。请注意，匹配签名信息是验证应用是否未被作者以外的任何人修改过的唯一方法（在这种情况下，也包括谷歌）。</string>
     <string name="swap_chart_info">● %1$s 已用 ● %2$s 可用</string>
     <string name="failed_to_change_app_op_mode">无法更改应用操作模式。</string>
@@ -1129,10 +1127,10 @@
     <string name="restore_dots">还原…</string>
     <string name="backup_apps_cannot_be_backed_up">未安装下列应用，因而无法进行备份：</string>
     <string name="restart_device">重启设备</string>
-    <string name="import_backups_warning_delete_backups_after_import">将备份导入 App Manager 后删除备份？ 每个备份在成功导入后会被单独删除。 如不确定，选择<b>否</b>。</string>
+    <string name="import_backups_warning_delete_backups_after_import">将备份导入 白い熊 応用管理 后删除备份？ 每个备份在成功导入后会被单独删除。 如不确定，选择<b>否</b>。</string>
     <string name="troubleshooting">疑难解答</string>
     <string name="pref_reload_apps">重新加载应用</string>
-    <string name="pref_reload_apps_msg">重新加载存储在 App Manager 数据库中的应用列表，以防意外行为。</string>
+    <string name="pref_reload_apps_msg">重新加载存储在 白い熊 応用管理 数据库中的应用列表，以防意外行为。</string>
     <string name="changelog_type_new">新增</string>
     <string name="changelog_type_fix">修复</string>
     <string name="changelog_type_improve">改进</string>
@@ -1203,8 +1201,8 @@
     <string name="install_for_another_user">选择安装用户…</string>
     <string name="confirm_uninstallation">确认卸载</string>
     <string name="grant_required_permission">授予所需权限</string>
-    <string name="grant_overlay_permission_message">允许 App Manager 在所有其他窗口之上显示悬浮窗</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">允许 App Manager 使用辅助功能来跟踪前台窗口的内容。</string>
+    <string name="grant_overlay_permission_message">允许 白い熊 応用管理 在所有其他窗口之上显示悬浮窗</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">允许 白い熊 応用管理 使用辅助功能来跟踪前台窗口的内容。</string>
     <string name="class_hierarchy">层次结构</string>
     <string name="title_ui_tracker">UI 跟踪器</string>
     <string name="title_terminal_emulator">终端</string>
@@ -1225,8 +1223,8 @@
     <string name="action_optimize_app">优化</string>
     <string name="batch_ops_runtime_optimization">运行时优化</string>
     <string name="app_manager_build_expired">需要更新</string>
-    <string name="app_manager_build_expired_message">为了确保设备和数据的安全，你正在使用的App Manager的版本已经结束支持了。请更新至最新版本才可继续使用，若无更新，请立即卸载。</string>
-    <string name="app_manager_build_expiring_soon_warning">该版本的App Manager即将过期，请立即更新到最新版本。</string>
+    <string name="app_manager_build_expired_message">为了确保设备和数据的安全，你正在使用的白い熊 応用管理的版本已经结束支持了。请更新至最新版本才可继续使用，若无更新，请立即卸载。</string>
+    <string name="app_manager_build_expiring_soon_warning">该版本的白い熊 応用管理即将过期，请立即更新到最新版本。</string>
     <string name="renamed_successfully">已重命名</string>
     <string name="selinux_context">SELinux 上下文</string>
     <string name="unix_file_permissions">模式</string>
@@ -1246,12 +1244,12 @@
     <string name="funding_campaign_dialog_message">我们正在限时为应用程序管理器开展 <b> 筹资活动 </b>。访问 <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> 以了解有关该活动的更多信息。此通知不会再次显示，但您可以在整个活动期间的“设置”页面中找到它。</string>
     <string name="app_can_write_and_execute_in_same_place">应用程序违反了<a href="https://en.wikipedia.org/wiki/W%5EX">W^X策略</a>，并且能够在同一目录或内存的同一部分中写入和执行。这允许通过修改应用程序中嵌入的可执行文件或从Internet下载来执行任意可执行文件。除非这是应用程序的预期行为（如终端模拟器），建议找到针对SDK 29（Android 10）和更高版本的应用程序的更新版本，或找到替代方案。</string>
     <string name="adb_incomplete_usb_debugging_message">看起来USB调试配置不正确。请阅读 <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging"> 文档 </a> 了解其他步骤。如果您已经知道步骤，请单击“打开”以打开开发人员选项，或单击“关闭”以继续使用无root模式。</string>
-    <string name="funding_campaign_text">我们正为 App Manager 举办一个限时的<b>筹款活动</b>。<a href="https://opencollective.com/app-manager#category-ABOUT">了解更多……</a></string>
+    <string name="funding_campaign_text">我们正为 白い熊 応用管理 举办一个限时的<b>筹款活动</b>。<a href="https://opencollective.com/app-manager#category-ABOUT">了解更多……</a></string>
     <string name="title_domains_supported_by_the_app">支持的域名</string>
     <string name="app_info_tag_open_links">打开链接</string>
     <string name="source_stamp_verified_and_identified_to_be_from_source">已验证并查明 SourceStamp 来自 <xliff:g id="source" example="Google Play">%1$s</xliff:g>。</string>
     <string name="pref_zip_align">对齐APK文件</string>
-    <string name="read_only_file_warning">更改不能被写入至此文件，可能由于其位于 App Manager 无写入权限的卷中，需要存到另一个地方吗\?</string>
+    <string name="read_only_file_warning">更改不能被写入至此文件，可能由于其位于 白い熊 応用管理 无写入权限的卷中，需要存到另一个地方吗\?</string>
     <string name="line_separator">行分隔符</string>
     <string name="pref_layout_direction">布局方向</string>
     <string name="block_unblock_components_dots">禁用/解禁组件…</string>
@@ -1324,7 +1322,7 @@
     <string name="enter_symbolic_link_name">链接名称</string>
     <string name="profile_modified_are_you_sure">配置文件已更改。放弃所有更改并退出吗？</string>
     <string name="title_alternatives_to_bloatware">备选</string>
-    <string name="pref_enable_persistent_session_msg">在后台运行 App Manager 可减少初始化延迟。如果您经常使用 App Manager ，这很有用。</string>
+    <string name="pref_enable_persistent_session_msg">在后台运行 白い熊 応用管理 可减少初始化延迟。如果您经常使用 白い熊 応用管理 ，这很有用。</string>
     <string name="copy_keep_both_file">保留两者</string>
     <string name="path_not_a_folder">“%1$s” 不是一个文件夹</string>
     <string name="debloat_removal_caution_short_description">谨慎删除</string>
@@ -1336,30 +1334,30 @@
     <string name="browse_files">浏览</string>
     <string name="action_lock_app">锁定</string>
     <string name="pref_files_msg">配置文件管理器。</string>
-    <string name="app_manager_is_unlocked">App Manager 已解锁</string>
+    <string name="app_manager_is_unlocked">白い熊 応用管理 已解锁</string>
     <string name="pref_files_display_in_launcher">在应用程序抽屉中显示“文件”</string>
     <string name="apply_profile">应用配置文件“%1$s”</string>
     <string name="tap_to_open_notification_settings">轻按隐藏</string>
     <string name="change_owner_uid">更改所有者 （UID）</string>
     <string name="installer_options">安装器选项</string>
-    <string name="pref_enable_persistent_session">让 App Manager 在后台运行</string>
+    <string name="pref_enable_persistent_session">让 白い熊 応用管理 在后台运行</string>
     <string name="pref_set_home">设置主目录</string>
     <string name="module_name">模块名</string>
     <string name="copy_profile_id">复制配置 ID</string>
     <string name="profile_id">配置 ID</string>
     <string name="xposed_module_info">Xposed 模块信息</string>
     <string name="pref_enable_auto_lock">自动锁定</string>
-    <string name="pref_enable_auto_lock_msg">当设备锁定时同时锁定 App Manager 。</string>
+    <string name="pref_enable_auto_lock_msg">当设备锁定时同时锁定 白い熊 応用管理 。</string>
     <string name="pref_files_remember_last_path">记住上次打开的路径及其位置</string>
     <string name="change_group_gid">更改组（GID）</string>
-    <string name="app_manager_is_running">App Manager 正在运行</string>
+    <string name="app_manager_is_running">白い熊 応用管理 正在运行</string>
     <string name="choose_a_profile_state">选择配置文件状态</string>
     <string name="apply_recursively">应用于包含的文件</string>
     <string name="title_description">描述</string>
     <string name="debloat_removal_replace_short_description">使用备选代替</string>
-    <string name="pref_toggle_internet_msg">在App Manager中激活互联网功能</string>
+    <string name="pref_toggle_internet_msg">在白い熊 応用管理中激活互联网功能</string>
     <string name="launch_activity_dialog_title">启动活动：需要采取操作</string>
-    <string name="launch_activity_dialog_message">App Manager正在尝试通过<b>搜索助手</b>（通常为Google Assistant）启动活动，但由于权限不足而无法执行该操作。要打开活动，请手动打开<b>搜索助手</b>（通常通过长按Home键来完成）。在你启动活动完成后，点击<b>关闭</b>按钮以恢复为原始助手。</string>
+    <string name="launch_activity_dialog_message">白い熊 応用管理正在尝试通过<b>搜索助手</b>（通常为Google Assistant）启动活动，但由于权限不足而无法执行该操作。要打开活动，请手动打开<b>搜索助手</b>（通常通过长按Home键来完成）。在你启动活动完成后，点击<b>关闭</b>按钮以恢复为原始助手。</string>
     <string name="pref_use_vt">使用VirusTotal</string>
     <string name="virus_total">VirusTotal</string>
     <string name="netpolicy_reject_metered_background_data">在按流量计费的网络上阻止后台数据</string>
@@ -1391,7 +1389,7 @@
     <string name="adb_pairing_pairing_in_progress">配对中…</string>
     <string name="adb_pairing_retry_pairing">重试</string>
     <string name="mode_of_op_custom_command_title">自定义命令</string>
-    <string name="mode_of_op_custom_command">如果您无法使用任何模式，您可以在任何受支持的 shell 中运行以下命令，以在特权模式下运行App Manager：</string>
+    <string name="mode_of_op_custom_command">如果您无法使用任何模式，您可以在任何受支持的 shell 中运行以下命令，以在特权模式下运行白い熊 応用管理：</string>
     <string name="finder_title">访达</string>
     <string name="actual_installer">实际安装程序</string>
     <string name="apk_source">APK 源</string>

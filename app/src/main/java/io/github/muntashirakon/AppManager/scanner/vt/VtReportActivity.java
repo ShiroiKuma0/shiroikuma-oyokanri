@@ -62,6 +62,7 @@ import io.github.muntashirakon.AppManager.settings.FeatureController;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.utils.DateUtils;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
+import io.github.muntashirakon.AppManager.utils.StoragePermission;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
 import io.github.muntashirakon.io.Path;
@@ -110,6 +111,10 @@ public class VtReportActivity extends BaseActivity {
     private TextView mTitle;
     private VtReportViewModel mViewModel;
     private final Set<Long> mKeyDialogShown = new HashSet<>();
+    // Fork (白い熊, +135): a scan request names a file on shared storage; on a phone where the
+    // all-files access was never granted (a fresh install) the read failed with a raw path
+    // error. Registered as a field — a result launcher must exist before the activity starts.
+    private final StoragePermission mStoragePermission = StoragePermission.init(this);
     // Fork (白い熊, +081): the view model polls once a second. The sections are rebuilt only when
     // what they show actually changed (this signature); in between, only the live widgets of a
     // running scan are touched — otherwise the ring would restart its sweep every second and a
@@ -177,7 +182,7 @@ public class VtReportActivity extends BaseActivity {
         mViewModel.getErrorLiveData().observe(this, msg -> {
             if (msg != null) UIUtils.displayLongToast(msg);
         });
-        mViewModel.start(getIntent());
+        startWithStorageAccess(getIntent());
     }
 
     @Override
@@ -186,7 +191,35 @@ public class VtReportActivity extends BaseActivity {
         setIntent(intent);
         mKeyDialogShown.clear();
         mSignature = null;
-        if (mViewModel != null) mViewModel.start(intent);
+        if (mViewModel != null) startWithStorageAccess(intent);
+    }
+
+    // Fork (白い熊, +135): ask for the all-files access before a file on shared storage is read,
+    // and say plainly what is missing when it is refused. Only a request that names a path
+    // needs it: a stored report (file id, attempt id, hash) and a bare content:// grant do not.
+    private void startWithStorageAccess(@NonNull Intent intent) {
+        if (!needsStorageAccess(intent)) {
+            mViewModel.start(intent);
+            return;
+        }
+        mStoragePermission.request(granted -> {
+            if (granted) {
+                mViewModel.start(intent);
+            } else {
+                UIUtils.displayLongToast(R.string.vt_storage_access_needed);
+                finish();
+            }
+        });
+    }
+
+    private static boolean needsStorageAccess(@NonNull Intent intent) {
+        if (intent.getLongExtra(EXTRA_FILE_ID, 0) > 0 || intent.getLongExtra(EXTRA_ATTEMPT_ID, 0) > 0
+                || intent.getStringExtra(EXTRA_SHA256) != null) {
+            return false;
+        }
+        Uri data = IntentCompat.getDataUri(intent);
+        return intent.getStringExtra(VtContract.EXTRA_REAL_PATH) != null
+                || (data != null && "file".equals(data.getScheme()));
     }
 
     @Override
@@ -273,10 +306,12 @@ public class VtReportActivity extends BaseActivity {
             addStateHero(warn(), "?", getString(R.string.vt_set_up), getString(R.string.vt_needs_key));
             // Fork (白い熊, +113): no key is no reason to refuse the install — a phone where
             // VirusTotal was never set up could not install anything from here.
-            setActions(getString(R.string.cancel), v -> finish(), action(getString(R.string.vt_set_up), v -> {
-                mKeyDialogShown.remove(active.id);
-                maybeShowKeyDialog(active.id);
-            }), install);
+            // Fork (+136): the pill is an explicit request — it opens the dialog even after
+            // “Don't show again”, which only silences the dialog that opens by itself.
+            setActions(getString(R.string.cancel), v -> finish(), action(getString(R.string.vt_set_up), v ->
+                    VtApiKeyDialog.prompt(this, () -> {
+                        if (mViewModel != null) mViewModel.resume();
+                    })), install);
             maybeShowKeyDialog(active.id);
             addFileHeader(state);
             return;
@@ -1468,7 +1503,7 @@ public class VtReportActivity extends BaseActivity {
 
     private void maybeShowKeyDialog(long attemptId) {
         if (!mKeyDialogShown.add(attemptId)) return;
-        VtApiKeyDialog.prompt(this, () -> {
+        VtApiKeyDialog.promptUnasked(this, () -> {
             if (mViewModel != null) mViewModel.resume();
         });
     }

@@ -170,6 +170,8 @@ public class AppPref {
         PREF_VIRUS_TOTAL_LOOKUP_ROAMING_BOOL,
         PREF_VIRUS_TOTAL_UPLOAD_BOOL,
         PREF_VIRUS_TOTAL_UPLOAD_ROAMING_BOOL,
+        // Fork (白い熊, +136): “Don't show again” on the key dialog the vetting screen opens by itself.
+        PREF_VIRUS_TOTAL_KEY_PROMPT_SUPPRESSED_BOOL,
 
         PREF_USE_SYSTEM_FONT_BOOL,
         PREF_ZIP_ALIGN_BOOL,
@@ -457,6 +459,8 @@ public class AppPref {
             // Fork (+123): nothing goes over a roaming connection unless asked for.
             case PREF_VIRUS_TOTAL_LOOKUP_ROAMING_BOOL:
             case PREF_VIRUS_TOTAL_UPLOAD_ROAMING_BOOL:
+            // Fork (+136): the key dialog opens by itself until told not to.
+            case PREF_VIRUS_TOTAL_KEY_PROMPT_SUPPRESSED_BOOL:
                 return false;
             // Fork (+123): looking up and uploading are both on by default.
             case PREF_VIRUS_TOTAL_LOOKUP_BOOL:

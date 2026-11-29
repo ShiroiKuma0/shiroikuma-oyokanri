@@ -6,7 +6,10 @@
         android:id="@+id/action_instructions"
         android:icon="@drawable/ic_information"
         android:title="@string/user_manual"
+        android:visible="false"
         app:showAsAction="never" />
+    <!-- Fork (白い熊, +139): upstream's manual is not bundled any more; the entry is kept
+         (hidden) only so that the id and its handlers stay in place. -->
 
     <!-- Fork: process monitor / reaper entry. Standalone gauge icon to the
          LEFT of the filter icon, with a trailing gap (custom actionLayout) so

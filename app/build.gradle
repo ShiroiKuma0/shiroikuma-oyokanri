@@ -180,7 +180,7 @@ dependencies {
     implementation project(path: ':libcore:io')
     implementation project(path: ':libcore:ui')
     implementation project(path: ':libserver')
-    implementation project(path: ':docs')
+    // Fork (白い熊, +139): upstream's user manual (the :docs module) is no longer bundled.
 
     // API
     implementation "com.github.MuntashirAkon:unapkm-android:${unapkm_version}"

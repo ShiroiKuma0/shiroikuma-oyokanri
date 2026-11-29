@@ -254,8 +254,8 @@
     <string name="keyboard_type">Tastatur-Typ</string>
     <string name="navigation">Navigation</string>
     <string name="touchscreen">Berührungsempfindlicher Bildschirm</string>
-    <string name="pref_export_msg">Exportieren von Blockier-Regeln von App Manager in den externen Speicher.</string>
-    <string name="pref_import_msg">Importieren von zuvor exportierten Blockier-Regeln vom App Manager.</string>
+    <string name="pref_export_msg">Exportieren von Blockier-Regeln von 白い熊 応用管理 in den externen Speicher.</string>
+    <string name="pref_import_msg">Importieren von zuvor exportierten Blockier-Regeln vom 白い熊 応用管理.</string>
     <string name="pref_import_watt_msg">Importieren der Blockier-Regeln von Watt; jede Datei enthält Regeln für ein genanntes Paket <tt>paketname.xml</tt> usw.</string>
     <string name="pref_import_blocker_msg">Importieren von Blockier-Regeln aus Blocker, wobei jede Datei Regeln für ein einzelnes Paket enthält.</string>
     <string name="pref_app_theme">Farbschema der Anwendung</string>
@@ -265,7 +265,7 @@
     <string name="night">Nacht</string>
     <string name="select_theme">Farbschema</string>
     <string name="apply">Anwenden</string>
-    <string name="pref_about_msg">App Manager-Version und -Lizenz, Danksagungen, etc.</string>
+    <string name="pref_about_msg">白い熊 応用管理-Version und -Lizenz, Danksagungen, etc.</string>
     <string name="version">Version</string>
     <string name="sort_by_wifi_data">Wlan-Daten</string>
     <string name="block_trackers">Verfolger blockieren</string>
@@ -304,7 +304,7 @@
     <string name="update">Aktualisieren</string>
     <string name="source_code">Quellcode</string>
     <string name="pref_import_existing">Existierende Regeln importieren</string>
-    <string name="pref_import_existing_msg">Hinzufügen von Komponenten zum App Manager, die von anderen Anwendungen deaktiviert wurden. Seien Sie bei der Verwendung dieses Tools vorsichtig, da es viele Fehltreffer geben kann. Wählen Sie nur die Anwendungen aus, bei denen Sie sich sicher sind.</string>
+    <string name="pref_import_existing_msg">Hinzufügen von Komponenten zum 白い熊 応用管理, die von anderen Anwendungen deaktiviert wurden. Seien Sie bei der Verwendung dieses Tools vorsichtig, da es viele Fehltreffer geben kann. Wählen Sie nur die Anwendungen aus, bei denen Sie sich sicher sind.</string>
     <string name="clear_cache">Cache leeren</string>
     <string name="block_unblock_trackers_description">Blockiere oder gebe Verfolger-Komponenten aller installierter Anwendungen frei</string>
     <string name="block_components_dots">Komponenten blockieren…</string>
@@ -510,7 +510,7 @@
     <string name="rules">Regeln</string>
     <string name="other">Andere</string>
     <string name="changes_not_saved">Änderungen nicht gespeichert</string>
-    <string name="allow_open_pgp_operation">Klicken Sie hier, um App Manager die Verwendung von OpenPGP zu erlauben</string>
+    <string name="allow_open_pgp_operation">Klicken Sie hier, um 白い熊 応用管理 die Verwendung von OpenPGP zu erlauben</string>
     <string name="confirm_installation">Installation bestätigen</string>
     <string name="non_critical_exts">Nicht-kritische Erweiterungen</string>
     <string name="critical_exts">Kritische Erweiterungen</string>
@@ -570,7 +570,7 @@
         <item quantity="other">1 Verfolger mit <xliff:g id="class_no" example="50">%1$d</xliff:g> Klassen</item>
     </plurals>
     <string name="copy">Kopieren</string>
-    <string name="view_missing_signatures">Tippen Sie hier, um Signaturen anzuzeigen oder einzusenden, die in der Bibliotheksdatenbank des App Managers noch nicht vorhanden sind.</string>
+    <string name="view_missing_signatures">Tippen Sie hier, um Signaturen anzuzeigen oder einzusenden, die in der Bibliotheksdatenbank des 白い熊 応用管理s noch nicht vorhanden sind.</string>
     <plurals name="missing_signatures">
         <item quantity="one">%1$d Signatur fehlt</item>
         <item quantity="other">%1$d Signaturen fehlen</item>
@@ -582,7 +582,7 @@
     <string name="select_apk">Apk auswählen</string>
     <string name="send_crash_report">Crash-Bericht senden</string>
     <string name="tap_to_submit_crash_report">Tippen Sie hier, um den Absturzbericht zu senden.</string>
-    <string name="am_crashed">App Manager ist gerade abgestürzt</string>
+    <string name="am_crashed">白い熊 応用管理 ist gerade abgestürzt</string>
     <string name="new_profile">Neues Profil</string>
     <string name="input_profile_name_description">Der Profilname darf keine Leerzeichen enthalten.</string>
     <string name="input_profile_name">Bezeichnung des Profils</string>
@@ -645,7 +645,7 @@
     <string name="input_keystore_alias_pass_description">Geben Sie das Passwort für den Alias <b>%1$s</b> ein. Sie können dieses Feld leer lassen, wenn das Kennwort mit dem KeyStore-Kennwort übereinstimmt.</string>
     <string name="input_keystore_alias_pass">Passwort für den Alias <b>%1$s</b></string>
     <string name="input_keystore_pass_msg">Tippen Sie hier, um das KeyStore-Passwort einzugeben</string>
-    <string name="input_keystore_pass_description">Geben Sie das Passwort für den App Manager KeyStore ein. Wenn Sie diese Aufforderung zum ersten Mal sehen, erzeugen Sie bitte zunächst mit einem Passwortgenerator ein Passwort und speichern Sie es an einem sicheren Ort, bevor Sie es hier einfügen.</string>
+    <string name="input_keystore_pass_description">Geben Sie das Passwort für den 白い熊 応用管理 KeyStore ein. Wenn Sie diese Aufforderung zum ersten Mal sehen, erzeugen Sie bitte zunächst mit einem Passwortgenerator ein Passwort und speichern Sie es an einem sicheren Ort, bevor Sie es hier einfügen.</string>
     <string name="input_keystore_pass">KeyStore-Passwort eingeben</string>
     <plurals name="app_signing_signature_schemes_pl">
         <item quantity="one">Signaturschema</item>
@@ -701,7 +701,7 @@
     <string name="patch_level">Patch-Level</string>
     <string name="backup_skip_signature_checks_description">Wiederherstellen von Sicherungen, die entweder die Prüfsummenüberprüfung nicht bestehen oder andere APK-Signaturen haben als die vorherigen Sicherungen.</string>
     <string name="backup_multiple_description">Erzeugt ein separat <i> benanntes</i> Backup anstelle des Basis-Backups.</string>
-    <string name="backup_rules_description">Im App Manager konfigurierte Regeln sichern.<font fgcolor="#ff0000">Das Wiederherstellen ist je nach Berechtigungen u. U. nicht mit allen Regeln möglich.</font> </string>
+    <string name="backup_rules_description">Im 白い熊 応用管理 konfigurierte Regeln sichern.<font fgcolor="#ff0000">Das Wiederherstellen ist je nach Berechtigungen u. U. nicht mit allen Regeln möglich.</font> </string>
     <string name="backup_extras_description">Sichert die App-Berechtigungen, Batteriespar- und Datennutzungsoptionen, MagiskHide-Status, SSAID usw.<font fgcolor="#ff0000">Je nach Berechtigung können u. U. nicht alle Extras wiederhergegestellt werden.</font> </string>
     <string name="backup_extras">Extras</string>
     <string name="backup_cache_description">Die Ordner <b>cache</b>, <b>no_cache</b> und <b>no_backup</b> werden gesichert.</string>
@@ -767,7 +767,7 @@
     <string name="enable_battery_optimization">Akku-Optimierung einschalten\?</string>
     <string name="battery_optimization">Akku-Optimierung</string>
     <string name="no_battery_optimization">Keine Akku-Optimierung</string>
-    <string name="screen_lock_msg">App Manager mit Android-Bildschirmsperre sperren</string>
+    <string name="screen_lock_msg">白い熊 応用管理 mit Android-Bildschirmsperre sperren</string>
     <string name="screen_lock">Bildschirmsperre</string>
     <string name="unlock_app_manager">App-Manager freischalten</string>
     <string name="sd_card">SD-Karte</string>
@@ -879,12 +879,11 @@
     <string name="invalid_rsa_key_size">Ungültige Schlüsselgröße für die RSA-Verschlüsselung. Die Schlüsselgröße kann 1024, 2048 oder 4096 Bit betragen.</string>
     <string name="crypto_key_size">Schlüsselgröße</string>
     <string name="invalid_aes_key_size">Ungültige Schlüsselgröße für die AES-Verschlüsselung. Die Schlüsselgröße kann entweder 128 oder 256 Bit betragen.</string>
-    <string name="failed_to_initialize_key_store">Der App Manager Keystore konnte nicht initialisiert werden.</string>
+    <string name="failed_to_initialize_key_store">Der 白い熊 応用管理 Keystore konnte nicht initialisiert werden.</string>
     <string name="failed_to_save_key">Der Schlüssel konnte nicht gespeichert werden.</string>
     <string name="generate_key">Erzeugen</string>
     <string name="input_key">Eingabeschlüssel (in hexadezimaler Form)</string>
     <string name="input_keystore_alias_pass_msg">Tippen Sie hier, um das Passwort für %1$s anzugeben</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> •<a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="app_signing_signatures">Signaturen</string>
     <string name="orientation_right_to_left">Von Rechts nach Links</string>
     <string name="orientation_left_to_right">Von links nach rechts</string>
@@ -894,7 +893,7 @@
     <string name="failed">Fehlgeschlagen</string>
     <string name="confirm_import_keystore">Sind Sie sicher, dass Sie den bestehenden Schlüsselspeicher ersetzen wollen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="import_keystore">Importieren des Schlüsselspeichers</string>
-    <string name="pref_import_export_keystore_msg">Importiert/exportiert den Bouncy Castle KeyStore (BKS), der intern vom App Manager verwendet wird.</string>
+    <string name="pref_import_export_keystore_msg">Importiert/exportiert den Bouncy Castle KeyStore (BKS), der intern vom 白い熊 応用管理 verwendet wird.</string>
     <string name="pref_import_export_keystore">Importieren/Exportieren des Schlüsselspeichers</string>
     <string name="latest_backup">Letztes Backup</string>
     <string name="gz_bz2_compressed">%1$s komprimiert</string>
@@ -965,7 +964,6 @@
     <string name="unknown_net_policy">Unbekannte Netz-Richtlinie (%1$s - %2$X)</string>
     <string name="failed_to_prevent_background_run">Konnte nicht verhindern, dass %1$s im Hintergrund läuft</string>
     <string name="community">Gemeinschaft</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://twitter.com/AppManagerNews">Twitter</a></string>
     <plurals name="alert_failed_to_import_backups">
         <item quantity="one">Konnte %1$d Sicherung nicht importieren</item>
         <item quantity="other">Konnte %1$d Sicherung en nicht importieren</item>
@@ -982,17 +980,17 @@
     <string name="error_with_details">Fehler: %s</string>
     <string name="saved_filters">Gespeicherte Filter</string>
     <string name="permission_flags">Berechtigungskennzeichen</string>
-    <string name="pref_selected_users_msg">Beschränken des App Manager auf die ausgewählten Benutzer.</string>
+    <string name="pref_selected_users_msg">Beschränken des 白い熊 応用管理 auf die ausgewählten Benutzer.</string>
     <string name="pref_selected_users">Ausgewählte Nutzer</string>
     <string name="files">Dateien</string>
     <string name="storage">Speicher</string>
-    <string name="notice_saf">Im Gegensatz zu den Laufwerken wird das ausgewählte Verzeichnis zum Speichern aller mit dem App Manager verbundenen Dateien verwendet, einschließlich gespeicherter APKs und Backups. Das Storage Access Framework (SAF) ist sehr langsam, daher sollte diese Option nur verwendet werden, wenn keine andere zur Verfügung steht.</string>
+    <string name="notice_saf">Im Gegensatz zu den Laufwerken wird das ausgewählte Verzeichnis zum Speichern aller mit dem 白い熊 応用管理 verbundenen Dateien verwendet, einschließlich gespeicherter APKs und Backups. Das Storage Access Framework (SAF) ist sehr langsam, daher sollte diese Option nur verwendet werden, wenn keine andere zur Verfügung steht.</string>
     <string name="notice">Benachrichtigung</string>
     <string name="paired_successfully">Gekoppelt.</string>
     <string name="adb_pair">Paar</string>
     <string name="invalid_password">Ungültiges Passwort, versuchen Sie es erneut.</string>
     <string name="keystore_pass_cannot_be_empty">Das KeyStore-Passwort darf nicht leer sein.</string>
-    <string name="keystore_password_info">Nachfolgend finden Sie das Passwort für den App Manager KeyStore. Bitte bewahren Sie es an einem sicheren Ort auf, wenn Sie den App Manager KeyStore sichern/ wiederherstellen möchten. <b>Diese Meldung wird nicht noch einmal angezeigt.</b></string>
+    <string name="keystore_password_info">Nachfolgend finden Sie das Passwort für den 白い熊 応用管理 KeyStore. Bitte bewahren Sie es an einem sicheren Ort auf, wenn Sie den 白い熊 応用管理 KeyStore sichern/ wiederherstellen möchten. <b>Diese Meldung wird nicht noch einmal angezeigt.</b></string>
     <string name="running_services_logcat_hint">Klicken Sie auf ein Element, um die Protokollanzeige mit der entsprechenden Prozess-ID als Standardfilter zu öffnen.</string>
     <string name="pid">Prozess-ID</string>
     <plurals name="pref_thread_count_msg">
@@ -1016,7 +1014,7 @@
     <string name="paste">Einfügen</string>
     <string name="set_package_name_first">Legen Sie zuerst den Paketnamen fest!</string>
     <string name="identifier">Kennung</string>
-    <string name="backup_volume_dialog_description">Laufwerke mit dem Präfix <tt>/Baum</tt> sind Ordner, die mit dem Storage Access Framework (SAF) ausgewählt werden. Außer diesen Ordnern ist das Standardverzeichnis für App Manager ein Unterordner namens <tt>AppManager</tt>.</string>
+    <string name="backup_volume_dialog_description">Laufwerke mit dem Präfix <tt>/Baum</tt> sind Ordner, die mit dem Storage Access Framework (SAF) ausgewählt werden. Außer diesen Ordnern ist das Standardverzeichnis für 白い熊 応用管理 ein Unterordner namens <tt>AppManager</tt>.</string>
     <string name="second_degree_tracker_note">² Das Präfix zeigt an, dass die Tracker in der <a href="https://etip.exodus-privacy.eu.org/">ETIP-Bereitschaftsliste</a> stehen, d. h. es wird noch untersucht, ob es sich tatsächlich um Tracker handelt.</string>
     <string name="failed_to_uninstall_app">Deinstallation fehlgeschlagen</string>
     <string name="java">Java</string>
@@ -1068,9 +1066,9 @@
         <item quantity="other">%1$d Minuten</item>
     </plurals>
     <string name="vt_queued">VirusTotal: Eingereiht</string>
-    <string name="pref_vt_apikey_description">Mit einem API-Schlüssel kann App Manager APK-Dateien zu VirusTotal hochladen und Berichte abrufen. Melden Sie sich unter https://virustotal.com an, um einen kostenlosen API-Schlüssel zu erhalten.</string>
+    <string name="pref_vt_apikey_description">Mit einem API-Schlüssel kann 白い熊 応用管理 APK-Dateien zu VirusTotal hochladen und Berichte abrufen. Melden Sie sich unter https://virustotal.com an, um einen kostenlosen API-Schlüssel zu erhalten.</string>
     <string name="toggle_internet">Nutze das Internet</string>
-    <string name="vt_disclaimer">VirusTotal und seine Logos sind eine Marke von Chronicle LLC. Weder App Manager - der API-Client - noch seine Autoren sind für Daten verantwortlich, die Sie an VirusTotal senden.</string>
+    <string name="vt_disclaimer">VirusTotal und seine Logos sind eine Marke von Chronicle LLC. Weder 白い熊 応用管理 - der API-Client - noch seine Autoren sind für Daten verantwortlich, die Sie an VirusTotal senden.</string>
     <string name="pref_vt_apikey">VirusTotal API-Schlüssel</string>
     <string name="uses_play_app_signing_description">Diese App enthält bestimmte Markierungen, die darauf hinweisen, dass sie <i>möglicherweise</i> die <a href="https://support.google.com/googleplay/android-developer/answer/9842756">Play-App-Signatur</a> verwendet. Bei diesem Schema werden die Signierschlüssel auf den Servern von Google gespeichert und Google ist für das Signieren der App verantwortlich. Beachten Sie, dass übereinstimmende Signaturinformationen die einzige Möglichkeit sind, um zu überprüfen, ob die App von einer anderen Person als dem Entwickler (und in diesem Fall auch von Google) geändert wurde.</string>
     <string name="process_id">Prozess ID</string>
@@ -1141,7 +1139,7 @@
     <string name="backup_apps_cannot_be_restored">Die folgenden Apps können nicht wiederhergestellt werden, da sie über kein Basis-Backup verfügen:</string>
     <string name="backup_apps_cannot_be_backed_up">Die folgenden Apps sind nicht installiert und können nicht gesichert werden:</string>
     <string name="restart_device">Gerät neustarten</string>
-    <string name="import_backups_warning_delete_backups_after_import">Backups löschen, nachdem sie in App Manager importiert wurden\? Jedes Backup wird nach erfolgreichem Import einzeln gelöscht. Wählen Sie <b>Nein</b>, wenn Sie sich nicht sicher sind.</string>
+    <string name="import_backups_warning_delete_backups_after_import">Backups löschen, nachdem sie in 白い熊 応用管理 importiert wurden\? Jedes Backup wird nach erfolgreichem Import einzeln gelöscht. Wählen Sie <b>Nein</b>, wenn Sie sich nicht sicher sind.</string>
     <string name="pref_reload_apps_msg">Bei unerwartetem Verhalten aktualisieren Sie hier die Liste der in der App-Manager-Datenbank gespeicherten Anwendungen.</string>
     <string name="changelog_type_fix">Lösung</string>
     <string name="troubleshooting">Fehlerbehebung</string>
@@ -1212,7 +1210,7 @@
     <string name="renamed_successfully">Umbenannt</string>
     <string name="calculating_file_size">Berechne …</string>
     <string name="sort_by_filename">Name</string>
-    <string name="funding_campaign_dialog_message">Wir unternehmen eine <b>Spendenaktion</b> für den App Manager für einen begrenzten Zeitraum. Besuche <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a>, um mehr über die Aktion zu erfahren. Diese Benachrichtigung wird nicht mehr angezeigt, aber du kannst sie in der Einstellungsseite während des gesamten Spendenaktionszeitraums finden.</string>
+    <string name="funding_campaign_dialog_message">Wir unternehmen eine <b>Spendenaktion</b> für den 白い熊 応用管理 für einen begrenzten Zeitraum. Besuche <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a>, um mehr über die Aktion zu erfahren. Diese Benachrichtigung wird nicht mehr angezeigt, aber du kannst sie in der Einstellungsseite während des gesamten Spendenaktionszeitraums finden.</string>
     <string name="sort_by_data_usage">Datenbenutzung</string>
     <string name="filter_apps_with_keystore">Mit KeyStore</string>
     <string name="filter_apps_with_saf">Mit SAF</string>
@@ -1221,15 +1219,15 @@
     <string name="install_for_another_user">Installieren für …</string>
     <string name="confirm_uninstallation">Deinstallation bestätigen</string>
     <string name="grant_required_permission">Die erforderliche Berechtigung gewähren</string>
-    <string name="grant_overlay_permission_message">App Manager erlauben, ein schwebendes Fenster über allen anderen Fenstern anzuzeigen</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">App Manager erlauben, die Bedienungshilfefunktion zu benutzen, um die Inhalte des Hauptfensters zu verfolgen.</string>
+    <string name="grant_overlay_permission_message">白い熊 応用管理 erlauben, ein schwebendes Fenster über allen anderen Fenstern anzuzeigen</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">白い熊 応用管理 erlauben, die Bedienungshilfefunktion zu benutzen, um die Inhalte des Hauptfensters zu verfolgen.</string>
     <string name="class_hierarchy">Hierarchie</string>
     <string name="title_ui_tracker">UI-Tracker</string>
     <string name="title_terminal_emulator">Terminal</string>
     <string name="title_labs_activity">Labor</string>
     <string name="app_manager_build_expired">Aktualisierung erfordert</string>
     <string name="app_manager_build_expired_message">Um die Sicherheit Ihres Gerätes und Ihrer Daten zu gewährleisten, wurde die von Ihnen benutzte Version des App-Managers zurückgezogen. Sie müssen ihn auf die neueste Version aktualisieren, um ihn weiterhin benutzen zu können, oder ihn deinstallieren, wenn keine Aktualisierung verfügbar ist.</string>
-    <string name="app_manager_build_expiring_soon_warning">Diese Version des App Managers wird bald ablaufen. Bitte aktualisieren Sie ihn auf die neueste Version.</string>
+    <string name="app_manager_build_expiring_soon_warning">Diese Version des 白い熊 応用管理s wird bald ablaufen. Bitte aktualisieren Sie ihn auf die neueste Version.</string>
     <string name="selinux_context">SELinux-Kontext</string>
     <string name="unix_file_permissions">Modus</string>
     <string name="file_group_id">Gruppe (GID)</string>
@@ -1243,7 +1241,7 @@
     <string name="export_option_xml">XML</string>
     <string name="export_option_markdown">Markdown</string>
     <string name="option_display_dot_files">Versteckte Dateien</string>
-    <string name="funding_campaign_text">Wir unternehmen gerade eine <b>Spendenaktion</b> für den App Manager für einen begrenzten Zeitraum. <a href="https://opencollective.com/app-manager#category-ABOUT">mehr erfahren …</a></string>
+    <string name="funding_campaign_text">Wir unternehmen gerade eine <b>Spendenaktion</b> für den 白い熊 応用管理 für einen begrenzten Zeitraum. <a href="https://opencollective.com/app-manager#category-ABOUT">mehr erfahren …</a></string>
     <string name="adb_incomplete_usb_debugging_title">Unvollständiges USB-Debugging</string>
     <string name="adb_incomplete_usb_debugging_message">Es scheint, dass USB-Debugging nicht korrekt eingestellt ist. Bitte lies <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">die englische Dokumentation</a> für weitere Schritte. Wenn du schon weißt, wie es geht, tippe auf „Öffnen“, um die Entwickleroptionen zu öffnen, oder „Schließen“, um weiterhin den Nicht-Root-Modus zu benutzen.</string>
     <string name="source_stamp_verified_and_identified_to_be_from_source">Quellstempel verifiziert und identifiziert als von <xliff:g id="source" example="Google Play">%1$s</xliff:g>.</string>
@@ -1273,7 +1271,7 @@
     <string name="netpolicy_reject_metered_background_data">Hintergrund Datennutzung in Mobilfunknetzwerken ablehnen</string>
     <string name="netpolicy_reject_metered_data">Daten in Mobilfunknetzwerken zurückweisen</string>
     <string name="netpolicy_allow_metered_background_data">Hintergrunddatennutzung in Mobilfunknetzwerken erlauben, selbst wenn der Datensparmodus aktiv ist</string>
-    <string name="pref_toggle_internet_msg">Internet Fähigkeiten von App Manager aktivieren</string>
+    <string name="pref_toggle_internet_msg">Internet Fähigkeiten von 白い熊 応用管理 aktivieren</string>
     <string name="read_only_file">Datei nur zum Lesen</string>
     <string name="pref_zip_align">APK-Dateien ausrichten</string>
     <string name="title_code_editor">Code-Editor</string>
@@ -1368,22 +1366,22 @@
         <item quantity="one">%d Ergebnis</item>
         <item quantity="other">%d Ergebnisse</item>
     </plurals>
-    <string name="pref_enable_persistent_session">Starte App Manager im Hintergrund</string>
-    <string name="pref_enable_persistent_session_msg">App Manager im Hintergrund auszuführen reduziert die Verzögerung bei der Initialisierung. Nützlich, wenn App Manager häufig verwendet wird.</string>
+    <string name="pref_enable_persistent_session">Starte 白い熊 応用管理 im Hintergrund</string>
+    <string name="pref_enable_persistent_session_msg">白い熊 応用管理 im Hintergrund auszuführen reduziert die Verzögerung bei der Initialisierung. Nützlich, wenn 白い熊 応用管理 häufig verwendet wird.</string>
     <string name="pref_enable_auto_lock">Automatische Sperrung</string>
-    <string name="pref_enable_auto_lock_msg">Sperre App Manager, wenn das Gerät gesperrt wird.</string>
+    <string name="pref_enable_auto_lock_msg">Sperre 白い熊 応用管理, wenn das Gerät gesperrt wird.</string>
     <string name="optimize_option_compile_layouts">Kompiliere Layout ressourcen</string>
     <string name="select_a_dex2oat_compiler_filter"><tt>dex2oat</tt> compiler Filter</string>
     <string name="summary_perform_runtime_optimization_to_apps">Optimiere DEX und Layouts (in Android 10 oder später) um die Anwendungsperformance zu verbessern.</string>
     <string name="pref_zip_align_msg">Die Ausrichtung einer APK Datei reduziert ihren Speicherverbrauch, da dies direkten Zugriff auf ihre Dateien erlaubt, ohne diese in den Arbeitsspeicher kopieren zu müssen. Dies ist nötig, wenn <tt>extractNativeLibs</tt> <tt>true</tt> ist.</string>
-    <string name="read_only_file_warning">Die Änderungen können nicht in die Datei geschrieben werden, möglicherweise da App Manager nicht über die nötigen Berechtigungen verfügt. Soll die Datei woanders gespeichert werden?</string>
+    <string name="read_only_file_warning">Die Änderungen können nicht in die Datei geschrieben werden, möglicherweise da 白い熊 応用管理 nicht über die nötigen Berechtigungen verfügt. Soll die Datei woanders gespeichert werden?</string>
     <string name="system_app_put_back">Zurücklegen</string>
     <string name="debloater_title">Debloater</string>
     <string name="debloat_list_misc">Verschiedenes</string>
     <string name="empty_folder">Leer</string>
     <string name="tap_to_open_notification_settings">Tippe zum verstecken</string>
-    <string name="app_manager_is_unlocked">App Manager ist entsperrt</string>
-    <string name="app_manager_is_running">App Manager läuft</string>
+    <string name="app_manager_is_unlocked">白い熊 応用管理 ist entsperrt</string>
+    <string name="app_manager_is_running">白い熊 応用管理 läuft</string>
     <string name="launch_activity_dialog_title">Starte Aktivität: Aktion benötigt</string>
     <string name="profile_modified_are_you_sure">Das Profil wurde verändert. Möchtest du wirklich deine Änderungen zu verwerfen und verlassen?</string>
     <string name="choose_a_profile_state">Wähle einen Profilzustand</string>

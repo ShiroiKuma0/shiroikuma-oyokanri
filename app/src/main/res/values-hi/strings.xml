@@ -764,7 +764,6 @@
     </plurals>
     <string name="subject_log_report">इस्तेमाल का विवरण</string>
     <string name="community">कम्युनिटी</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">मैट्रिक्स</a> • <a href="https://t.me/AppManagerChannel">टेलीग्राम</a> • <a href="https://twitter.com/AppManagerNews">ट्विटर</a></string>
     <string name="failed_to_uninstall_app">अनइंस्टॉल विफल</string>
     <string name="input_keystore_alias_pass_msg">%1$s के लिए पासवर्ड प्रदान करने के लिए यहाँ टैप करें</string>
     <string name="internal_data">आंतरिक डेटा</string>
@@ -776,7 +775,6 @@
     <string name="input_app_ops_description_profile">इनपुट ऐप सेशन नाम और/या रिक्त स्थान के साथ स्थिरांक, उदा। <tt>WAKE_LOCK 63 72 CAMERA</tt> आदि। सभी कॉन्फ़िगर किए गए ऐप ऑप्स के लिए आवेदन करने के लिए <tt>*</tt> का उपयोग करें।</string>
     <string name="app_signing_signature_schemes">हस्ताक्षर योजनाएं</string>
     <string name="pref_backup_restore_msg">बैकअप/पुनर्स्थापना अनुकूलित करें।</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="no_volumes_found">लिखित अनुमति के साथ कोई वॉल्यूम नहीं मिला।</string>
     <string name="backup_volume">बैकअप वॉल्यूम</string>
     <string name="encrypted">एन्क्रिप्टेड</string>
@@ -1026,7 +1024,7 @@
     <string name="added_to_queue">कतार में जोड़ा गया</string>
     <string name="saved_filters">सहेजे गए फ़िल्टर</string>
     <string name="error_with_details">त्रुटि : %s</string>
-    <string name="pref_selected_users_msg">App Manager को केवल चयनित उपयोगकर्ताओं के साथ काम करने के लिए प्रतिबंधित करें।</string>
+    <string name="pref_selected_users_msg">白い熊 応用管理 को केवल चयनित उपयोगकर्ताओं के साथ काम करने के लिए प्रतिबंधित करें।</string>
     <string name="notice_saf">वॉल्यूम के विपरीत, चयनित निर्देशिका का उपयोग ऐप मैनेजर से संबंधित सभी फ़ाइलों को संग्रहीत करने के लिए किया जाएगा, जिसमें सहेजे गए APK और बैकअप शामिल हैं। स्टोरेज एक्सेस फ्रेमवर्क (SAF) बहुत धीमा है इसलिए आपको इस विकल्प का उपयोग केवल तभी करना चाहिए जब अन्य का उपयोग नहीं किया जा सकता है।</string>
     <string name="pref_selected_users">चयनित उपयोगकर्ता</string>
     <string name="files">फ़ाइलें</string>

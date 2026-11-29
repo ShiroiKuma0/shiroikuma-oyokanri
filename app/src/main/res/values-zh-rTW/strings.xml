@@ -34,7 +34,7 @@
         <item quantity="other">1 個追蹤器，帶 <xliff:g id="class_no" example="50">%1$d</xliff:g> 類</item>
     </plurals>
     <string name="starting_activity">開始活動：<xliff:g id="activity_name" example=".main.MainActivity">%1$s</xliff:g></string>
-    <string name="pref_about_msg">App Manager 版本，授權協議，致謝名單等。</string>
+    <string name="pref_about_msg">白い熊 応用管理 版本，授權協議，致謝名單等。</string>
     <string name="flags">旗標</string>
     <string name="launch_mode">開啟方式</string>
     <string name="ssaid_info">SSAID（<tt> Settings.Secure.ANDROID_ID </tt>）是分配給每個應用程式的裝置標識字串（從 Android 8“ Oreo”開始）。應用程式廣泛使用它來追蹤使用者。</string>
@@ -86,7 +86,7 @@
     <string name="package_name_is_installed_successfully"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> 已安裝</string>
     <string name="block_components_dots">封鎖元件…</string>
     <string name="block_unblock_trackers_description">封鎖或取消封鎖廣告並追蹤所有已安裝應用程式中的元件</string>
-    <string name="pref_import_existing_msg">將其他應用程式停用的元件新增到 App Manager 。 使用此工具時要小心，因為可能會有很多誤報。僅選擇您確定的應用程式。</string>
+    <string name="pref_import_existing_msg">將其他應用程式停用的元件新增到 白い熊 応用管理 。 使用此工具時要小心，因為可能會有很多誤報。僅選擇您確定的應用程式。</string>
     <string name="pref_import_existing">匯入現有規則</string>
     <string name="source_code">原始碼</string>
     <string name="launch_app">開啟</string>
@@ -97,8 +97,8 @@
     <string name="follow_system">跟隨系統</string>
     <string name="pref_import_blocker_msg">從Blocker匯入封鎖規則，每個檔案都包含單個套件的規則。</string>
     <string name="pref_import_watt_msg">從 Watt 匯入封鎖規則，每個檔案包含單個套件名稱的規則，如下所示：<tt> packagename.xml</tt> 等等。</string>
-    <string name="pref_import_msg">從 App Manager 匯入以前匯出的封鎖規則。</string>
-    <string name="pref_export_msg">將在 App Manager 中配置的封鎖規則匯出到外部儲存空間。</string>
+    <string name="pref_import_msg">從 白い熊 応用管理 匯入以前匯出的封鎖規則。</string>
+    <string name="pref_export_msg">將在 白い熊 応用管理 中配置的封鎖規則匯出到外部儲存空間。</string>
     <string name="export_failed">匯出失敗！</string>
     <string name="import_failed">匯入失敗！</string>
     <string name="export_options">匯出選項</string>
@@ -140,7 +140,7 @@
     <string name="screen_lock_not_enabled">在 Android 設定中啟用螢幕鎖定或清除應用程式資料。</string>
     <string name="isolated">隔離的</string>
     <string name="last_actions">最後動作</string>
-    <string name="pref_enable_disable_features_msg">啟用或停用 App Manager 中的功能。</string>
+    <string name="pref_enable_disable_features_msg">啟用或停用 白い熊 応用管理 中的功能。</string>
     <string name="enable_disable_features">啟用/停用功能</string>
     <string name="installed_apps">已安裝的應用程式</string>
     <string name="restart_to_reflect_changes">您必須立即重新啟動裝置才能使用新的變更。</string>
@@ -169,9 +169,9 @@
     <string name="type_int_array_list">整數清單</string>
     <string name="type_int_array">整數數組</string>
     <string name="type_null">沒有價值</string>
-    <string name="screen_lock_msg">使用 Android 螢幕鎖定以鎖定 App Manager</string>
+    <string name="screen_lock_msg">使用 Android 螢幕鎖定以鎖定 白い熊 応用管理</string>
     <string name="screen_lock">螢幕鎖定</string>
-    <string name="unlock_app_manager">解鎖 App Manager</string>
+    <string name="unlock_app_manager">解鎖 白い熊 応用管理</string>
     <string name="sd_card">SD卡</string>
     <string name="external_storage">外部儲存空間</string>
     <string name="internal_storage">內部儲存空間</string>
@@ -264,10 +264,10 @@
     <string name="select_apk">選擇 APK</string>
     <string name="send_crash_report">傳送當機報告</string>
     <string name="tap_to_submit_crash_report">按一下以傳送當機報告。</string>
-    <string name="am_crashed">App Manager 剛剛當機了</string>
+    <string name="am_crashed">白い熊 応用管理 剛剛當機了</string>
     <string name="filter_running_apps">正在執行的應用程式</string>
     <string name="copy">複製</string>
-    <string name="view_missing_signatures">按一下以檢視或傳送尚未出現在 App Manager 的資源庫資料庫中的簽名。</string>
+    <string name="view_missing_signatures">按一下以檢視或傳送尚未出現在 白い熊 応用管理 的資源庫資料庫中的簽名。</string>
     <string name="tap_to_see_details">點按即可檢視詳細資訊</string>
     <string name="lib_details">圖書館資料</string>
     <string name="no_libs">沒有圖書館</string>
@@ -303,7 +303,7 @@
     <string name="filter_apps_with_backups">帶有備份的</string>
     <string name="sort_by_backup">預先備份</string>
     <string name="uninstall_updates">解除安裝更新</string>
-    <string name="allow_open_pgp_operation">按一下以允許 App Manager 使用 OpenPGP</string>
+    <string name="allow_open_pgp_operation">按一下以允許 白い熊 応用管理 使用 OpenPGP</string>
     <string name="confirm_installation">確認安裝</string>
     <string name="pref_backup_flags_msg">為備份選項新增預設消除了每次備份/還原時選擇旗標的負擔。</string>
     <string name="pref_compression_method">壓縮方式</string>
@@ -557,7 +557,7 @@
     <string name="patch_level">Android 安全性更新</string>
     <string name="backup_skip_signature_checks_description">還原未透過校驗和驗證或具有與先前備份不同的 APK 簽名的備份。</string>
     <string name="backup_multiple_description">建立單獨的 <i> 命名 </i> 備份，而不是基礎備份。</string>
-    <string name="backup_rules_description">備份在 App Manager 中配置的規則。</string>
+    <string name="backup_rules_description">備份在 白い熊 応用管理 中配置的規則。</string>
     <string name="backup_extras_description">備份應用程式權限，節電和資料使用選項，MagiskHide 狀態，SSAID等。</string>
     <string name="backup_extras">附加功能</string>
     <string name="backup_cache_description">備份 <b> 快取 </b>、<b>no_cache </b> 和 <b>no_backup </b> 資料夾。</string>
@@ -609,7 +609,7 @@
     <string name="this_action_cannot_be_undone">此操作無法撤消。</string>
     <string name="no_app_ops_permission">沒有顯示應用程式操作的權限</string>
     <string name="input_keystore_pass_msg">按一下此處輸入 KeyStore 密碼</string>
-    <string name="input_keystore_pass_description">輸入App Manager KeyStore 密碼。如果您是第一次看到此密碼，請先使用密碼產生器產生密碼並將其儲存在安全的位置，然後再將其插入此處。</string>
+    <string name="input_keystore_pass_description">輸入白い熊 応用管理 KeyStore 密碼。如果您是第一次看到此密碼，請先使用密碼產生器產生密碼並將其儲存在安全的位置，然後再將其插入此處。</string>
     <string name="input_keystore_pass">輸入密鑰資源庫密碼</string>
     <string name="splits">分裂</string>
     <string name="source_stamp_verified">SourceStamp已驗證。</string>
@@ -817,7 +817,7 @@
     <string name="invalid_rsa_key_size">RSA 加密的密鑰大小無效。密鑰大小可以是1024、2048 或 4096 位元。</string>
     <string name="crypto_key_size">金鑰大小</string>
     <string name="invalid_aes_key_size">AES 加密的金鑰大小無效。金鑰大小可以是 128 位元或 256 位元。</string>
-    <string name="failed_to_initialize_key_store">無法初始化App Manager密鑰庫。</string>
+    <string name="failed_to_initialize_key_store">無法初始化白い熊 応用管理密鑰庫。</string>
     <string name="failed_to_save_key">無法儲存金鑰。</string>
     <string name="generate_key">產生</string>
     <string name="input_key">輸入鍵（十六進制）</string>
@@ -836,7 +836,7 @@
     <string name="failed">錯誤</string>
     <string name="confirm_import_keystore">您確定要取代現有的 KeyStore 嗎？此操作無法復原。</string>
     <string name="import_keystore">匯入 KeyStore</string>
-    <string name="pref_import_export_keystore_msg">匯入/匯出 App Manager 內部使用的 Bouncy Castle KeyStore（BKS）。</string>
+    <string name="pref_import_export_keystore_msg">匯入/匯出 白い熊 応用管理 內部使用的 Bouncy Castle KeyStore（BKS）。</string>
     <string name="pref_import_export_keystore">匯入/匯出 KeyStore</string>
     <string name="latest_backup">最新備份</string>
     <string name="gz_bz2_compressed">%1$s已壓縮</string>
@@ -955,21 +955,21 @@
     <string name="minimum_version">最低版本： %d</string>
     <string name="added_to_queue">新增到佇列中</string>
     <string name="pref_selected_users">選定的使用者</string>
-    <string name="pref_selected_users_msg">限制 App Manager 僅與選定的使用者一同運作。</string>
+    <string name="pref_selected_users_msg">限制 白い熊 応用管理 僅與選定的使用者一同運作。</string>
     <string name="permission_flags">權限標誌</string>
     <string name="saved_filters">已儲存的過濾器</string>
     <string name="error_with_details">錯誤: %s</string>
     <string name="notice">通知</string>
-    <string name="notice_saf">與卷不同，所選目錄將用於儲存與 App Manager相關的所有檔案，包括已儲存的 APK 和備份。儲存空間存取框架 （SAF） 非常緩慢，因此，您只能在無法使用其他選項時使用此選項。</string>
+    <string name="notice_saf">與卷不同，所選目錄將用於儲存與 白い熊 応用管理相關的所有檔案，包括已儲存的 APK 和備份。儲存空間存取框架 （SAF） 非常緩慢，因此，您只能在無法使用其他選項時使用此選項。</string>
     <string name="storage">儲存空間</string>
     <string name="files">檔案</string>
-    <string name="keystore_password_info">以下是 App Manager KeyStore 密碼。如果您要備份/還原 App Manager KeyStore，請將其存放在安全的地方。 <b>此訊息將不再顯示。</b></string>
+    <string name="keystore_password_info">以下是 白い熊 応用管理 KeyStore 密碼。如果您要備份/還原 白い熊 応用管理 KeyStore，請將其存放在安全的地方。 <b>此訊息將不再顯示。</b></string>
     <string name="keystore_pass_cannot_be_empty">KeyStore 密碼不能為空。</string>
     <string name="invalid_password">密碼無效，請再試一次。</string>
     <string name="adb_pair">配對</string>
     <string name="paired_successfully">已配對。</string>
     <string name="pem_and_pk8">PEM 與 PKCS #8 (PK8)</string>
-    <string name="pref_block_trackers_msg">使用App Manager安裝應用後封鎖跟蹤元件。</string>
+    <string name="pref_block_trackers_msg">使用白い熊 応用管理安裝應用後封鎖跟蹤元件。</string>
     <string name="running_services_logcat_hint">按兩下項目以相應的流程ID作為預設篩選器開啟日誌檢視器。</string>
     <string name="pid">處理程序 ID</string>
     <plurals name="pref_thread_count_msg">
@@ -990,7 +990,7 @@
     <string name="paste">貼上</string>
     <string name="set_package_name_first">先設定套件名稱！</string>
     <string name="identifier">識別碼</string>
-    <string name="backup_volume_dialog_description">帶有 <tt>/tree</tt> 前綴的卷宗是使用儲存存取框架 (SAF) 選擇的資料夾。除了這些資料夾，App Manager 的預設目錄是一個名為 <tt>AppManager</tt> 的子資料夾。</string>
+    <string name="backup_volume_dialog_description">帶有 <tt>/tree</tt> 前綴的卷宗是使用儲存存取框架 (SAF) 選擇的資料夾。除了這些資料夾，白い熊 応用管理 的預設目錄是一個名為 <tt>AppManager</tt> 的子資料夾。</string>
     <string name="second_degree_tracker_note">² 前綴表示追蹤器在 <a href="https://etip.exodus-privacy.eu.org/">ETIP 備用清單 </a> 中，即它們是否實際爲追蹤器仍在調查中。</string>
     <string name="failed_to_uninstall_app">解除安裝失敗</string>
     <string name="saf">SAF</string>
@@ -999,12 +999,6 @@
     <string name="pkcs12_keystore">PKCS #12 密鑰庫 (P12)</string>
     <string name="bouncy_castle_keystore">Bouncy Castle 密鑰庫 (BKS)</string>
     <string name="java_keystore">Java 密鑰庫 (JKS)</string>
-    <string name="community_links">Telegram: https://t.me/AppManagerChannel
-\nTwitter: https://twitter.com/AppManagerNews</string>
-    <string name="source_code_links">GitHub: https://github.com/MuntashirAkon/AppManager
-\nGitLab: https://gitlab.com/muntashir/AppManager
-\nRiseup: https://0xacab.org/muntashir/AppManager
-\nCodeberg: https://codeberg.org/muntashir/AppManager</string>
     <string name="accessibility_service_description">通用無障礙服務，用於執行某些操作，例如在非 root 模式下清除緩存。</string>
     <string name="exit_confirmation">確認離開</string>
     <string name="extract">提取</string>
@@ -1044,7 +1038,7 @@
     <string name="vt_permalink">VirusTotal 的永久連結</string>
     <string name="pref_vt_apikey">VirusTotal API 金鑰</string>
     <string name="uses_play_app_signing">Play 應用簽名</string>
-    <string name="pref_vt_apikey_description">API 金鑰使 App Manager 能夠將 APK 檔案上傳到 VirusTotal 以及取得報告。在 https://virustotal.com 註冊，即可免費取得 API 金鑰。</string>
+    <string name="pref_vt_apikey_description">API 金鑰使 白い熊 応用管理 能夠將 APK 檔案上傳到 VirusTotal 以及取得報告。在 https://virustotal.com 註冊，即可免費取得 API 金鑰。</string>
     <string name="virtual_memory">虛擬記憶體</string>
     <string name="scan_in_vt">在 VirusTotal 中掃描</string>
     <string name="parent_process_id">父進程 ID</string>
@@ -1069,7 +1063,7 @@
     <string name="file_modified_are_you_sure">檔案已修改。捨棄所有變更並離開？</string>
     <string name="pref_vt_apikey_summary">啟用透過 VirusTotal 掃描 APK 檔案。</string>
     <string name="uses_play_app_signing_description">此應用程式包含某些標記，指示它 <i> 可能 </i> 正在使用 <a href="https://support.google.com/googleplay/android-developer/answer/9842756"> Play 應用程式簽名 </a>。透過此方案，簽名金鑰儲存在Google的伺服器中，Google負責對應用程式進行簽名。請注意，相符的簽名資訊是驗證應用是否未被開發人員以外的任何人（在本例中為Google）修改的唯一方法。</string>
-    <string name="vt_disclaimer">VirusTotal 及其標誌是 Chronicle LLC 的商標。 App Manager（API 客戶端）及其作者均不對您可能傳送給 VirusTotal 的任何資料負責。</string>
+    <string name="vt_disclaimer">VirusTotal 及其標誌是 Chronicle LLC 的商標。 白い熊 応用管理（API 客戶端）及其作者均不對您可能傳送給 VirusTotal 的任何資料負責。</string>
     <string name="vt_scan_date">掃描日期：%1$s</string>
     <string name="primary_abi">主要 ABI</string>
     <string name="save_and_exit">儲存並離開</string>
@@ -1119,7 +1113,7 @@
     <string name="usage_wifi_data">Wi-Fi 數據</string>
     <string name="troubleshooting">疑難排解</string>
     <string name="pref_reload_apps">重新載入應用程式</string>
-    <string name="pref_reload_apps_msg">重新載入儲存在 App Manager 資料庫中的應用程式清單，以防出現意外行為。</string>
+    <string name="pref_reload_apps_msg">重新載入儲存在 白い熊 応用管理 資料庫中的應用程式清單，以防出現意外行為。</string>
     <string name="changelog_type_new">新增功能</string>
     <string name="changelog_type_fix">修正</string>
     <string name="changelog_type_improve">改進</string>

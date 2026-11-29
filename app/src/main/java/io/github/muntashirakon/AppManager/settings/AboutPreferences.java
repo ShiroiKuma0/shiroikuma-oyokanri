@@ -22,7 +22,6 @@ import java.util.Objects;
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.changelog.ChangelogRecyclerAdapter;
-import io.github.muntashirakon.AppManager.misc.HelpActivity;
 import io.github.muntashirakon.dialog.AlertDialogBuilder;
 import io.github.muntashirakon.dialog.ScrollableDialogBuilder;
 
@@ -40,20 +39,6 @@ public class AboutPreferences extends PreferenceFragment {
             mModel.loadChangeLog();
             return true;
         });
-        // User manual
-        ((Preference) Objects.requireNonNull(findPreference("user_manual")))
-                .setOnPreferenceClickListener(preference -> {
-                    Intent helpIntent = new Intent(requireContext(), HelpActivity.class);
-                    startActivity(helpIntent);
-                    return true;
-                });
-        // Website
-        ((Preference) Objects.requireNonNull(findPreference("website")))
-                .setOnPreferenceClickListener(preference -> {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.website_message)));
-                    startActivity(intent);
-                    return true;
-                });
         // Get help
         ((Preference) Objects.requireNonNull(findPreference("get_help")))
                 .setOnPreferenceClickListener(preference -> {

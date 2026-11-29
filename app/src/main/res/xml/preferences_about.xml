@@ -5,7 +5,6 @@
     <PreferenceCategory app:layout="@layout/m3_preference_category_empty">
         <io.github.muntashirakon.preference.HyperlinkPreference
             app:iconSpaceReserved="false"
-            app:summary="@string/copyright_message"
             app:title="@string/app_name" />
 
         <Preference
@@ -28,21 +27,8 @@
             app:summary="@string/source_code_links"
             app:title="@string/source_code" />
 
-        <io.github.muntashirakon.preference.HyperlinkPreference
-            app:iconSpaceReserved="false"
-            app:summary="@string/community_links"
-            app:title="@string/community" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="website"
-            app:title="@string/website" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:key="user_manual"
-            app:title="@string/user_manual" />
-
+        <!-- Fork (白い熊, +137): the upstream community and website rows are gone; this build points
+             at its own repository only. -->
         <Preference
             app:iconSpaceReserved="false"
             app:key="get_help"

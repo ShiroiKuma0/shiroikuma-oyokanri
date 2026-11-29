@@ -53,7 +53,7 @@ public class AMExceptionHandler implements Thread.UncaughtExceptionHandler {
             }
             i.setType("text/plain");
             i.putExtra(Intent.EXTRA_EMAIL, new String[]{E});
-            i.putExtra(Intent.EXTRA_SUBJECT, "App Manager: Crash report");
+            i.putExtra(Intent.EXTRA_SUBJECT, "白い熊 応用管理: Crash report");
             i.putExtra(Intent.EXTRA_TEXT, report.toString());
             PendingIntent pendingIntent = PendingIntentCompat.getActivity(mContext, 0,
                     Intent.createChooser(i, mContext.getText(R.string.send_crash_report)),

@@ -297,8 +297,8 @@
     <string name="keyboard_type">Тип клавиатуры</string>
     <string name="navigation">Навигация</string>
     <string name="touchscreen">Сенсорный экран</string>
-    <string name="pref_export_msg">Экспортировать правила блокировки, настроенные в App Manager на внешнее хранилище.</string>
-    <string name="pref_import_msg">Импортировать ранее экспортированные правила блокировки из App Manager.</string>
+    <string name="pref_export_msg">Экспортировать правила блокировки, настроенные в 白い熊 応用管理 на внешнее хранилище.</string>
+    <string name="pref_import_msg">Импортировать ранее экспортированные правила блокировки из 白い熊 応用管理.</string>
     <string name="pref_import_watt_msg">Импортировать правила блокировки из Watt, каждый файл содержит правила для одного названного пакета как <tt>packagename.xml</tt> и т. д.</string>
     <string name="pref_import_blocker_msg">Импортировать правила блокировки из Blocker, каждый файл содержит правила для одного пакета.</string>
     <string name="pref_app_theme">Тема приложения</string>
@@ -308,7 +308,7 @@
     <string name="night">Темная тема</string>
     <string name="select_theme">Тема</string>
     <string name="apply">Применить</string>
-    <string name="pref_about_msg">Версия App Manager, лицензия, авторы и т. д.</string>
+    <string name="pref_about_msg">Версия 白い熊 応用管理, лицензия, авторы и т. д.</string>
     <string name="version">Версия</string>
     <string name="sort_by_wifi_data">Данные Wi-Fi</string>
     <string name="block_trackers">Блокировать трекеры</string>
@@ -351,7 +351,7 @@
     <string name="update">Обновить</string>
     <string name="source_code">Исходный код</string>
     <string name="pref_import_existing">Импорт существующих правил</string>
-    <string name="pref_import_existing_msg">Добавить компоненты, отключенные другими приложениями, в App Manager. Будьте осторожны при использовании этого инструмента, так как может быть много ложных срабатываний. Выбирайте только те приложения, в которых вы уверены.</string>
+    <string name="pref_import_existing_msg">Добавить компоненты, отключенные другими приложениями, в 白い熊 応用管理. Будьте осторожны при использовании этого инструмента, так как может быть много ложных срабатываний. Выбирайте только те приложения, в которых вы уверены.</string>
     <string name="clear_cache">Очистить кэш</string>
     <string name="block_unblock_trackers_description">Блокировать или разблокировать рекламу и компоненты трекеров во всех установленных приложениях</string>
     <string name="block_components_dots">Блокировать компоненты…</string>
@@ -601,7 +601,7 @@
     <string name="issuer">Издатель</string>
     <string name="subject">Тема</string>
     <string name="copy">Копировать</string>
-    <string name="view_missing_signatures">Нажмите, чтобы просмотреть или отправить подписи, которых еще нет в базе библиотек App Manager.</string>
+    <string name="view_missing_signatures">Нажмите, чтобы просмотреть или отправить подписи, которых еще нет в базе библиотек 白い熊 応用管理.</string>
     <string name="tap_to_see_details">Нажмите, чтобы увидеть подробности</string>
     <string name="lib_details">Подробности библиотеки</string>
     <string name="no_libs">Нет библиотек</string>
@@ -652,7 +652,7 @@
     <string name="input_profile_name">Название профиля</string>
     <string name="in_progress">В процессе</string>
     <string name="conversion_failed">Преобразование не удалось.</string>
-    <string name="am_crashed">Произошло падение App Manager</string>
+    <string name="am_crashed">Произошло падение 白い熊 応用管理</string>
     <string name="filter_running_apps">Работающие приложения</string>
     <string name="dsa_affine_y">Аффина координаты y</string>
     <string name="dsa_affine_x">Аффинная координата x</string>
@@ -724,7 +724,7 @@
         <item quantity="other">Схемы подписи</item>
     </plurals>
     <string name="input_keystore_pass_msg">Нажмите здесь, чтобы ввести пароль хранилища ключей</string>
-    <string name="input_keystore_pass_description">Введите пароль хранилища ключей App Manager. Если вы видите это впервые, используйте генератор паролей, чтобы сгенерировать пароль и сохранить его в безопасном месте, прежде чем вставлять его здесь.</string>
+    <string name="input_keystore_pass_description">Введите пароль хранилища ключей 白い熊 応用管理. Если вы видите это впервые, используйте генератор паролей, чтобы сгенерировать пароль и сохранить его в безопасном месте, прежде чем вставлять его здесь.</string>
     <string name="input_keystore_pass">Введите пароль хранилища ключей</string>
     <string name="input_keystore_alias_pass_description">Вставьте пароль для псевдонима <b>%1$s</b>. Вы можете оставить это поле пустым, если пароль совпадает с паролем хранилища ключей.</string>
     <string name="input_keystore_alias_pass">Пароль для псевдонима <b>%1$s</b></string>
@@ -774,7 +774,7 @@
     <string name="patch_level">Обновление системы безопасности Андроид</string>
     <string name="backup_skip_signature_checks_description">Восстановление резервных копий, которые либо не прошли проверку контрольных сумм, либо имеют подписи, отличные от предыдущих резервных копий APK.</string>
     <string name="backup_multiple_description">Создание отдельной резервной копии, с <i>именем</i> , которое отличается от основного наименования бекапа.</string>
-    <string name="backup_rules_description">Резервное копирование правил, настроенных в App Manager.<font fgcolor="#ff0000">В зависимости от разрешений не все правила можно повторно применить во время восстановления.</font> </string>
+    <string name="backup_rules_description">Резервное копирование правил, настроенных в 白い熊 応用管理.<font fgcolor="#ff0000">В зависимости от разрешений не все правила можно повторно применить во время восстановления.</font> </string>
     <string name="backup_extras_description">Резервное копирование разрешений приложений, параметров экономии заряда батареи и использования данных, состояние MagiskHide, SSAID и т.д. <font fgcolor="#ff0000">В зависимости от разрешений не все extras можно восстановить.</font> </string>
     <string name="backup_extras">Дополнительно</string>
     <string name="backup_cache_description">Резервное копирование папок <b>cache</b>, <b>no_cache</b> и <b>no_backup</b>.</string>
@@ -849,9 +849,9 @@
     <string name="enable_battery_optimization">Включить экономию заряда батареи\?</string>
     <string name="battery_optimization">Экономия заряда батареи</string>
     <string name="no_battery_optimization">Без оптимизации энергопотребления</string>
-    <string name="screen_lock_msg">Блокировать App Manager с помощью блокировки экрана Android</string>
+    <string name="screen_lock_msg">Блокировать 白い熊 応用管理 с помощью блокировки экрана Android</string>
     <string name="screen_lock">Блокировка экрана</string>
-    <string name="unlock_app_manager">Разблокировать App Manager</string>
+    <string name="unlock_app_manager">Разблокировать 白い熊 応用管理</string>
     <string name="sd_card">SD-карта</string>
     <string name="external_storage">Внешнее хранилище</string>
     <string name="internal_storage">Внутреннее хранилище</string>
@@ -873,7 +873,7 @@
     <string name="type_component_name">Имя компонента</string>
     <string name="installed_apps">Установленные приложения</string>
     <string name="last_actions">Последние действия</string>
-    <string name="pref_enable_disable_features_msg">Включить или отключить функции в App Manager.</string>
+    <string name="pref_enable_disable_features_msg">Включить или отключить функции в 白い熊 応用管理.</string>
     <string name="enable_disable_features">Включение/отключение функций</string>
     <string name="ssaid">SSAID</string>
     <string name="type_uri">URI</string>
@@ -887,7 +887,6 @@
     <string name="installer_app_message">Нажмите <b>выбрать</b> для использования одного из установленных приложений, или нажмите <b>пользовательское</b>, чтобы ввести имя пользовательского пакета.</string>
     <string name="specify_custom_name">Пользовательское</string>
     <string name="internal_data">Внутренние данные</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> - <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> - <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> - <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="expiry_date_cannot_be_empty">Срок действия не может быть пустым.</string>
     <string name="signing_key">Ключ подписи</string>
     <string name="failed_to_read_keystore">Не удалось прочитать хранилище ключей.</string>
@@ -914,7 +913,7 @@
     <string name="invalid_rsa_key_size">Неверный размер ключа для шифрования RSA. Размер ключа может составлять 1024, 2048 или 4096 бит.</string>
     <string name="crypto_key_size">Размер ключа</string>
     <string name="invalid_aes_key_size">Неверный размер ключа для AES шифрования. Размер ключа может быть 128 или 256 бит.</string>
-    <string name="failed_to_initialize_key_store">Не удалось инициализировать хранилище ключей App Manager.</string>
+    <string name="failed_to_initialize_key_store">Не удалось инициализировать хранилище ключей 白い熊 応用管理.</string>
     <string name="failed_to_save_key">Не удалось сохранить ключ.</string>
     <string name="generate_key">Генерировать</string>
     <string name="input_key">Ввод ключа (в шестнадцатеричном формате)</string>
@@ -1016,7 +1015,7 @@
     <string name="failed">Сбой</string>
     <string name="confirm_import_keystore">Вы уверены, что хотите заменить существующее хранилище ключей\? Это действие нельзя отменить.</string>
     <string name="import_keystore">Импортировать хранилище ключей</string>
-    <string name="pref_import_export_keystore_msg">Импорт/экспорт Bouncy Castle KeyStore (BKS), используемых внутри App Manager.</string>
+    <string name="pref_import_export_keystore_msg">Импорт/экспорт Bouncy Castle KeyStore (BKS), используемых внутри 白い熊 応用管理.</string>
     <string name="pref_import_export_keystore">Импорт/экспорт хранилища ключей</string>
     <string name="app_signing_signatures">Подписи</string>
     <string name="pref_rules_msg">Мгновенная блокировка, импорт/экспорт/удаление правил и т. д.</string>
@@ -1052,7 +1051,6 @@
     <string name="unknown_net_policy">Неизвестная сетевая политика (%1$s - %2$X)</string>
     <string name="failed_to_prevent_background_run">Не удалось предотвратить работу в фоне для приложения %1$s</string>
     <string name="community">Сообщество</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://twitter.com/AppManagerNews">Twitter</a></string>
     <plurals name="alert_failed_to_import_backups">
         <item quantity="one">Не удалось импортировать %1$d резервную копию</item>
         <item quantity="few">Не удалось импортировать %1$d резервных копии</item>
@@ -1070,14 +1068,14 @@
     <string name="help_app_ops_tab">Нажмите на элемент, чтобы установить режим <b>allow/разрешить</b> или <b>ignore/игнорировать</b>. Долгое нажатие позволяет увидеть другие поддерживаемые режимы.</string>
     <string name="saved_filters">Сохраненные фильтры</string>
     <string name="permission_flags">Флаги разрешений</string>
-    <string name="pref_selected_users_msg">Разрешить App Manager работу только с выбранными пользователями.</string>
+    <string name="pref_selected_users_msg">Разрешить 白い熊 応用管理 работу только с выбранными пользователями.</string>
     <string name="pref_selected_users">Выбранные пользователи</string>
     <string name="error_with_details">Ошибка: %s</string>
     <string name="files">Файлы</string>
     <string name="storage">Хранилище</string>
-    <string name="notice_saf">В отличие от томов, выбранный каталог будет использоваться для хранения всех файлов, связанных с App Manager, включая сохраненные APK и резервные копии. Storage Access Framework (SAF) работает очень медленно, поэтому вы должны использовать этот вариант только тогда, когда другие не могут быть использованы.</string>
+    <string name="notice_saf">В отличие от томов, выбранный каталог будет использоваться для хранения всех файлов, связанных с 白い熊 応用管理, включая сохраненные APK и резервные копии. Storage Access Framework (SAF) работает очень медленно, поэтому вы должны использовать этот вариант только тогда, когда другие не могут быть использованы.</string>
     <string name="notice">Уведомление</string>
-    <string name="keystore_password_info">Ниже приведен пароль хранилища ключей App Manager. Пожалуйста, храните его в надежном месте, если вы собираетесь делать резервное копирование/восстановление хранилища ключей App Manager. <b>Это сообщение не будет отображаться снова.</b></string>
+    <string name="keystore_password_info">Ниже приведен пароль хранилища ключей 白い熊 応用管理. Пожалуйста, храните его в надежном месте, если вы собираетесь делать резервное копирование/восстановление хранилища ключей 白い熊 応用管理. <b>Это сообщение не будет отображаться снова.</b></string>
     <string name="paired_successfully">Подключено.</string>
     <string name="adb_pair">Подключить</string>
     <string name="invalid_password">Неправильный пароль, попробуйте ещё раз.</string>
@@ -1097,7 +1095,7 @@
     <string name="type_uri_array">Массив URI</string>
     <string name="pref_always_on_background_msg">Всегда устанавливать приложения в фоновом режиме и выводить уведомление по завершении операции.</string>
     <string name="pref_always_on_background">Установить в фоновом режиме</string>
-    <string name="pref_block_trackers_msg">Блокирование компонентов трекеров после установки приложения через App Manager.</string>
+    <string name="pref_block_trackers_msg">Блокирование компонентов трекеров после установки приложения через 白い熊 応用管理.</string>
     <string name="next">Следующий</string>
     <string name="installer_app_installed">Приложение установлено</string>
     <string name="staging_apk_files">Подготовка…</string>
@@ -1107,7 +1105,7 @@
     <string name="paste">Вставить</string>
     <string name="set_package_name_first">Сначала установите имя пакета!</string>
     <string name="identifier">Идентификатор</string>
-    <string name="backup_volume_dialog_description">Тома с префиксом <tt>/tree</tt> это папки, выбранные с помощью Storage Access Framework (SAF). Кроме этих папок, каталог по умолчанию для App Manager это подпапка с именем <tt>AppManager</tt>.</string>
+    <string name="backup_volume_dialog_description">Тома с префиксом <tt>/tree</tt> это папки, выбранные с помощью Storage Access Framework (SAF). Кроме этих папок, каталог по умолчанию для 白い熊 応用管理 это подпапка с именем <tt>AppManager</tt>.</string>
     <string name="second_degree_tracker_note">² префикс указывает на то, что трекеры находятся в списке ожидания <a href="https://etip.exodus-privacy.eu.org/"> ETIP</a>, т. е. являются ли они настоящими трекерами, все еще исследуется.</string>
     <string name="failed_to_uninstall_app">Не получилось удалить</string>
     <string name="import_from_sb">Импорт из Swift Backup 3.0 – 3.2</string>
@@ -1173,8 +1171,8 @@
     <string name="vt_checking">VirusTotal: проверка…</string>
     <string name="vt_uploading">VirusTotal: загрузка…</string>
     <string name="vt_slowness_warning">В зависимости от скорости интернета и нагрузки на сервер, это может занять некоторое время.</string>
-    <string name="pref_vt_apikey_description">API-ключ позволяет App Manager загружать APK-файлы на VirusTotal, а также получать отчеты. Зарегистрируйтесь на сайте https://virustotal.com, чтобы получить API-ключ бесплатно.</string>
-    <string name="vt_disclaimer">VirusTotal и его логотипы являются торговой маркой компании Chronicle LLC. Ни App Manager - клиент API, ни его авторы не несут ответственности за любые данные, которые вы можете отправить в VirusTotal.</string>
+    <string name="pref_vt_apikey_description">API-ключ позволяет 白い熊 応用管理 загружать APK-файлы на VirusTotal, а также получать отчеты. Зарегистрируйтесь на сайте https://virustotal.com, чтобы получить API-ключ бесплатно.</string>
+    <string name="vt_disclaimer">VirusTotal и его логотипы являются торговой маркой компании Chronicle LLC. Ни 白い熊 応用管理 - клиент API, ни его авторы не несут ответственности за любые данные, которые вы можете отправить в VirusTotal.</string>
     <string name="uses_play_app_signing_description">Это приложение содержит определенные маркеры, указывающие на то, что оно <i>возможно</i> использует <a href="https://support.google.com/googleplay/android-developer/answer/9842756">Play App Signing</a>. В этой схеме ключи подписи хранятся на серверах Google, и Google несет ответственность за подписание приложения. Обратите внимание, что соответствие информации о подписи — это единственный способ убедиться, что приложение не было изменено кем-либо, кроме разработчика (и в данном случае также Google).</string>
     <string name="threads">Количество потоков</string>
     <string name="mode_of_op_with_inferred_mode_of_op">%1$s (предполагаемый режим: %2$s)</string>
@@ -1236,10 +1234,10 @@
     <string name="backup_apps_cannot_be_restored">Следующие приложения не могут быть восстановлены, потому что у них нет базовой резервной копии:</string>
     <string name="backup_apps_cannot_be_backed_up">Следующие приложения не установлены и их резервное копирование невозможно:</string>
     <string name="restart_device">Перезагрузить устройство</string>
-    <string name="import_backups_warning_delete_backups_after_import">Удалить резервные копии после их импорта в App Manager\? Каждая резервная копия удаляется отдельно после успешного импорта. Выберите <b>Нет</b>, если не уверены.</string>
+    <string name="import_backups_warning_delete_backups_after_import">Удалить резервные копии после их импорта в 白い熊 応用管理\? Каждая резервная копия удаляется отдельно после успешного импорта. Выберите <b>Нет</b>, если не уверены.</string>
     <string name="troubleshooting">Устранение неполадок</string>
     <string name="pref_reload_apps">Перезагрузить приложения</string>
-    <string name="pref_reload_apps_msg">Перезагрузка списка приложений, хранящихся в базе данных App Manager, в случае неожиданного поведения.</string>
+    <string name="pref_reload_apps_msg">Перезагрузка списка приложений, хранящихся в базе данных 白い熊 応用管理, в случае неожиданного поведения.</string>
     <string name="changelog_type_new">Новое</string>
     <string name="changelog_type_fix">Исправления</string>
     <string name="changelog_type_improve">Улучшения</string>
@@ -1308,14 +1306,14 @@
     <string name="fm_always_open_with">Всегда открывать</string>
     <string name="fm_open_with_for_this_file_only">Только для этого файла</string>
     <string name="file_open_with_custom_activity">Пользовательский</string>
-    <string name="grant_overlay_permission_message">Разрешить App Manager отображать плавающее окно поверх всех остальных окон</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">Позволяет App Manager использовать специальные возможности для отслеживания содержимого ведущего окна.</string>
+    <string name="grant_overlay_permission_message">Разрешить 白い熊 応用管理 отображать плавающее окно поверх всех остальных окон</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">Позволяет 白い熊 応用管理 использовать специальные возможности для отслеживания содержимого ведущего окна.</string>
     <string name="title_ui_tracker">UI трекер</string>
     <string name="title_terminal_emulator">Терминал</string>
     <string name="title_labs_activity">Лаборатория</string>
     <string name="app_manager_build_expired">Требуется обновление</string>
-    <string name="app_manager_build_expired_message">Версия App Manager, которую вы используете, устарела. Чтобы обеспечить безопасность вашего устройства и данных, вы должны обновить приложение до последней версии, чтобы продолжить использовать его, или удалить его, если обновление недоступно.</string>
-    <string name="app_manager_build_expiring_soon_warning">Срок действия этой версии App Manager скоро истечет. Пожалуйста, обновите приложение до последней версии.</string>
+    <string name="app_manager_build_expired_message">Версия 白い熊 応用管理, которую вы используете, устарела. Чтобы обеспечить безопасность вашего устройства и данных, вы должны обновить приложение до последней версии, чтобы продолжить использовать его, или удалить его, если обновление недоступно.</string>
+    <string name="app_manager_build_expiring_soon_warning">Срок действия этой версии 白い熊 応用管理 скоро истечет. Пожалуйста, обновите приложение до последней версии.</string>
     <string name="renamed_successfully">Переименовано</string>
     <string name="selinux_context">SELinux контекст</string>
     <string name="unix_file_permissions">Режим</string>
@@ -1330,7 +1328,7 @@
     <string name="option_display_folders_on_top">Папки сверху</string>
     <string name="export_app_list">Экспорт списка приложений</string>
     <string name="export_app_list_select_format">Выбор формата для экспорта списка приложений</string>
-    <string name="funding_campaign_text">Мы проводим <b>кампанию по сбору средств</b> для App Manager в течение ограниченного периода времени.
+    <string name="funding_campaign_text">Мы проводим <b>кампанию по сбору средств</b> для 白い熊 応用管理 в течение ограниченного периода времени.
 \n<a href="https://opencollective.com/app-manager#category-ABOUT">узнать подробнее...</a></string>
     <string name="adb_incomplete_usb_debugging_title">Незавершенная отладка по USB</string>
     <string name="confirm_uninstallation">Подтвердить удаление</string>
@@ -1341,7 +1339,7 @@
     <string name="filter_apps_with_keystore">С хранилищем ключей</string>
     <string name="export_option_markdown">Markdown</string>
     <string name="export_option_xml">XML</string>
-    <string name="funding_campaign_dialog_message">Мы проводим <b>кампанию по сбору средств</b> для App Manager в течение ограниченного периода времени. Посетите <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a>, чтобы узнать больше о кампании. Это уведомление больше не будет отображаться, но вы можете найти его на странице настроек в течение всей кампании.</string>
+    <string name="funding_campaign_dialog_message">Мы проводим <b>кампанию по сбору средств</b> для 白い熊 応用管理 в течение ограниченного периода времени. Посетите <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a>, чтобы узнать больше о кампании. Это уведомление больше не будет отображаться, но вы можете найти его на странице настроек в течение всей кампании.</string>
     <string name="filter_apps_with_saf">С SAF</string>
     <string name="sort_by_data_usage">Использование данных</string>
     <string name="adb_incomplete_usb_debugging_message">Похоже, отладка по USB не настроена должным образом. Прочтите <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">документацию</a>, чтобы узнать о дополнительных шагах. Если вы уже известен процесс, нажмите «Открыть», чтобы открыть параметры разработчика, или нажмите «Закрыть», чтобы продолжить использовать режим без полномочий root.</string>
@@ -1374,7 +1372,7 @@
     <string name="pref_layout_direction">Направление текста</string>
     <string name="title_code_editor">Редактор кода</string>
     <string name="redo">Повторить</string>
-    <string name="read_only_file_warning">Изменения не могут быть записаны в файл, возможно, из-за того, что он находится в томе, на запись в который у App Manager нет разрешения. Сохранить его в другом месте\?</string>
+    <string name="read_only_file_warning">Изменения не могут быть записаны в файл, возможно, из-за того, что он находится в томе, на запись в который у 白い熊 応用管理 нет разрешения. Сохранить его в другом месте\?</string>
     <string name="line_separator">Разделитель строк</string>
     <plurals name="search_results">
         <item quantity="one">%d результат</item>
@@ -1471,14 +1469,14 @@
     <string name="title_description">Описание</string>
     <string name="pref_set_home">Сделать домашней</string>
     <string name="module_name">Название модуля</string>
-    <string name="app_manager_is_running">App Manager запущен</string>
+    <string name="app_manager_is_running">白い熊 応用管理 запущен</string>
     <string name="tap_to_open_notification_settings">Нажмите, чтобы скрыть</string>
-    <string name="app_manager_is_unlocked">App Manager разблокирован</string>
+    <string name="app_manager_is_unlocked">白い熊 応用管理 разблокирован</string>
     <string name="action_lock_app">Блокировка</string>
-    <string name="pref_enable_persistent_session">Запуск App Manager в фоновом режиме</string>
-    <string name="pref_enable_persistent_session_msg">Запуск App Manager в фоновом режиме уменьшает задержку инициализации. Полезно, если вы часто используете App Manager.</string>
+    <string name="pref_enable_persistent_session">Запуск 白い熊 応用管理 в фоновом режиме</string>
+    <string name="pref_enable_persistent_session_msg">Запуск 白い熊 応用管理 в фоновом режиме уменьшает задержку инициализации. Полезно, если вы часто используете 白い熊 応用管理.</string>
     <string name="pref_enable_auto_lock">Автоматическая блокировка</string>
-    <string name="pref_enable_auto_lock_msg">Блокировка App Manager\'а при заблокированном устройстве.</string>
+    <string name="pref_enable_auto_lock_msg">Блокировка 白い熊 応用管理\'а при заблокированном устройстве.</string>
     <string name="path_does_not_exist">“%1$s” не существует</string>
     <string name="path_not_a_folder">“%1$s” не является папкой</string>
     <string name="profile_modified_are_you_sure">Профиль был изменен. Отменить все изменения и выйти\?</string>
@@ -1488,7 +1486,7 @@
     <string name="choose_a_profile_state">Выберите состояние профиля</string>
     <string name="netpolicy_reject_metered_data">Отклонять данные в сетях с лимитным тарифным планом</string>
     <string name="netpolicy_allow_metered_background_data">Разрешить фоновую передачу данных в сетях с лимитным трафиком, даже если включена функция экономии трафика</string>
-    <string name="pref_toggle_internet_msg">Активируйте интернет возможности в App Manager</string>
+    <string name="pref_toggle_internet_msg">Активируйте интернет возможности в 白い熊 応用管理</string>
     <string name="launch_activity_dialog_title">Запуск Активити: Требуется Действие</string>
     <string name="pref_use_log_viewer">Использовать средство просмотра логов</string>
     <string name="netpolicy_reject_metered_background_data">Отклонить фоновые данные в сетях с лимитным трафиком</string>
@@ -1529,5 +1527,5 @@
     <string name="activity_name">Имя активити</string>
     <string name="pref_use_system_font_msg">Использовать системный шрифт по умолчанию вместо material шрифта. <font fgcolor="#ff0000">Это экспериментальная функция.</font></string>
     <string name="backup_cache">Кэш</string>
-    <string name="launch_activity_dialog_message">App Manager пытается запустить активити через <b>Поисковый помощник</b> (обычно Google Assistant), но не может этого сделать из-за недостаточного разрешения. Для запуска активити, включите <b>Поисковый помощник</b> вручную (обычно это делается долгим нажатием на кнопку Домой). Нажмите на кнопку <b>Закрыть</b> после завершения запуска активити, чтобы вернуться к исходному помощнику.</string>
+    <string name="launch_activity_dialog_message">白い熊 応用管理 пытается запустить активити через <b>Поисковый помощник</b> (обычно Google Assistant), но не может этого сделать из-за недостаточного разрешения. Для запуска активити, включите <b>Поисковый помощник</b> вручную (обычно это делается долгим нажатием на кнопку Домой). Нажмите на кнопку <b>Закрыть</b> после завершения запуска активити, чтобы вернуться к исходному помощнику.</string>
 </resources>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="disclaimer_footer">© 2020–2024 Muntashir Al-Islam</string>
     <string name="disclaimer_agree_forever">Nu mai arăta asta niciodată</string>
     <string name="disclaimer_agree">Sunt de acord</string>
     <string name="disclaimer_exit">Ieșire</string>
@@ -9,5 +8,5 @@
 \n
 \nOrice link pe care îl ofer către alte aplicații și site-uri web este în beneficiul utilizatorilor. Nu sunt responsabil pentru niciun conținut pe care îl poți găsi accesând link-uri externe.
 \n
-\nFolosind App Manager, accepți întreaga responsabilitate pentru propria utilizare și nu soliciți daune sau valoare monetară, nu ai pretenții din cauza utilizării.</string>
+\nFolosind 白い熊 応用管理, accepți întreaga responsabilitate pentru propria utilizare și nu soliciți daune sau valoare monetară, nu ai pretenții din cauza utilizării.</string>
 </resources>

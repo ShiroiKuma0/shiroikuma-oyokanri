@@ -30,12 +30,6 @@
             android:layout_height="wrap_content"
             android:text="@string/disclaimer_body" />
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/padding_medium"
-            android:text="@string/disclaimer_footer" />
-
         <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/agree_forever"
             android:layout_width="match_parent"

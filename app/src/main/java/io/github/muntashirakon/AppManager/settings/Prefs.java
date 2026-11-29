@@ -1110,6 +1110,15 @@ public final class Prefs {
             AppPref.set(AppPref.PrefKey.PREF_VIRUS_TOTAL_UPLOAD_ROAMING_BOOL, enabled);
         }
 
+        // Fork (白い熊, +136): a phone that is meant to stay without a key stops being asked.
+        public static boolean keyPromptSuppressed() {
+            return AppPref.getBoolean(AppPref.PrefKey.PREF_VIRUS_TOTAL_KEY_PROMPT_SUPPRESSED_BOOL);
+        }
+
+        public static void setKeyPromptSuppressed(boolean suppressed) {
+            AppPref.set(AppPref.PrefKey.PREF_VIRUS_TOTAL_KEY_PROMPT_SUPPRESSED_BOOL, suppressed);
+        }
+
         public static int getRescanAgeDays() {
             return AppPref.getInt(AppPref.PrefKey.PREF_VIRUS_TOTAL_RESCAN_AGE_DAYS_INT);
         }

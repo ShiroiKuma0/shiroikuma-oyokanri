@@ -543,10 +543,10 @@
     <string name="comment">Kommentar</string>
     <string name="pref_encryption_msg">Legg til knryptering for sikkerhetskopier.</string>
     <string name="tap_to_submit_crash_report">Trykk for å sende inn krasjrapporten.</string>
-    <string name="am_crashed">App Manager har akkurat krasjet</string>
+    <string name="am_crashed">白い熊 応用管理 har akkurat krasjet</string>
     <string name="only_install">Kun installer</string>
     <string name="app_signing_signature_mismatch_for_system_apps">Kunne ikke installere program fordi et systemprogram med en annen signatur har dette pakkenavnet.</string>
-    <string name="allow_open_pgp_operation">Klikk for å tillate App Manager å bruke OpenPGP</string>
+    <string name="allow_open_pgp_operation">Klikk for å tillate 白い熊 応用管理 å bruke OpenPGP</string>
     <string name="storage_and_cache">Lagring og huriglagring</string>
     <string name="user_with_id">Bruker: <xliff:g id="user_id" example="0">%1$d</xliff:g></string>
     <string name="pref_global_blocking_enabled_msg">Lar deg blokkere enhver komponent i enhver app uten å måtte skru på blokkering for appen.</string>
@@ -604,7 +604,7 @@
     <string name="failed_to_uninstall_updates">Kunne ikke avinstallere oppgraderinger for <xliff:g id="app_name" example="App Manager">%1$s</xliff:g>.</string>
     <string name="abi_split_for_base_apk"><xliff:g id="split_name" example="arm64_v8a">%1$s</xliff:g> kode for grunn-APK</string>
     <string name="unknown_split_for_base_apk"><xliff:g id="split_name" example="some_split">%1$s</xliff:g> for grunn-APK</string>
-    <string name="pref_enable_disable_features_msg">Skru på eller av funksjoner i App Manager.</string>
+    <string name="pref_enable_disable_features_msg">Skru på eller av funksjoner i 白い熊 応用管理.</string>
     <string name="enable_disable_features">Skru på/av funksjoner</string>
     <string name="ssaid">SSAID</string>
     <string name="initializing">Starter …</string>
@@ -618,7 +618,7 @@
     <string name="density">Pikseltetthet</string>
     <string name="patch_level">Feilfiks-nivå</string>
     <string name="backup_multiple_description">Opprett egen <i>navngitt</i> sikkerhetskopi istedenfor grunn-sikkerhetskopien.</string>
-    <string name="backup_rules_description">Sikkerhetskopier regler satt opp i App Manager.</string>
+    <string name="backup_rules_description">Sikkerhetskopier regler satt opp i 白い熊 応用管理.</string>
     <string name="backup_external_data_description">Sikkerhetskopier eksterne datamapper.</string>
     <string name="backup_internal_data_description">Sikkerhetskopier interne datamapper.</string>
     <string name="pref_about_device_msg">Grunnleggende enhetsinfo, inkludert Android-system, prosessor, GPU, minne, batteri, osv.</string>
@@ -683,11 +683,7 @@
     <string name="filter">Filtrer</string>
     <string name="filtered_packages">Filtrerte pakker</string>
     <string name="block_unblock_trackers_description">Blokker eller avblokker reklame- og sporingskomponenter i alle de installerte programmene</string>
-    <string name="pref_import_existing_msg">Legg til komponenter avskrudd av andre programmer i App Manager. Vær forsiktig med dette verktøyet, siden det kan være mange falske positiver. Velg kun programmene du er sikker på.</string>
-    <string name="source_code_links">GitHub: https://github.com/MuntashirAkon/AppManager
-\nGitLab: https://gitlab.com/muntashir/AppManager
-\nRiseup: https://0xacab.org/muntashir/AppManager
-\nCodeberg: https://codeberg.org/muntashir/AppManager</string>
+    <string name="pref_import_existing_msg">Legg til komponenter avskrudd av andre programmer i 白い熊 応用管理. Vær forsiktig med dette verktøyet, siden det kan være mange falske positiver. Velg kun programmene du er sikker på.</string>
     <string name="alias_pass">Alias-passord</string>
     <string name="choose_an_alias">Velg et alias</string>
     <string name="new_alias_password">Nytt alias-passord</string>
@@ -708,7 +704,7 @@
     <string name="no_battery_optimization">Ingen batterioptimisering</string>
     <string name="type_float_array_list">Liste over desimaltall</string>
     <string name="screen_lock">Skjermlås</string>
-    <string name="unlock_app_manager">Lås opp App Manager</string>
+    <string name="unlock_app_manager">Lås opp 白い熊 応用管理</string>
     <string name="sd_card">SD-kort</string>
     <string name="external_storage">Eksternlagring</string>
     <string name="internal_storage">Internlagring</string>
@@ -758,7 +754,7 @@
     <string name="copy_to_clipboard">Kopier til utklippstavle</string>
     <string name="keystore_pass">Nøkkellager-passord</string>
     <string name="keystore_file">Nøkkellager-fil</string>
-    <string name="failed_to_initialize_key_store">Kunne ikke starte App Manager KeyStore.</string>
+    <string name="failed_to_initialize_key_store">Kunne ikke starte 白い熊 応用管理 KeyStore.</string>
     <string name="add_to_profile">Legg til i profil</string>
     <string name="latest_backup">Siste sikkerhetskopi</string>
     <string name="gz_bz2_compressed">%1$s sammenpakket</string>
@@ -838,7 +834,7 @@
     <string name="filename">Filnavn</string>
     <string name="pk8_file">PKCS #8 (PK8)-fil</string>
     <string name="pem_and_pk8">PEM og PKCS #8 (PK8)</string>
-    <string name="screen_lock_msg">Lås App Manager ved bruk av Android-skjermlås</string>
+    <string name="screen_lock_msg">Lås 白い熊 応用管理 ved bruk av Android-skjermlås</string>
     <plurals name="app_signing_signature_schemes_pl">
         <item quantity="one">Signaturkoding</item>
         <item quantity="other">Signaturkodinger</item>
@@ -877,8 +873,6 @@
     <string name="pref_expanded_by_default_summary">Vis full loggtekst som forvalg.</string>
     <string name="community">Gemenskap</string>
     <string name="installer_error_session_commit">Kunne ikke sende inn APK-filene</string>
-    <string name="community_links">Telegram: https://t.me/AppManagerChannel
-\nTwitter: https://twitter.com/AppManagerNews</string>
     <string name="pref_display_changes">Vis endringer</string>
     <plurals name="alert_failed_to_import_backups">
         <item quantity="one">Kunne ikke importere %1$d sikkerhetskopi</item>
@@ -1003,14 +997,14 @@
     <string name="source_stamp_verified">Kildestempel godkjent.</string>
     <string name="state_trace_stop">Sporingstopp</string>
     <string name="batch_ops">Partielle handlinger, partielle operasjoner</string>
-    <string name="view_missing_signatures">Trykk for å se eller sende inn signaturer som ennå ikke finnes i App Managers database med biblioteker.</string>
+    <string name="view_missing_signatures">Trykk for å se eller sende inn signaturer som ennå ikke finnes i 白い熊 応用管理s database med biblioteker.</string>
     <string name="state_zombie">Zombie</string>
     <string name="input_permissions">Inndata tillatelser</string>
     <string name="installer">Installer</string>
     <string name="matching_activities">Samsvarende aktiviteter</string>
     <string name="extras">Ekstra</string>
     <string name="net_policy">Nettpraksis</string>
-    <string name="pref_block_trackers_msg">Blokker sporingskomponenter etter å ha installert et program ved bruk av App Manager.</string>
+    <string name="pref_block_trackers_msg">Blokker sporingskomponenter etter å ha installert et program ved bruk av 白い熊 応用管理.</string>
     <string name="authenticating">Identitetsbekrefter …</string>
     <plurals name="alert_failed_to_freeze">
         <item quantity="one">Kunne ikke fryse %1$d program</item>
@@ -1090,10 +1084,10 @@
     <string name="has_net_policy">Nettpraksis</string>
     <string name="input_keystore_alias_pass_description">Skriv inn passord for aliaset <b>%1$s</b>. Du kan la dette stå tomt hvis passordet er det samme som nøkkellager-passordet.</string>
     <string name="input_app_ops_description_profile">Skriv inn op-navn og/eller konstanter, inndelt med mellomrom, f.eks. <tt>WAKE_LOCK 63 72 CAMERA</tt> osv. Bruk <tt>*</tt> for å bruke for allle oppsatte program-op-er.</string>
-    <string name="input_keystore_pass_description">Skriv inn nøkkellagerpassordet for App Manager. Hvis du ser dette for første gang bør du bruke en passordgenerator for å lage et trygt passord og lagre det på en sikker plass før du limer det inn her.</string>
+    <string name="input_keystore_pass_description">Skriv inn nøkkellagerpassordet for 白い熊 応用管理. Hvis du ser dette for første gang bør du bruke en passordgenerator for å lage et trygt passord og lagre det på en sikker plass før du limer det inn her.</string>
     <string name="paired_successfully">Sammenkoblet.</string>
     <string name="netpolicy_reject_background_data">Avslå bakgrunnsdata</string>
-    <string name="pref_import_export_keystore_msg">Importer/eksporter Bouncy Castle-nøkkellageret (BKS) som brukes internt av App Manager.</string>
+    <string name="pref_import_export_keystore_msg">Importer/eksporter Bouncy Castle-nøkkellageret (BKS) som brukes internt av 白い熊 応用管理.</string>
     <string name="send_edited_intent">Send redigert intensjon</string>
     <string name="warning_working_on_root_mode">Advarsel: Arbeider i rot-modus istedenfor ADB-modus.</string>
     <string name="cpu_percent">%% prosessorbruk</string>
@@ -1112,7 +1106,7 @@
     <string name="external">Ekstern</string>
     <string name="change_backup_volume">Endre dataområde</string>
     <string name="help_uses_permissions_tab">Klikk på et element for å <b>innvilge</b> eller <b>tilbakekalle</b> det. Kun tilgangene <b>farlig</b> og <b>utvikling</b> kan innvilges eller tilbakekalles.</string>
-    <string name="keystore_password_info">Dette er App Manager-passordet for nøkkellageret. Lagre det på et sikkert sted hvis du vil sikkerhetskopiere/gjenopprette App Manager-nøkkellageret.<b>Denne meldingen vil ikke bli vist igjen.</b></string>
+    <string name="keystore_password_info">Dette er 白い熊 応用管理-passordet for nøkkellageret. Lagre det på et sikkert sted hvis du vil sikkerhetskopiere/gjenopprette 白い熊 応用管理-nøkkellageret.<b>Denne meldingen vil ikke bli vist igjen.</b></string>
     <string name="state_name">Tilstandsnavn (ST)</string>
     <string name="troubleshooting">Feilsøking</string>
     <string name="pref_advanced_pref">Brukere, APK-navneformat, samkjøring, osv.</string>

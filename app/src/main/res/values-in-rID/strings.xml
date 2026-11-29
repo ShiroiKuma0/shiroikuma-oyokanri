@@ -66,7 +66,7 @@
     <string name="no_receivers">Tidak ada penerima</string>
     <string name="os_version">Versi OS</string>
     <string name="copied_to_clipboard">Disalin ke papanklip.</string>
-    <string name="pref_enable_disable_features_msg">Hidupkan atau matikan fitur di App Manager.</string>
+    <string name="pref_enable_disable_features_msg">Hidupkan atau matikan fitur di 白い熊 応用管理.</string>
     <string name="sort_by_app_ops_names">Nama aplikasi ops</string>
     <string name="deny_dangerous_app_ops">Tolak aplikasi berbahaya</string>
     <string name="reset_to_default">Setel ulang ke default</string>
@@ -74,7 +74,7 @@
     <string name="block_trackers">Blokir tracker</string>
     <string name="sort_by_wifi_data">Data Wi-Fi</string>
     <string name="version">Versi</string>
-    <string name="pref_about_msg">Versi, lisensi, kredit, dll App Manager.</string>
+    <string name="pref_about_msg">Versi, lisensi, kredit, dll 白い熊 応用管理.</string>
     <string name="apply">Terapkan</string>
     <string name="select_theme">Tema</string>
     <string name="night">Malam</string>
@@ -382,9 +382,9 @@
     <string name="type_int_array">Array of Integers</string>
     <string name="type_component_name">Nama komponen</string>
     <string name="type_null">Tidak bernilai</string>
-    <string name="screen_lock_msg">Lock App Manager menggunakan Android Screen Lock</string>
+    <string name="screen_lock_msg">Lock 白い熊 応用管理 menggunakan Android Screen Lock</string>
     <string name="screen_lock">Pengunci layar</string>
-    <string name="unlock_app_manager">Buka kunci App Manager</string>
+    <string name="unlock_app_manager">Buka kunci 白い熊 応用管理</string>
     <string name="sd_card">Kartu SD</string>
     <string name="external_storage">Penyimpanan luar</string>
     <string name="internal_storage">Penyimpanan internal</string>
@@ -484,7 +484,7 @@
     <string name="input_keystore_alias_pass_description">Masukkan kata sandi untuk alias <b>%1$s</b>. Anda dapat meninggalkan ini kosong jika kata sandi sama dengan kata sandi keystore.</string>
     <string name="input_keystore_alias_pass">Kata sandi untuk alias <b>%1$s</b></string>
     <string name="input_keystore_pass_msg">Ketuk di sini untuk memasukkan kata sandi KeyStore</string>
-    <string name="input_keystore_pass_description">Masukkan kata sandi KeyStore App Manager. Jika Anda melihat ini untuk pertama kalinya, silakan gunakan generator kata sandi untuk menghasilkan sebuah kata sandi dan menyimpannya di tempat yang aman sebelum memasukkannya ke sini.</string>
+    <string name="input_keystore_pass_description">Masukkan kata sandi KeyStore 白い熊 応用管理. Jika Anda melihat ini untuk pertama kalinya, silakan gunakan generator kata sandi untuk menghasilkan sebuah kata sandi dan menyimpannya di tempat yang aman sebelum memasukkannya ke sini.</string>
     <string name="input_keystore_pass">Password keystore input</string>
     <string name="splits">Terbagi</string>
     <string name="source_stamp_verified">SourceRamp memverifikasi.</string>
@@ -546,10 +546,10 @@
     <string name="select_apk">Pilih APK</string>
     <string name="send_crash_report">Kirim Laporan Kecelakaan</string>
     <string name="tap_to_submit_crash_report">Ketuk untuk mengirimkan laporan kerusakan.</string>
-    <string name="am_crashed">App Manager baru saja crash</string>
+    <string name="am_crashed">白い熊 応用管理 baru saja crash</string>
     <string name="filter_running_apps">Aplikasi yang sedang berjalan</string>
     <string name="copy">Salinan</string>
-    <string name="view_missing_signatures">Ketuk untuk melihat atau mengirim tanda tangan belum ada di database Perpustakaan App Manager.</string>
+    <string name="view_missing_signatures">Ketuk untuk melihat atau mengirim tanda tangan belum ada di database Perpustakaan 白い熊 応用管理.</string>
     <string name="tap_to_see_details">Ketuk untuk melihat detail</string>
     <string name="lib_details">Detail Perpustakaan</string>
     <string name="no_libs">Tidak ada perpustakaan</string>
@@ -585,7 +585,7 @@
     <string name="failed_to_uninstall_updates">Tidak dapat mencopot pembaruan untuk <xliff:g id="app_name" example="App Manager">%1$s</xliff:g>.</string>
     <string name="update_uninstalled_successfully">Pembaruan untuk <xliff:g id="app_name" example="App Manager">%1$s</xliff:g> telah dicopot.</string>
     <string name="uninstall_updates">Copot Pembaruan</string>
-    <string name="allow_open_pgp_operation">Tekan untuk mengizinkan App Manager menggunakan OpenPGP</string>
+    <string name="allow_open_pgp_operation">Tekan untuk mengizinkan 白い熊 応用管理 menggunakan OpenPGP</string>
     <string name="confirm_installation">Konfirmasi Pemasangan</string>
     <string name="pref_backup_flags_msg">Menambahkan sebuah preset untuk opsi cadangan akan menghapus beban pemilihan bendera setiap kali Anda cadangkan/pulihkan.</string>
     <string name="rules">Aturan</string>
@@ -746,7 +746,7 @@
     <string name="clear_data_from_uninstalled_apps">Hapus data dari aplikasi yang telah dicopot pemasangannya</string>
     <string name="block_unblock_trackers_description">Blokir atau buka blokir iklan dan komponen pelacakan di semua aplikasi yang dipasang</string>
     <string name="clear_cache">Kosongkan Cache</string>
-    <string name="pref_import_existing_msg">Tambahkan komponen yang dinonaktifkan oleh aplikasi lain ke App Manager. Hati-hati saat menggunakan alat ini karena ada banyak false-positif. Pilih hanya aplikasi yang Anda pasti.</string>
+    <string name="pref_import_existing_msg">Tambahkan komponen yang dinonaktifkan oleh aplikasi lain ke 白い熊 応用管理. Hati-hati saat menggunakan alat ini karena ada banyak false-positif. Pilih hanya aplikasi yang Anda pasti.</string>
     <string name="pref_import_existing">Impor aturan yang ada</string>
     <string name="source_code">Kode Sumber</string>
     <string name="update">Pembaruan</string>
@@ -803,12 +803,11 @@
     <string name="invalid_rsa_key_size">Ukuran kunci yang tidak valid untuk enskripsi RSA. Ukuran kunci dapat berupa 1024, 204, atau 4096 bit.</string>
     <string name="crypto_key_size">Ukuran kunci</string>
     <string name="invalid_aes_key_size">Ukuran kunci yang tidak valid untuk enskripsi AES. Ukuran kunci dapat berupa 128 atau 256 bit.</string>
-    <string name="failed_to_initialize_key_store">Tidak dapat meng-inisialisasi keystore App Manager.</string>
+    <string name="failed_to_initialize_key_store">Tidak dapat meng-inisialisasi keystore 白い熊 応用管理.</string>
     <string name="failed_to_save_key">Tidak dapat menyimpan kunci.</string>
     <string name="generate_key">Hasilkan</string>
     <string name="input_key">Kunci input (dalam heksadesimal)</string>
     <string name="input_keystore_alias_pass_msg">Ketuk disini untuk menyediakan kata sandi untuk %1$s</string>
-    <string name="source_code_links"></string>
     <string name="trackers_unblocked_successfully">Pelacak sekarang dibatalkan diblokir</string>
     <string name="trackers_blocked_successfully">Pelacak sekarang diblokir</string>
     <string name="failed_to_unblock_trackers">Tidak dapat batal memblokir pelacak</string>
@@ -898,7 +897,7 @@
     <string name="failed">Gagal</string>
     <string name="confirm_import_keystore">Apakah Anda yakin ingin mengganti KeyStore saat ini\? Tindakan ini tidak dapat dikembalikan.</string>
     <string name="import_keystore">Impor KeyStore</string>
-    <string name="pref_import_export_keystore_msg">Impor/ekspor Bouncy Castle KeyStore (BKS) secara internal yang dipakai oleh App Manager.</string>
+    <string name="pref_import_export_keystore_msg">Impor/ekspor Bouncy Castle KeyStore (BKS) secara internal yang dipakai oleh 白い熊 応用管理.</string>
     <string name="pref_import_export_keystore">Impor/ekspor KeyStore</string>
     <string name="latest_backup">Cadangan terbaru</string>
     <string name="gz_bz2_compressed">%1$s dikompresi</string>
@@ -931,7 +930,6 @@
     <string name="adb_connect">Hbungkan</string>
     <string name="unknown_net_policy">Netpolicy yang tidak dikenal (%1$s - %2$X)</string>
     <string name="failed_to_prevent_background_run">Tidak dapat mencegah %1$s untuk berjalan di latar belakang</string>
-    <string name="community_links"></string>
     <string name="community">Komunitas</string>
     <plurals name="alert_failed_to_import_backups">
         <item quantity="other">Tidak dapat mengimpor %1$d cadangan</item>
@@ -945,7 +943,7 @@
     <string name="help_uses_permissions_tab">Klik pada sebuah item untuk <b>mengabulkan</b> atau <b>mencabut</b> izin nya. Hanya perizinan yang <b>berbahaya</b> dan <b>pengembangan</b> yang dapat dikabulkan atau dicabut izin.</string>
     <string name="help_app_ops_tab">Klik pada sebuah item untuk <b>mengizinkan</b> atau <b>imengabaikan</b> nya. Klik lama pada sebuah item untuk melihat mode yang didukung lainnya.</string>
     <string name="added_to_queue">Ditambahkan ke antreran</string>
-    <string name="pref_selected_users_msg">Batasi App Manager untuk bekerja dengan pengguna terpilih saja.</string>
+    <string name="pref_selected_users_msg">Batasi 白い熊 応用管理 untuk bekerja dengan pengguna terpilih saja.</string>
     <string name="pref_selected_users">Pengguna yang dipilih</string>
     <string name="permission_flags">Bendera izin</string>
     <string name="files">Dokumen</string>
@@ -953,7 +951,7 @@
     <string name="notice">Pemberitahuan</string>
     <string name="error_with_details">Eror:%s</string>
     <string name="saved_filters">Filter tersimpan</string>
-    <string name="notice_saf">Tidak seperti volume, direktori yang dipilih akan digunakan untuk menyimpan seluruh file yang berhubungan dengan App Manager, termasuk APK yang disimpan dan backup. Storage Access Framework (SAF) sangat lambat, untuk itu, anda sebaiknya hanya menggunakan opsi ini ketika yang lain tidak dapat digunakan.</string>
+    <string name="notice_saf">Tidak seperti volume, direktori yang dipilih akan digunakan untuk menyimpan seluruh file yang berhubungan dengan 白い熊 応用管理, termasuk APK yang disimpan dan backup. Storage Access Framework (SAF) sangat lambat, untuk itu, anda sebaiknya hanya menggunakan opsi ini ketika yang lain tidak dapat digunakan.</string>
     <plurals name="usage_minutes">
         <item quantity="other">%1$d menit</item>
     </plurals>
@@ -973,10 +971,10 @@
     <plurals name="usage_seconds">
         <item quantity="other">%1$d detik</item>
     </plurals>
-    <string name="backup_volume_dialog_description">Volume dengan <tt>/tree</tt> adalah folder yang dipilih menggunakan Storage Access Framework (SAF). Kecuali folder ini, direktori default untuk App Manager adalah subfolder bernama <tt>AppManager</tt>.</string>
+    <string name="backup_volume_dialog_description">Volume dengan <tt>/tree</tt> adalah folder yang dipilih menggunakan Storage Access Framework (SAF). Kecuali folder ini, direktori default untuk 白い熊 応用管理 adalah subfolder bernama <tt>AppManager</tt>.</string>
     <string name="user_root">Gunakan root</string>
     <string name="pid">ID Proses</string>
-    <string name="keystore_password_info">Berikut ini adalah kata sandi App Manager KeyStore. Harap simpan di tempat yang aman jika Anda akan mencadangkan/memulihkan App Manager KeyStore. <b> Pesan ini tidak akan ditampilkan lagi. </b></string>
+    <string name="keystore_password_info">Berikut ini adalah kata sandi 白い熊 応用管理 KeyStore. Harap simpan di tempat yang aman jika Anda akan mencadangkan/memulihkan 白い熊 応用管理 KeyStore. <b> Pesan ini tidak akan ditampilkan lagi. </b></string>
     <string name="running_services_logcat_hint">Klik item untuk membuka penampil log dengan ID proses yang sesuai sebagai filter default.</string>
     <string name="vt_uploading">VirusTotal: Mengunggah…</string>
     <string name="adb_pair">Pasangan</string>
@@ -1005,8 +1003,8 @@
     <string name="process_id">ID Proses</string>
     <string name="cpu_percent">%% CPU</string>
     <string name="threads">Jumlah Thread</string>
-    <string name="vt_disclaimer">VirusTotal dan logonya adalah merek dagang dari Chronicle LLC. Baik App Manager—klien API—maupun penulisnya tidak bertanggung jawab atas data apa pun yang mungkin Anda kirim ke VirusTotal.</string>
-    <string name="pref_vt_apikey_description">Kunci API memungkinkan App Manager untuk mengunggah file APK ke VirusTotal serta mengambil laporan. Daftar di https://virustotal.com untuk mendapatkan kunci API secara gratis.</string>
+    <string name="vt_disclaimer">VirusTotal dan logonya adalah merek dagang dari Chronicle LLC. Baik 白い熊 応用管理—klien API—maupun penulisnya tidak bertanggung jawab atas data apa pun yang mungkin Anda kirim ke VirusTotal.</string>
+    <string name="pref_vt_apikey_description">Kunci API memungkinkan 白い熊 応用管理 untuk mengunggah file APK ke VirusTotal serta mengambil laporan. Daftar di https://virustotal.com untuk mendapatkan kunci API secara gratis.</string>
     <string name="pref_vt_apikey_summary">Aktifkan pemindaian file APK melalui VirusTotal.</string>
     <string name="virtual_memory">Memori Virtual</string>
     <string name="uses_play_app_signing_description">Aplikasi ini berisi penanda tertentu yang menunjukkan bahwa <i>mungkin</i> menggunakan <a href="https://support.google.com/googleplay/android-developer/answer/9842756">Play App Signing</a>. Dengan skema ini, kunci penandatanganan disimpan di server Google, dan Google bertanggung jawab untuk menandatangani aplikasi. Perhatikan bahwa informasi penandatanganan yang cocok adalah satu-satunya cara untuk memverifikasi bahwa aplikasi belum dimodifikasi oleh orang lain selain pengembang (dan dalam hal ini, Google juga).</string>
@@ -1184,8 +1182,8 @@
     <string name="waiting_for_the_phone_to_be_locked">Menunggu ponsel untuk dikunci…</string>
     <string name="action_stop_service">Hentikan</string>
     <string name="app_manager_build_expired">Pembaruan diperlukan</string>
-    <string name="app_manager_build_expired_message">Untuk memastikan keamanan perangkat dan data Anda, versi App Manager yang Anda gunakan telah dihentikan. Anda harus memperbaruinya ke versi terbaru agar dapat terus menggunakannya, atau menghapus pemasangannya jika tidak ada pembaruan yang tersedia.</string>
-    <string name="app_manager_build_expiring_soon_warning">Versi App Manager ini akan segera berakhir. Harap perbarui ke versi terbaru.</string>
+    <string name="app_manager_build_expired_message">Untuk memastikan keamanan perangkat dan data Anda, versi 白い熊 応用管理 yang Anda gunakan telah dihentikan. Anda harus memperbaruinya ke versi terbaru agar dapat terus menggunakannya, atau menghapus pemasangannya jika tidak ada pembaruan yang tersedia.</string>
+    <string name="app_manager_build_expiring_soon_warning">Versi 白い熊 応用管理 ini akan segera berakhir. Harap perbarui ke versi terbaru.</string>
     <string name="app_can_write_and_execute_in_same_place">Aplikasi ini melanggar <a href="https://en.wikipedia.org/wiki/W%5EX">kebijakan W^X</a> dan mampu menulis dan mengeksekusi di direktori yang sama atau di bagian memori yang sama. Hal ini memungkinkan eksekusi acak, baik dengan modifikasi eksekusi yang tertanam di dalam aplikasi atau dengan mengunduhnya dari Internet. Kecuali jika ini adalah perilaku yang diinginkan dari aplikasi (misalnya emulator terminal), disarankan untuk mencari versi aplikasi yang lebih baru yang menargetkan SDK 29 (Android 10) dan yang lebih baru, atau mencari alternatif lain.</string>
     <string name="renamed_successfully">Nama telah diganti</string>
     <string name="selinux_context">Konteks SELinux</string>
@@ -1204,8 +1202,8 @@
     <string name="export_option_xml">XML</string>
     <string name="file_properties">Properti</string>
     <string name="export_option_markdown">Markdown</string>
-    <string name="funding_campaign_dialog_message">Kami sedang mengadakan <b>kampanye penggalangan dana</b> untuk App Manager dalam periode terbatas. Kunjungi <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> untuk mengetahui lebih lanjut tentang kampanye ini. Pemberitahuan ini tidak akan ditampilkan lagi, tetapi Anda dapat menemukannya di halaman Pengaturan selama berlangsungnya kampanye.</string>
-    <string name="funding_campaign_text">Kami sedang mengadakan <b>kampanye penggalangan dana</b> untuk App Manager dalam periode terbatas. <a href="https://opencollective.com/app-manager#category-ABOUT">Pelajari lebih lanjut…</a></string>
+    <string name="funding_campaign_dialog_message">Kami sedang mengadakan <b>kampanye penggalangan dana</b> untuk 白い熊 応用管理 dalam periode terbatas. Kunjungi <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> untuk mengetahui lebih lanjut tentang kampanye ini. Pemberitahuan ini tidak akan ditampilkan lagi, tetapi Anda dapat menemukannya di halaman Pengaturan selama berlangsungnya kampanye.</string>
+    <string name="funding_campaign_text">Kami sedang mengadakan <b>kampanye penggalangan dana</b> untuk 白い熊 応用管理 dalam periode terbatas. <a href="https://opencollective.com/app-manager#category-ABOUT">Pelajari lebih lanjut…</a></string>
     <string name="adb_incomplete_usb_debugging_title">Debugging USB tidak lengkap</string>
     <string name="adb_incomplete_usb_debugging_message">Sepertinya pengaturan USB debugging tidak dikonfigurasi dengan benar. Silakan baca <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">dokumentasi</a> untuk langkah-langkah tambahan. Jika Anda sudah mengetahui langkah-langkahnya, silakan klik “Buka” untuk membuka opsi pengembang, atau klik “Tutup” untuk melanjutkan penggunaan mode tanpa root.</string>
     <string name="sort_by_data_usage">Penggunaan data</string>
@@ -1216,8 +1214,8 @@
     <string name="install_for_another_user">Instal untuk…</string>
     <string name="confirm_uninstallation">Konfirmasi penghapusan instalasi</string>
     <string name="grant_required_permission">Izin yang diperlukan</string>
-    <string name="grant_overlay_permission_message">Izinkan App Manager untuk menampilkan jendela mengambang di atas semua jendela lainnya</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">Izinkan App Manager untuk menggunakan fitur aksesibilitas guna melacak isi jendela utama.</string>
+    <string name="grant_overlay_permission_message">Izinkan 白い熊 応用管理 untuk menampilkan jendela mengambang di atas semua jendela lainnya</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">Izinkan 白い熊 応用管理 untuk menggunakan fitur aksesibilitas guna melacak isi jendela utama.</string>
     <string name="class_hierarchy">Hierarki</string>
     <string name="title_ui_tracker">Pelacak UI</string>
     <string name="title_terminal_emulator">Terminal</string>
@@ -1242,7 +1240,7 @@
     <string name="title_code_editor">Editor kode</string>
     <string name="redo">Ulangi</string>
     <string name="read_only_file">Berkas hanya baca</string>
-    <string name="read_only_file_warning">Perubahan tidak dapat disimpan ke dalam berkas, kemungkinan karena berkas tersebut berada di volume yang tidak memiliki izin untuk ditulis oleh App Manager. Apakah Anda ingin menyimpannya di tempat lain?</string>
+    <string name="read_only_file_warning">Perubahan tidak dapat disimpan ke dalam berkas, kemungkinan karena berkas tersebut berada di volume yang tidak memiliki izin untuk ditulis oleh 白い熊 応用管理. Apakah Anda ingin menyimpannya di tempat lain?</string>
     <string name="line_separator">Pemisah baris</string>
     <plurals name="search_results">
         <item quantity="other">%d hasil</item>
@@ -1321,14 +1319,14 @@
     <string name="xposed_module_info">Informasi modul Xposed</string>
     <string name="title_description">Deskripsi</string>
     <string name="module_name">Nama modul</string>
-    <string name="app_manager_is_running">App Manager sedang berjalan</string>
+    <string name="app_manager_is_running">白い熊 応用管理 sedang berjalan</string>
     <string name="tap_to_open_notification_settings">Ketuk untuk menyembunyikan</string>
-    <string name="app_manager_is_unlocked">App Manager telah dibuka</string>
+    <string name="app_manager_is_unlocked">白い熊 応用管理 telah dibuka</string>
     <string name="action_lock_app">Kunci</string>
-    <string name="pref_enable_persistent_session">Jalankan App Manager di latar belakang</string>
-    <string name="pref_enable_persistent_session_msg">Menjalankan App Manager di latar belakang dapat mengurangi waktu pemuatan awal. Berguna jika Anda sering menggunakan App Manager.</string>
+    <string name="pref_enable_persistent_session">Jalankan 白い熊 応用管理 di latar belakang</string>
+    <string name="pref_enable_persistent_session_msg">Menjalankan 白い熊 応用管理 di latar belakang dapat mengurangi waktu pemuatan awal. Berguna jika Anda sering menggunakan 白い熊 応用管理.</string>
     <string name="pref_enable_auto_lock">Penguncian otomatis</string>
-    <string name="pref_enable_auto_lock_msg">Kunci App Manager saat perangkat terkunci.</string>
+    <string name="pref_enable_auto_lock_msg">Kunci 白い熊 応用管理 saat perangkat terkunci.</string>
     <string name="path_does_not_exist">“%1$s” tidak ada</string>
     <string name="path_not_a_folder">“%1$s” bukanlah sebuah folder</string>
     <string name="profile_modified_are_you_sure">Profil telah diubah. Apakah Anda ingin membatalkan semua perubahan dan keluar?</string>
@@ -1337,7 +1335,7 @@
     <string name="profile_id">ID Profil</string>
     <string name="copy_profile_id">Salin ID profil</string>
     <string name="launch_activity_dialog_title">Aktivitas peluncuran: tindakan diperlukan</string>
-    <string name="launch_activity_dialog_message">App Manager mencoba meluncurkan aktivitas melalui <b>Asisten Pencarian</b> (biasanya Google Assistant), tetapi tidak dapat melakukannya karena izin yang tidak mencukupi. Untuk membuka aktivitas, silakan aktifkan <b>Asisten Pencarian</b> secara manual (biasanya dilakukan dengan menekan tombol Home secara lama). Klik tombol <b>Tutup</b> setelah Anda selesai meluncurkan aktivitas untuk kembali ke asisten asli.</string>
+    <string name="launch_activity_dialog_message">白い熊 応用管理 mencoba meluncurkan aktivitas melalui <b>Asisten Pencarian</b> (biasanya Google Assistant), tetapi tidak dapat melakukannya karena izin yang tidak mencukupi. Untuk membuka aktivitas, silakan aktifkan <b>Asisten Pencarian</b> secara manual (biasanya dilakukan dengan menekan tombol Home secara lama). Klik tombol <b>Tutup</b> setelah Anda selesai meluncurkan aktivitas untuk kembali ke asisten asli.</string>
     <string name="finder_title">Pencari</string>
     <string name="select_filter">Pilih filter</string>
     <string name="size_in_bytes">Ukuran (byte)</string>
@@ -1367,7 +1365,7 @@
     <string name="adb_pairing_pairing_in_progress">Memasangkan…</string>
     <string name="adb_pairing_retry_pairing">Coba lagi</string>
     <string name="mode_of_op_custom_command_title">Perintah khusus</string>
-    <string name="mode_of_op_custom_command">Jika Anda tidak dapat menggunakan salah satu mode, Anda dapat menjalankan perintah berikut di shell yang didukung untuk menjalankan App Manager dalam mode berprivilese:</string>
+    <string name="mode_of_op_custom_command">Jika Anda tidak dapat menggunakan salah satu mode, Anda dapat menjalankan perintah berikut di shell yang didukung untuk menjalankan 白い熊 応用管理 dalam mode berprivilese:</string>
     <string name="sensors">Sensor</string>
     <string name="tag_sensors_disabled">Sensor dinonaktifkan</string>
     <string name="pref_use_system_font">Gunakan font sistem</string>

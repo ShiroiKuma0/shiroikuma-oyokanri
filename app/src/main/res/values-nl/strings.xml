@@ -228,7 +228,7 @@
     <string name="night">Nacht</string>
     <string name="select_theme">Thema</string>
     <string name="apply">Toepassen</string>
-    <string name="pref_about_msg">App Manager-versie, licentie, credits, etc.</string>
+    <string name="pref_about_msg">白い熊 応用管理-versie, licentie, credits, etc.</string>
     <string name="version">Versie</string>
     <string name="sort_by_wifi_data">Wi-Fi-gegevens</string>
     <string name="block_trackers">Trackers blokkeren</string>
@@ -443,7 +443,7 @@
     <string name="pref_compression_method">Compressiemethode</string>
     <string name="pref_backup_flags_msg">Door een voorinstelling voor back-upopties toe te voegen, hoeft u geen vlaggen meer te selecteren telkens wanneer u een back-up maakt of herstelt.</string>
     <string name="confirm_installation">Installatie bevestigen</string>
-    <string name="allow_open_pgp_operation">Tik om toe te staan dat App Manager OpenPGP gebruikt</string>
+    <string name="allow_open_pgp_operation">Tik om toe te staan dat 白い熊 応用管理 OpenPGP gebruikt</string>
     <string name="uninstall_updates">Updates verwijderen</string>
     <string name="failed_to_uninstall_updates">Kan updates voor <xliff:g id="app_name" example="App Manager">%1$s</xliff:g> niet verwijderen.</string>
     <string name="sort_by_backup">Geback-upt eerst</string>
@@ -498,7 +498,7 @@
     <string name="reset_to_default">Resetten naar standaard</string>
     <string name="source_code">Broncode</string>
     <string name="navigation_no_nav">Geen navigatie</string>
-    <string name="pref_import_existing_msg">Voeg componenten aan App Manager toe die door andere apps zijn uitgeschakeld. Wees voorzichtig bij het gebruik van deze tool, aangezien er veel valse positieven kunnen zijn. Kies alleen de apps waarvan u zeker bent.</string>
+    <string name="pref_import_existing_msg">Voeg componenten aan 白い熊 応用管理 toe die door andere apps zijn uitgeschakeld. Wees voorzichtig bij het gebruik van deze tool, aangezien er veel valse positieven kunnen zijn. Kies alleen de apps waarvan u zeker bent.</string>
     <string name="pref_app_language">Taal</string>
     <string name="sort_by_mobile_data">Mobiele data</string>
     <string name="date_installed">Installatiedatum</string>
@@ -555,7 +555,6 @@
         <item quantity="other">Kan componenten van %1$d apps niet blokkeren</item>
     </plurals>
     <string name="expired">Vervallen</string>
-    <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> • <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> • <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> • <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="backup_obb_media">OBB en Media</string>
     <string name="do_you_want_to_uninstall_and_install">Wilt u de app verwijderen en opnieuw installeren?</string>
     <plurals name="alert_failed_to_disable_trackers">
@@ -567,11 +566,10 @@
     <string name="ago">geleden</string>
     <string name="community">Community</string>
     <string name="launch_mode_multiple">Meerdere</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">Telegram</a> • <a href="https://x.com/AppManagerNews">Twitter/X</a> • <a href="https://floss.social/@appmanager">Mastodon</a></string>
     <string name="orientation_no_sensor">Geen sensor</string>
     <string name="keyboard_12_keys">12 toetsen</string>
     <string name="accept_time">Accepteer tijd</string>
-    <string name="pref_import_msg">Importeer eerder geëxporteerde blokkeerregels uit App Manager.</string>
+    <string name="pref_import_msg">Importeer eerder geëxporteerde blokkeerregels uit 白い熊 応用管理.</string>
     <plurals name="alert_failed_to_uninstall">
         <item quantity="one">Kan %1$d app niet verwijderen</item>
         <item quantity="other">Kan %1$d apps niet verwijderen</item>
@@ -582,7 +580,7 @@
         <item quantity="other">Kan %1$d apps niet geforceerd stoppen</item>
     </plurals>
     <string name="permission_name">Naam van machtiging</string>
-    <string name="pref_export_msg">Exporteer blokkeerregels van App Manager naar externe opslag.</string>
+    <string name="pref_export_msg">Exporteer blokkeerregels van 白い熊 応用管理 naar externe opslag.</string>
     <string name="orientation_landscape">Landschap</string>
     <string name="reject_time">Afwijzingstijd</string>
     <string name="blocking_rules">Blokkeerregels</string>
@@ -613,7 +611,7 @@
     <string name="conversion_failed">Conversie mislukt.</string>
     <string name="on">Aan</string>
     <string name="profile_force_stop_msg">Stopt apps geforceerd</string>
-    <string name="view_missing_signatures">Tik om handtekeningen te bekijken of in te sturen die nog niet in de database van App Manager staan.</string>
+    <string name="view_missing_signatures">Tik om handtekeningen te bekijken of in te sturen die nog niet in de database van 白い熊 応用管理 staan.</string>
     <string name="failed_to_duplicate_profile">Kan profiel niet dupliceren</string>
     <string name="no_libs">Geen bibliotheken</string>
     <string name="tap_to_see_details">Tik om details te zien</string>
@@ -622,7 +620,7 @@
     <string name="app_signing_install_without_data_loss">Als u handtekeningverificatie heeft uitgeschakeld, kunt u de optie <b>Alleen installeren</b> gebruiken om de app te installeren zonder gegevensverlies.</string>
     <string name="un_apkm">UnApkm</string>
     <string name="new_profile">Nieuw profiel</string>
-    <string name="am_crashed">App Manager is zojuist gecrasht</string>
+    <string name="am_crashed">白い熊 応用管理 is zojuist gecrasht</string>
     <string name="input_profile_name">Naam profiel</string>
     <string name="input_profile_name_description">De profielnaam mag geen spaties bevatten.</string>
     <string name="in_progress">In uitvoering</string>
@@ -697,7 +695,7 @@
     <string name="backup_obb_media_description">Back-up OBB- en mediamappen.</string>
     <string name="backup_cache_description">Back-up van de mappen <b>cache</b>, <b>no_cache</b> en <b>no_backup</b>.</string>
     <string name="backup_extras">Extra\'s</string>
-    <string name="backup_rules_description">Back-up configuratieregels van App Manager. <font fgcolor="#ff0000">Afhankelijk van de machtigingen kunnen niet alle regels opnieuw worden toegepast tijdens het herstellen.</font></string>
+    <string name="backup_rules_description">Back-up configuratieregels van 白い熊 応用管理. <font fgcolor="#ff0000">Afhankelijk van de machtigingen kunnen niet alle regels opnieuw worden toegepast tijdens het herstellen.</font></string>
     <string name="backup_multiple_description">Maak een aparte <i>benoemde</i> backup in plaats van de basisbackup.</string>
     <string name="backup_skip_signature_checks_description">Herstel back-ups die de checksumverificatie niet doorstaan of die andere APK-handtekeningen hebben dan de vorige back-ups.</string>
     <string name="enforcing">Afdwingen</string>
@@ -755,7 +753,7 @@
     <string name="kernel">Kernel</string>
     <string name="patch_level">Patch-niveau</string>
     <string name="redo_existing_backups">Bestaande back-ups opnieuw uitvoeren</string>
-    <string name="input_keystore_pass_description">Voer het KeyStore-wachtwoord van App Manager in. Als u dit voor het eerst ziet, gebruik dan een wachtwoordgenerator om een wachtwoord te genereren en bewaar dit op een veilige plek voordat u het hier invoert.</string>
+    <string name="input_keystore_pass_description">Voer het KeyStore-wachtwoord van 白い熊 応用管理 in. Als u dit voor het eerst ziet, gebruik dan een wachtwoordgenerator om een wachtwoord te genereren en bewaar dit op een veilige plek voordat u het hier invoert.</string>
     <string name="magisk_hide_enabled">MagiskHide</string>
     <string name="backup_apps_with_changes_msg">Maak back-ups opnieuw voor apps met wijzigingen sinds de laatste back-up. Denk hierbij aan wijzigingen in grootte, versie en laatste starttijd.</string>
     <string name="pref_vt_apikey_summary">Scannen van APK-bestanden via VirusTotal inschakelen.</string>
@@ -797,17 +795,17 @@
     <string name="pref_saved_apk_name_format_msg">De indeling die moet worden gebruikt voor de naamgeving van de APK-bestanden wanneer u ze opslaat.</string>
     <string name="regenerate_auth_key_warning">Weet je het zeker? Alle apps van derden moeten opnieuw worden geconfigureerd met de nieuwe autorisatiesleutel.</string>
     <string name="open_in_new_window">Nieuw venster</string>
-    <string name="import_backups_warning_delete_backups_after_import">De back-ups verwijderen nadat u ze in App Manager heeft geïmporteerd? Elke back-up wordt afzonderlijk verwijderd nadat deze succesvol is geïmporteerd. Selecteer <b>Nee</b> als u het niet zeker weet.</string>
+    <string name="import_backups_warning_delete_backups_after_import">De back-ups verwijderen nadat u ze in 白い熊 応用管理 heeft geïmporteerd? Elke back-up wordt afzonderlijk verwijderd nadat deze succesvol is geïmporteerd. Selecteer <b>Nee</b> als u het niet zeker weet.</string>
     <plurals name="alert_failed_to_optimize_apps">
         <item quantity="one">Kan %1$d app niet optimaliseren</item>
         <item quantity="other">Kan %1$d apps niet optimaliseren</item>
     </plurals>
-    <string name="pref_enable_auto_lock_msg">App Manager vergrendelen als het apparaat is vergrendeld.</string>
+    <string name="pref_enable_auto_lock_msg">白い熊 応用管理 vergrendelen als het apparaat is vergrendeld.</string>
     <string name="fm_always_open_with">Altijd openen</string>
     <string name="debloat_list_google">Google</string>
     <string name="export_app_list_select_format">Selecteer indeling voor het exporteren van de applijst</string>
     <string name="redo">Opnieuw uitvoeren</string>
-    <string name="funding_campaign_dialog_message">Voor een korte periode voeren we een <b>financieringscampagne</b> voor App Manager. Ga naar <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> voor meer informatie over de campagne. Deze melding wordt niet nogmaals weergegeven, maar is gedurende de gehele campagne wel te vinden op de pagina Instellingen.</string>
+    <string name="funding_campaign_dialog_message">Voor een korte periode voeren we een <b>financieringscampagne</b> voor 白い熊 応用管理. Ga naar <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> voor meer informatie over de campagne. Deze melding wordt niet nogmaals weergegeven, maar is gedurende de gehele campagne wel te vinden op de pagina Instellingen.</string>
     <string name="action_continue">Verder</string>
     <string name="app_info_tag_open_links">Open links</string>
     <string name="pref_zip_align_msg">Het uitlijnen van een APK-bestand vermindert het geheugengebruik, omdat de bestanden in de APK direct toegankelijk zijn zonder de gegevens naar het RAM-geheugen te kopiëren. Deze stap is vereist als <tt>extractNativeLibs</tt> is ingesteld op <tt>true</tt>.</string>
@@ -830,11 +828,11 @@
     <string name="system_app_put_back">Terugzetten</string>
     <string name="grant_required_permission">Verleen de vereiste rechten</string>
     <string name="read_only_file">Alleen-lezen bestand</string>
-    <string name="mode_of_op_custom_command">Als u geen van de modi kunt gebruiken, kunt u de volgende opdracht uitvoeren in een ondersteunde shell om App Manager in de bevoorrechte modus uit te voeren:</string>
+    <string name="mode_of_op_custom_command">Als u geen van de modi kunt gebruiken, kunt u de volgende opdracht uitvoeren in een ondersteunde shell om 白い熊 応用管理 in de bevoorrechte modus uit te voeren:</string>
     <string name="advanced_suspend_app_description">Het stopt de app geforceerd en schort deze op om ervoor te zorgen dat de app niet op de achtergrond draait. Deze methode verdient de voorkeur boven de reguliere <b>opschortings</b> methode.</string>
     <string name="hide_app_description">Deze methode wordt alleen aanbevolen voor dagelijks gebruik. Een verborgen app wordt weergegeven alsof deze is verwijderd. Maar de app kan opnieuw verschijnen als deze opnieuw wordt geïnstalleerd of bijgewerkt.</string>
     <string name="file_open_as">Open als…</string>
-    <string name="app_manager_build_expired_message">Om de veiligheid van uw apparaat en gegevens te garanderen, is de versie van App Manager die u gebruikt, buiten werking gesteld. U moet het bijwerken naar de nieuwste versie om het te kunnen blijven gebruiken, of het verwijderen als er geen update beschikbaar is.</string>
+    <string name="app_manager_build_expired_message">Om de veiligheid van uw apparaat en gegevens te garanderen, is de versie van 白い熊 応用管理 die u gebruikt, buiten werking gesteld. U moet het bijwerken naar de nieuwste versie om het te kunnen blijven gebruiken, of het verwijderen als er geen update beschikbaar is.</string>
     <string name="pref_zip_align">APK-bestanden uitlijnen</string>
     <string name="debloat_removal_type">Type</string>
     <string name="title_change_selinux_context">Wijzig SELinux-context</string>
@@ -848,16 +846,16 @@
     </plurals>
     <string name="search_option_match_case">Match zoekopdracht</string>
     <string name="search_option_regex">Regex</string>
-    <string name="pref_enable_persistent_session_msg">Het uitvoeren van App Manager op de achtergrond vermindert de vertraging bij opstarten. Handig als u App Manager veelvuldig gebruikt.</string>
+    <string name="pref_enable_persistent_session_msg">Het uitvoeren van 白い熊 応用管理 op de achtergrond vermindert de vertraging bij opstarten. Handig als u 白い熊 応用管理 veelvuldig gebruikt.</string>
     <string name="pref_enable_auto_lock">Automatische vergrendeling</string>
-    <string name="funding_campaign_text">Voor een korte periode voeren we een <b>financieringscampagne</b> voor App Manager. <a href="https://opencollective.com/app-manager#category-ABOUT">learn more…</a></string>
+    <string name="funding_campaign_text">Voor een korte periode voeren we een <b>financieringscampagne</b> voor 白い熊 応用管理. <a href="https://opencollective.com/app-manager#category-ABOUT">learn more…</a></string>
     <string name="action_replace_all">Alles vervangen</string>
     <string name="adb_incomplete_usb_debugging_message">Het lijkt erop dat USB-foutopsporing niet correct is geconfigureerd. Lees <a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">de documentatie</a> voor aanvullende stappen. Als u de stappen al kent, klik dan op \"Openen\" om de ontwikkelaarsopties te openen of klik op \"Sluiten\" om de no-rootmodus te blijven gebruiken.</string>
     <string name="pref_files_remember_last_path_msg">Wanneer deze optie is ingeschakeld, wordt bij het openen van een nieuw venster de laatst geopende map geopend in plaats van de thuismap.</string>
     <string name="install_for_another_user">Installeer voor…</string>
     <string name="debloater_title">Debloater</string>
     <string name="debloat_list_misc">Diversen</string>
-    <string name="grant_overlay_permission_message">Sta toe dat App Manager een zwevend venster boven alle andere vensters weergeeft</string>
+    <string name="grant_overlay_permission_message">Sta toe dat 白い熊 応用管理 een zwevend venster boven alle andere vensters weergeeft</string>
     <string name="debloat_list_oem">OEM</string>
     <string name="batch_ops_runtime_optimization">Runtime-optimalisatie</string>
     <string name="title_code_editor">Code-editor</string>
@@ -868,10 +866,10 @@
     <string name="enter_symbolic_link_name">Linknaam</string>
     <string name="copy_these_paths">Kopieer paden</string>
     <string name="finder_title">Vinder</string>
-    <string name="app_manager_is_running">App Manager is actief</string>
+    <string name="app_manager_is_running">白い熊 応用管理 is actief</string>
     <string name="title_confirm_execution">Uitvoering bevestigen</string>
     <string name="clear_history">Geschiedenis wissen</string>
-    <string name="pref_enable_disable_features_msg">Functies in App Manager in- of uitschakelen.</string>
+    <string name="pref_enable_disable_features_msg">Functies in 白い熊 応用管理 in- of uitschakelen.</string>
     <string name="netpolicy_reject_wifi_data">Wi-Fi weigeren</string>
     <string name="uses_play_app_signing">Play App-ondertekening</string>
     <string name="vt_queued">VirusTotal: In de wachtrij</string>
@@ -926,9 +924,9 @@
     <string name="routine_ops">Routine ops</string>
     <string name="send_edited_intent">Verstuur bewerkte intentie</string>
     <string name="resend_intent">Intentie opnieuw verzenden</string>
-    <string name="unlock_app_manager">Ontgrendel App Manager</string>
+    <string name="unlock_app_manager">Ontgrendel 白い熊 応用管理</string>
     <string name="screen_lock">Schermvergrendeling</string>
-    <string name="screen_lock_msg">Vergrendel App Manager met Android-schermvergrendeling</string>
+    <string name="screen_lock_msg">Vergrendel 白い熊 応用管理 met Android-schermvergrendeling</string>
     <string name="type_null">Geen waarde</string>
     <string name="type_component_name">Naam van component</string>
     <string name="type_int_array">Reeks gehele getallen</string>
@@ -968,7 +966,7 @@
     <string name="input_key">Invoersleutel (in hexadecimaal)</string>
     <string name="generate_key">Genereer</string>
     <string name="failed_to_save_key">Kan sleutel niet opslaan.</string>
-    <string name="failed_to_initialize_key_store">Kan App Manager-keystore niet initialiseren.</string>
+    <string name="failed_to_initialize_key_store">Kan 白い熊 応用管理-keystore niet initialiseren.</string>
     <string name="invalid_aes_key_size">Ongeldige sleutelgrootte voor AES-encryptie. De sleutelgrootte kan 128 of 256 bits bedragen.</string>
     <string name="crypto_key_size">Sleutelgrootte</string>
     <string name="invalid_rsa_key_size">Ongeldige sleutelgrootte voor RSA-encryptie. De sleutelgrootte kan 1024, 2048 of 4096 bits bedragen.</string>
@@ -1073,7 +1071,7 @@
     <string name="gz_bz2_compressed">%1$s gecomprimeerd</string>
     <string name="latest_backup">Laatste back-up</string>
     <string name="pref_import_export_keystore">KeyStore importeren/exporteren</string>
-    <string name="pref_import_export_keystore_msg">Importeer/exporteer Bouncy Castle KeyStore (BKS) intern gebruikt door App Manager.</string>
+    <string name="pref_import_export_keystore_msg">Importeer/exporteer Bouncy Castle KeyStore (BKS) intern gebruikt door 白い熊 応用管理.</string>
     <string name="import_keystore">Importeer KeyStore</string>
     <string name="confirm_import_keystore">Weet u zeker dat u de huidige KeyStore wilt vervangen? Deze actie kan niet ongedaan gemaakt worden.</string>
     <string name="failed">Mislukt</string>
@@ -1104,15 +1102,15 @@
     <string name="help_uses_permissions_tab">Klik op een item om het te <b>verlenen</b> of <b>in te trekken</b>. Alleen <b>gevaarlijke</b> en <b>ontwikkelings</b> rechten kunnen worden verleend of ingetrokken.</string>
     <string name="added_to_queue">Toegevoegd aan wachtrij</string>
     <string name="pref_selected_users">Geselecteerde gebruikers</string>
-    <string name="pref_selected_users_msg">Laat App Manager alleen voor geselecteerde gebruikers werken.</string>
+    <string name="pref_selected_users_msg">Laat 白い熊 応用管理 alleen voor geselecteerde gebruikers werken.</string>
     <string name="permission_flags">Toestemmingsvlaggen</string>
     <string name="error_with_details">Fout: %s</string>
     <string name="notice">Kennisgeving</string>
-    <string name="notice_saf">In tegenstelling tot de volumes wordt de geselecteerde directory gebruikt om alle bestanden met betrekking tot App Manager op te slaan, inclusief opgeslagen APK\'s en back-ups. Storage Access Framework (SAF) is erg traag, daarom moet u deze optie alleen gebruiken als andere niet kunnen worden gebruikt.</string>
-    <string name="backup_volume_dialog_description">Volumes met het voorvoegsel <tt>/tree</tt> zijn mappen die zijn geselecteerd met Storage Access Framework (SAF). Behalve deze mappen is de standaardmap voor App Manager een submap met de naam <tt>AppManager</tt>.</string>
+    <string name="notice_saf">In tegenstelling tot de volumes wordt de geselecteerde directory gebruikt om alle bestanden met betrekking tot 白い熊 応用管理 op te slaan, inclusief opgeslagen APK\'s en back-ups. Storage Access Framework (SAF) is erg traag, daarom moet u deze optie alleen gebruiken als andere niet kunnen worden gebruikt.</string>
+    <string name="backup_volume_dialog_description">Volumes met het voorvoegsel <tt>/tree</tt> zijn mappen die zijn geselecteerd met Storage Access Framework (SAF). Behalve deze mappen is de standaardmap voor 白い熊 応用管理 een submap met de naam <tt>AppManager</tt>.</string>
     <string name="storage">Opslag</string>
     <string name="files">Bestanden</string>
-    <string name="keystore_password_info">Hieronder volgt het App Manager KeyStore-wachtwoord. Bewaar dit op een veilige plek als u een back-up van de App Manager KeyStore wilt maken of de app wilt herstellen. <b>Dit bericht wordt niet opnieuw weergegeven.</b></string>
+    <string name="keystore_password_info">Hieronder volgt het 白い熊 応用管理 KeyStore-wachtwoord. Bewaar dit op een veilige plek als u een back-up van de 白い熊 応用管理 KeyStore wilt maken of de app wilt herstellen. <b>Dit bericht wordt niet opnieuw weergegeven.</b></string>
     <string name="keystore_pass_cannot_be_empty">KeyStore-wachtwoord mag niet leeg zijn.</string>
     <string name="adb_pair">Koppel</string>
     <string name="identifier">Identifier</string>
@@ -1125,7 +1123,7 @@
     <string name="staging_apk_files">Voorbereiden…</string>
     <string name="installer_app_installed">App geïnstalleerd</string>
     <string name="next">Volgende</string>
-    <string name="pref_block_trackers_msg">Trackingcomponenten blokkeren na app-installatie middels App Manager.</string>
+    <string name="pref_block_trackers_msg">Trackingcomponenten blokkeren na app-installatie middels 白い熊 応用管理.</string>
     <string name="pref_always_on_background">Installeer op de achtergrond</string>
     <string name="paired_successfully">Gekoppeld.</string>
     <string name="type_uri_array_list">Lijst van URI\'s</string>
@@ -1152,15 +1150,15 @@
     <string name="search_type_suffix">Achtervoegsel</string>
     <string name="search_type_regular_expressions">Regex</string>
     <string name="toggle_internet">Gebruik het internet</string>
-    <string name="pref_toggle_internet_msg">Activeer de internetfuncties in App Manager</string>
+    <string name="pref_toggle_internet_msg">Activeer de internetfuncties in 白い熊 応用管理</string>
     <string name="vt_checking">VirusTotal: Controleren…</string>
     <string name="vt_failed">VirusTotal: Mislukt</string>
     <string name="vt_success">VirusTotal: %1$d/%2$d</string>
     <string name="vt_scan_date">Scandatum: %1$s</string>
     <string name="vt_permalink">Vaste link naar VirusTotal</string>
     <string name="vt_slowness_warning">Afhankelijk van de internetsnelheid en de serverbelasting kan dit enige tijd duren.</string>
-    <string name="vt_disclaimer">VirusTotal en de bijbehorende logo\'s zijn een handelsmerk van Chronicle LLC. Noch App Manager (de API-client) noch de auteurs zijn verantwoordelijk voor de gegevens die u naar VirusTotal verzendt.</string>
-    <string name="pref_vt_apikey_description">Met een API-sleutel kan App Manager APK-bestanden uploaden naar VirusTotal en rapporten ophalen. Meld u aan op https://virustotal.com om een gratis API-sleutel te ontvangen.</string>
+    <string name="vt_disclaimer">VirusTotal en de bijbehorende logo\'s zijn een handelsmerk van Chronicle LLC. Noch 白い熊 応用管理 (de API-client) noch de auteurs zijn verantwoordelijk voor de gegevens die u naar VirusTotal verzendt.</string>
+    <string name="pref_vt_apikey_description">Met een API-sleutel kan 白い熊 応用管理 APK-bestanden uploaden naar VirusTotal en rapporten ophalen. Meld u aan op https://virustotal.com om een gratis API-sleutel te ontvangen.</string>
     <string name="scan_in_vt">Scan in VirusTotal</string>
     <string name="process_id">Proces-ID</string>
     <string name="parent_process_id">Bovenliggende proces-ID</string>
@@ -1226,7 +1224,7 @@
     <string name="restart_device">Apparaat opnieuw opstarten</string>
     <string name="troubleshooting">Probleemoplossing</string>
     <string name="pref_reload_apps">Apps opnieuw laden</string>
-    <string name="pref_reload_apps_msg">Laad de lijst met apps die zijn opgeslagen in de App Manager-database opnieuw in geval van onverwacht gedrag.</string>
+    <string name="pref_reload_apps_msg">Laad de lijst met apps die zijn opgeslagen in de 白い熊 応用管理-database opnieuw in geval van onverwacht gedrag.</string>
     <string name="changelog_type_new">Nieuw</string>
     <string name="changelog_type_fix">Opgelost</string>
     <string name="changelog_type_improve">Verbeterd</string>
@@ -1283,7 +1281,7 @@
     <string name="waiting_for_the_phone_to_be_locked">Wachten tot de telefoon vergrendeld is…</string>
     <string name="action_stop_service">Stop</string>
     <string name="app_manager_build_expired">Update vereist</string>
-    <string name="app_manager_build_expiring_soon_warning">Deze versie van App Manager verloopt binnenkort. Update het alstublieft naar de nieuwste versie.</string>
+    <string name="app_manager_build_expiring_soon_warning">Deze versie van 白い熊 応用管理 verloopt binnenkort. Update het alstublieft naar de nieuwste versie.</string>
     <string name="renamed_successfully">Hernoemd</string>
     <string name="selinux_context">SELinux-context</string>
     <string name="unix_file_permissions">Modus</string>
@@ -1304,7 +1302,7 @@
     <string name="filter_apps_with_keystore">Met KeyStore</string>
     <string name="filter_apps_with_saf">Met SAF</string>
     <string name="filter_apps_with_ssaid">Met SSAID</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">Geef App Manager toestemming om de toegankelijkheidsfunctie te gebruiken om de inhoud van het hoofdvenster bij te houden.</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">Geef 白い熊 応用管理 toestemming om de toegankelijkheidsfunctie te gebruiken om de inhoud van het hoofdvenster bij te houden.</string>
     <string name="class_hierarchy">Hiërarchie</string>
     <string name="title_ui_tracker">UI-tracker</string>
     <string name="title_terminal_emulator">Terminal</string>
@@ -1318,7 +1316,7 @@
     <string name="title_perform_runtime_optimization_to_apps">Runtime-optimalisatie uitvoeren</string>
     <string name="action_run">Uitvoeren</string>
     <string name="summary_perform_runtime_optimization_to_apps">Optimaliseer DEX en (in Android 10 en later) lay-outs om de prestaties van de applicaties te verbeteren.</string>
-    <string name="read_only_file_warning">De wijzigingen kunnen niet naar het bestand worden geschreven, mogelijk omdat het zich op een volume bevindt waarvoor App Manager geen schrijfrechten heeft. Wilt u het op een andere locatie opslaan?</string>
+    <string name="read_only_file_warning">De wijzigingen kunnen niet naar het bestand worden geschreven, mogelijk omdat het zich op een volume bevindt waarvoor 白い熊 応用管理 geen schrijfrechten heeft. Wilt u het op een andere locatie opslaan?</string>
     <string name="line_separator">Lijnscheidingsteken</string>
     <string name="debloat_removal_replace">Vervangen</string>
     <string name="debloat_removal_caution">Let op</string>
@@ -1374,9 +1372,9 @@
     <string name="title_description">Beschrijving</string>
     <string name="copied_successfully">Gekopieerd.</string>
     <string name="tap_to_open_notification_settings">Tik om te verbergen</string>
-    <string name="app_manager_is_unlocked">App Manager is ontgrendeld</string>
+    <string name="app_manager_is_unlocked">白い熊 応用管理 is ontgrendeld</string>
     <string name="action_lock_app">Vergrendel</string>
-    <string name="pref_enable_persistent_session">Voer App Manager op de achtergrond uit</string>
+    <string name="pref_enable_persistent_session">Voer 白い熊 応用管理 op de achtergrond uit</string>
     <string name="path_does_not_exist">“%1$s” bestaat niet</string>
     <string name="path_not_a_folder">“%1$s” is geen map</string>
     <string name="profile_modified_are_you_sure">Het profiel is gewijzigd. Al uw wijzigingen negeren en afsluiten?</string>
@@ -1385,7 +1383,7 @@
     <string name="profile_id">Profiel-ID</string>
     <string name="copy_profile_id">Kopieer profiel-ID</string>
     <string name="launch_activity_dialog_title">Startactiviteit: actie vereist</string>
-    <string name="launch_activity_dialog_message">App Manager probeert de activiteit te starten via de <b>Zoekassistent</b> (meestal Google Assistent), maar dit lukt niet vanwege onvoldoende rechten. Om de activiteit te openen, activeert u de <b>Zoekassistent</b> handmatig (wat meestal wordt gedaan door lang op de Home-knop te klikken). Klik op de knop <b>Sluiten</b> nadat u klaar bent met het starten van de activiteit om terug te keren naar de oorspronkelijke assistent.</string>
+    <string name="launch_activity_dialog_message">白い熊 応用管理 probeert de activiteit te starten via de <b>Zoekassistent</b> (meestal Google Assistent), maar dit lukt niet vanwege onvoldoende rechten. Om de activiteit te openen, activeert u de <b>Zoekassistent</b> handmatig (wat meestal wordt gedaan door lang op de Home-knop te klikken). Klik op de knop <b>Sluiten</b> nadat u klaar bent met het starten van de activiteit om terug te keren naar de oorspronkelijke assistent.</string>
     <string name="size_in_bytes">Grootte (bytes)</string>
     <string name="invalid_regex">Ongeldige reguliere expressie!</string>
     <string name="value_cannot_be_empty">Waarde kan niet leeg zijn!</string>

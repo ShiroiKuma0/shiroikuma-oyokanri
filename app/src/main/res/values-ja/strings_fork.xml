@@ -141,7 +141,7 @@
     <string name="netpolicy_reject_metered_background_data">従量制ネットワークでバックグラウンド通信を拒否</string>
     <string name="netpolicy_reject_metered_data">従量制ネットワークで通信を拒否</string>
     <string name="netpolicy_allow_metered_background_data">データセーバーがオンでも従量制ネットワークでバックグラウンド通信を許可</string>
-    <string name="pref_toggle_internet_msg">App Manager のインターネット機能を有効にします</string>
+    <string name="pref_toggle_internet_msg">白い熊 応用管理 のインターネット機能を有効にします</string>
     <string name="vt_pending_consent">VirusTotal: アップロードの同意待ち</string>
     <string name="vt_cancelled">VirusTotal: キャンセル済み</string>
     <string name="vt_engine_results">ウイルス対策エンジンの結果</string>
@@ -175,10 +175,10 @@
     <string name="backup_apps_cannot_be_restored">次のアプリは基本バックアップが無いため復元できません:</string>
     <string name="backup_apps_cannot_be_backed_up">次のアプリはインストールされていないためバックアップできません:</string>
     <string name="restart_device">端末を再起動</string>
-    <string name="import_backups_warning_delete_backups_after_import">App Manager にインポートした後、元のバックアップを削除しますか？各バックアップは、インポートに成功するたびに個別に削除されます。分からない場合は<b>いいえ</b>を選んでください。</string>
+    <string name="import_backups_warning_delete_backups_after_import">白い熊 応用管理 にインポートした後、元のバックアップを削除しますか？各バックアップは、インポートに成功するたびに個別に削除されます。分からない場合は<b>いいえ</b>を選んでください。</string>
     <string name="troubleshooting">トラブルシューティング</string>
     <string name="pref_reload_apps">アプリを再読み込み</string>
-    <string name="pref_reload_apps_msg">動作がおかしいときに、App Manager のデータベースに保存されたアプリ一覧を読み込み直します。</string>
+    <string name="pref_reload_apps_msg">動作がおかしいときに、白い熊 応用管理 のデータベースに保存されたアプリ一覧を読み込み直します。</string>
     <string name="changelog_type_new">新機能</string>
     <string name="changelog_type_fix">修正</string>
     <string name="changelog_type_improve">改善</string>
@@ -281,8 +281,8 @@
     <string name="export_app_list_select_format">アプリ一覧をエクスポートする形式を選択</string>
     <string name="export_option_xml">XML</string>
     <string name="export_option_markdown">Markdown</string>
-    <string name="funding_campaign_dialog_message">App Manager は期間限定で<b>資金調達キャンペーン</b>を行っています。詳しくは <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> をご覧ください。このお知らせは二度と表示されませんが、キャンペーン期間中は設定画面で確認できます。</string>
-    <string name="funding_campaign_text">App Manager は期間限定で<b>資金調達キャンペーン</b>を行っています。<a href="https://opencollective.com/app-manager#category-ABOUT">詳しく見る…</a></string>
+    <string name="funding_campaign_dialog_message">白い熊 応用管理 は期間限定で<b>資金調達キャンペーン</b>を行っています。詳しくは <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> をご覧ください。このお知らせは二度と表示されませんが、キャンペーン期間中は設定画面で確認できます。</string>
+    <string name="funding_campaign_text">白い熊 応用管理 は期間限定で<b>資金調達キャンペーン</b>を行っています。<a href="https://opencollective.com/app-manager#category-ABOUT">詳しく見る…</a></string>
     <string name="adb_incomplete_usb_debugging_title">USB デバッグの設定が不完全です</string>
     <string name="adb_incomplete_usb_debugging_message">USB デバッグが正しく設定されていないようです。追加の手順は<a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">説明書</a>をお読みください。手順をご存じの場合は「開く」を押して開発者向けオプションを開くか、「閉じる」を押して root なしモードのまま続けてください。</string>
     <string name="sort_by_data_usage">データ使用量</string>
@@ -485,6 +485,7 @@
     <string name="vt_install">インストール</string>
     <string name="vt_open_on_vt">VirusTotal で開く</string>
     <string name="vt_install_unavailable">ファイルを読み取れなくなったため、インストールに渡せません。</string>
+    <string name="vt_storage_access_needed">「全ファイルへのアクセス」が許可されていないため、このファイルを読み取れません。システム設定でこのアプリに許可してから、もう一度ファイルを開いてください。</string>
     <string name="vt_no_detections">このファイルを検出したエンジンはありません。</string>
     <string name="vt_engines_summary">%1$d 個のエンジンは何も検出せず、%2$d 個はスキャンできませんでした。</string>
     <string name="vt_local_analysis">端末内の解析</string>
@@ -501,6 +502,7 @@
     <string name="vt_apikey_dialog_title">VirusTotal APIキー</string>
     <string name="vt_apikey_dialog_helper">スキャンには無料の VirusTotal APIキーが必要です。貼り付けるか、「キーを取得」をタップしてください。</string>
     <string name="vt_apikey_get">キーを取得</string>
+    <string name="vt_apikey_dont_show_again">今後は表示しない</string>
     <string name="vt_apikey_empty">APIキーを入力してください。</string>
     <string name="vt_apikey_checking">キーを確認中…</string>
     <string name="vt_apikey_saved">APIキーを保存しました。</string>
@@ -602,7 +604,7 @@
     <string name="pref_cat_general">全般</string>
     <string name="status_remote_server_active">リモートサーバーは動作中です</string>
     <string name="status_remote_server_inactive">リモートサーバーは停止中です</string>
-    <string name="server_protocol_mismatch">リモートサーバーがこの版の App Manager と互換性がありません。端末を再起動して、もう一度お試しください。</string>
+    <string name="server_protocol_mismatch">リモートサーバーがこの版の 白い熊 応用管理 と互換性がありません。端末を再起動して、もう一度お試しください。</string>
     <string name="server_authentication_failed">リモートサーバーを認証できませんでした。接続をやり直してください。</string>
     <string name="server_unresponsive">リモートサーバーが応答しません。ADB または root のアクセスを確認して、やり直してください。</string>
     <string name="server_start_failed">リモートサーバーを起動できませんでした。ADB または root のアクセスを確認して、やり直してください。</string>
@@ -621,16 +623,16 @@
     <string name="adb_pairing_pairing_in_progress">ペア設定中…</string>
     <string name="adb_pairing_retry_pairing">再試行</string>
     <string name="adb_pairing_notifications_required_title">通知の許可が必要です</string>
-    <string name="adb_pairing_notifications_required_message">ワイヤレスデバッグのペア設定では、App Manager がペア設定コードを安全に尋ねるために通知を使います。通知を有効にしてから、もう一度ペア設定をお試しください。</string>
+    <string name="adb_pairing_notifications_required_message">ワイヤレスデバッグのペア設定では、白い熊 応用管理 がペア設定コードを安全に尋ねるために通知を使います。通知を有効にしてから、もう一度ペア設定をお試しください。</string>
     <string name="adb_pairing_split_screen_title">分割画面でペア設定</string>
-    <string name="adb_pairing_split_screen_message">App Manager とワイヤレスデバッグのペア設定ダイアログを、同時に表示しておく必要があります。App Manager が隣に開発者向けオプションを開くあいだ、このウィンドウを開いたままにしてください。</string>
-    <string name="adb_pairing_enable_split_screen_message">この端末では通知によるペア設定を使えません。App Manager を分割画面またはフリーフォームモードにし、そのまま開いた状態で、もう一度ペア設定をお試しください。</string>
+    <string name="adb_pairing_split_screen_message">白い熊 応用管理 とワイヤレスデバッグのペア設定ダイアログを、同時に表示しておく必要があります。白い熊 応用管理 が隣に開発者向けオプションを開くあいだ、このウィンドウを開いたままにしてください。</string>
+    <string name="adb_pairing_enable_split_screen_message">この端末では通知によるペア設定を使えません。白い熊 応用管理 を分割画面またはフリーフォームモードにし、そのまま開いた状態で、もう一度ペア設定をお試しください。</string>
     <string name="adb_pairing_unavailable_title">ワイヤレスでのペア設定は使えません</string>
     <string name="adb_pairing_unavailable_message">この端末は、通知によるペア設定にも、ペア設定コードの入力に必要なマルチウィンドウモードにも対応していません。代わりに、すでに有効になっていれば ADB over TCP を使えます。</string>
     <string name="adb_pairing_code_or_port_empty">ペア設定コードとポートは空にできません。</string>
     <string name="adb_pairing_code_invalid">ペア設定コードは 6 桁の数字で入力してください。</string>
     <string name="mode_of_op_custom_command_title">カスタムコマンド</string>
-    <string name="mode_of_op_custom_command">どのモードも使えない場合は、対応するシェルで次のコマンドを実行すると、App Manager を特権モードで動かせます:</string>
+    <string name="mode_of_op_custom_command">どのモードも使えない場合は、対応するシェルで次のコマンドを実行すると、白い熊 応用管理 を特権モードで動かせます:</string>
     <string name="sensors">センサー</string>
     <string name="tag_sensors_disabled">センサー無効</string>
     <string name="pref_use_system_font">システムのフォントを使用</string>
@@ -709,8 +711,8 @@
     <string name="selected_items_accessibility_description" formatted="false">%d 件を選択（全 %d 件）</string>
     <string name="adb_local_server_port">ADB ローカルサーバーのポート</string>
     <string name="waiting_for_wifi">Wi-Fi を待機中</string>
-    <string name="adb_pairing_title">Wi-Fi で App Manager をペア設定</string>
-    <string name="manual_wireless_debugging_instructions">App Manager はワイヤレスデバッグで自動的に接続できませんでした。Wi-Fi でのペア設定がまだの場合、または認証が取り消された場合は、<b>ペア</b>をタップしてください。それ以外の場合は、<b>接続</b>をタップしてポート番号を手で入力してください。上部のボタンからワイヤレスデバッグの設定に移動することもできます。</string>
+    <string name="adb_pairing_title">Wi-Fi で 白い熊 応用管理 をペア設定</string>
+    <string name="manual_wireless_debugging_instructions">白い熊 応用管理 はワイヤレスデバッグで自動的に接続できませんでした。Wi-Fi でのペア設定がまだの場合、または認証が取り消された場合は、<b>ペア</b>をタップしてください。それ以外の場合は、<b>接続</b>をタップしてポート番号を手で入力してください。上部のボタンからワイヤレスデバッグの設定に移動することもできます。</string>
     <string name="manual_wireless_debugging_title">ワイヤレスデバッグで接続</string>
     <string name="launch_activity_dialog_title">アクティビティの起動: 操作が必要です</string>
     <string name="launch_activity_dialog_message">Android 5.x では<b>検索アシスタント</b>を自動で呼び出せません。アクティビティを開くには、検索アシスタントを手動で起動してください（通常はホームボタンの長押し）。アクティビティが開いたら<b>閉じる</b>をタップすると、元のアシスタントに戻ります。</string>

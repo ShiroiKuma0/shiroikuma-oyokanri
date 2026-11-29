@@ -175,3 +175,18 @@ be renamed on one side** — they live in `scanner/vt/VtContract.java`.
   with 405 and no JSON body — hence the report's “null: VtError{httpErrorCode=405, code='null', message='null'}”.
   Files up to 32 MB go straight to `POST /files` and never met it. The POST of the file itself to the returned
   URL was always right.
+- **+135 — a fresh install could not vet or install anything (白い熊, 2026-11-29, Galaxy Z Fold6).** Nothing under
+  `scanner/vt/` asked for the all-files access; the contract merely assumed it. Without it the dialog stayed an
+  empty frame with the toast “Could not open file for reading: file:///storage/emulated/0/tmp/….apk” (thrown by
+  `PathImpl.openInputStream`). `VtReportActivity.startWithStorageAccess` now runs the request through
+  `StoragePermission` (a **field**, the launcher must be registered before start) before `mViewModel.start`, in
+  `onAuthenticated` and `onNewIntent`; refused → toast `vt_storage_access_needed` and `finish()`. Gated only for
+  a request that names a path (`REAL_PATH` extra or a `file://` data URI) — a stored report (file id, attempt
+  id, hash) and a bare `content://` grant need no access and are not held up.
+- **+136 — “Don't show again” on the key dialog (白い熊, 2026-11-29).** On a phone that is meant to stay without
+  a key the dialog opened over every vetting screen. `VtApiKeyDialog.promptUnasked` is the prompt a screen opens
+  **by itself** (`VtReportActivity.maybeShowKeyDialog`): it shows the builder's checkbox, Cancel with it ticked
+  sets `Prefs.VirusTotal.keyPromptSuppressed` (`PREF_VIRUS_TOTAL_KEY_PROMPT_SUPPRESSED_BOOL`), and from then on
+  it returns without showing. **A prompt the user asks for always opens** — the *Set up VirusTotal* pill, the
+  history's retry and Settings go through `prompt(...)`, which has no box and ignores the flag — and saving a key
+  clears the flag. The scan attempt still parks `pending_key`; only the pop-up is silenced.

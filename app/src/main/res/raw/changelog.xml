@@ -9,7 +9,7 @@
         <note subtext="true">
             To block the internet for an app, go to "Uses permission" of the app and revoke the
             internet permission.[br/]
-            The eBPF rules are lost after a reboot. App Manager attempts to restore the rules right
+            The eBPF rules are lost after a reboot. 白い熊 応用管理 attempts to restore the rules right
             after a reboot. However, in ADB mode, it might take a while to connect to wireless
             debugging depending on the availability of a Wi-Fi connection. This might allow
             applications that start after a reboot to use internet.
@@ -35,7 +35,7 @@
         version="v4.1.0"
         code="450"
         date="28 June 2026">
-        <note subtext="true">App Manager debug builds have been discontinued until further notice.</note>
+        <note subtext="true">白い熊 応用管理 debug builds have been discontinued until further notice.</note>
 
         <title type="medium">Main page</title>
         <new>Add "Unfrozen apps" filter</new>
@@ -119,7 +119,7 @@
         <new>Add option to view, generate, and verify file checksums from properties</new>
 
         <title type="medium">Freeze/unfreeze</title>
-        <fix>Avoid freezing App Manager itself</fix>
+        <fix>Avoid freezing 白い熊 応用管理 itself</fix>
         <fix>Fix "Tap to freeze" notifications not working if issued for multiple apps</fix>
 
         <title type="medium">Others</title>
@@ -163,7 +163,7 @@
         version="v4.0.5"
         code="445"
         date="28 July 2025">
-        <note>App Manager releases are now reproducible!</note>
+        <note>白い熊 応用管理 releases are now reproducible!</note>
         <note subtext="true">
             AM Debug builds are also available at
             [a href="https://github.com/MuntashirAkon/AMInsecureDebugBuilds"]https://github.com/MuntashirAkon/AMInsecureDebugBuilds[/a]
@@ -177,7 +177,7 @@
 
             [tt]package:package-name[/tt][br/]
 
-            App Manager inherently does not check for permissions when such requests are directly
+            白い熊 応用管理 inherently does not check for permissions when such requests are directly
             made to its installer. Therefore, it will attempt to install the requested package
             directly and fail if there are not enough permissions.[br/]
 
@@ -197,7 +197,7 @@
             Open "Open by default" setting in the "Open links" dialog
         </improve>
         <note subtext="true">
-            If App Manager does not have enough permission to manage domains or links, the
+            If 白い熊 応用管理 does not have enough permission to manage domains or links, the
             "Open links" dialog has a button that directs the user to Android Settings. If the
             application has the "Open by default" page, clicking on the button will open that page
             instead of the "App info" page (which is still used as a fallback method).
@@ -255,7 +255,7 @@
         code="443"
         date="25 April 2025">
         <improve>Updated translations</improve>
-        <improve>Improved handling the list items throughout App Manager</improve>
+        <improve>Improved handling the list items throughout 白い熊 応用管理</improve>
 
         <fix>Fixed a regression error in file manager</fix>
         <fix>Fixed spinners in the App Usage and the System Config pages</fix>
@@ -369,7 +369,7 @@
         </note>
         <note subtext="true">If you're running ADB, you may need to restart your device first.</note>
 
-        <new>New logo for App Manager!</new>
+        <new>New logo for 白い熊 応用管理!</new>
         <new>A dedicated page for debloating the phone</new>
         <note subtext="true">
             Debloating profiles were available as “Presets” in the Profiles page which has now been
@@ -459,11 +459,11 @@
             However, any re-execution attempt may still fail for the following reasons:[br/]
             1. The history entry has certain apps requirements that are no longer installed[br/]
             2. The history entry may rely on external files that are no loner available or
-            accessible to App Manager[br/]
+            accessible to 白い熊 応用管理[br/]
             3. The privilege has changed (e.g., previously it was executed with root but now
             no-root)[br/]
             4. The operating system no longer supports the functions[br/]
-            5. App Manager no longer allows the operation.[br/][br/]
+            5. 白い熊 応用管理 no longer allows the operation.[br/][br/]
 
             When a profile is re-executed from history, it preserves the same applications and
             configurations used at that point in time in order to ensure the consistency of
@@ -495,7 +495,7 @@
             require [tt]android.permission.WRITE_SECURE_SETTINGS[/tt] permission which is granted
             automatically in ADB mode and has to be granted manually in no-root mode via ADB.[br /]
 
-            App Manager also cannot trigger the assistant on its own in the no-root mode, because it
+            白い熊 応用管理 also cannot trigger the assistant on its own in the no-root mode, because it
             doesn't have enough permissions (it requires [tt]android.permission.INEJECT_EVENTS[/tt]
             permission which cannot be granted to the user applications). Activity shortcuts also
             use this feature when they cannot be launched in privileged mode.
@@ -676,7 +676,7 @@
             current user in the batch selection mode. Others retain the old behaviour. For example,
             in the batch selection mode, restore is only made with the “base” backup which is
             defined to be the primary backup for the current user. So, if “Custom users” option is
-            selected for restore operation, App Manager will try to find the base backup of each
+            selected for restore operation, 白い熊 応用管理 will try to find the base backup of each
             selected user and restore those for that user.[br /][br /]
             These behaviours are applied throughout the app to reduce complexity and remove
             any ambiguous behaviour.
@@ -739,7 +739,7 @@
         </note>
         <improve>Accelerate the installation process in Android 12 onwards when possible</improve>
         <note subtext="true">
-            If an app is being installed in the foreground, App Manager will try to accelerate the
+            If an app is being installed in the foreground, 白い熊 応用管理 will try to accelerate the
             installation process by delaying various post-installation tasks carried out by the
             system services.
         </note>
@@ -767,7 +767,7 @@
             such as CorePatch.
         </note>
         <improve>
-            Enabled opening the App Details page of an app installed by App Manager from Android
+            Enabled opening the App Details page of an app installed by 白い熊 応用管理 from Android
             Setting's App Info page.
         </improve>
         <improve>
@@ -975,7 +975,7 @@
             Check for zip-slip vulnerability before creating a folder or a symbolic link
         </improve>
         <improve>Disabled access to [tt]content://[/tt] in WebView</improve>
-        <improve>Improved security of the shortcuts created within App Manager</improve>
+        <improve>Improved security of the shortcuts created within 白い熊 応用管理</improve>
         <note subtext="true">
             Earlier, opening the shortcuts of exportable activities did not require any
             authentication. From now on, authentication is required for opening any new shortcuts.
@@ -991,16 +991,16 @@
 
         <!-- Settings page -->
         <title type="medium">Settings page</title>
-        <new>Added options to run App Manager in the background</new>
+        <new>Added options to run 白い熊 応用管理 in the background</new>
         <note subtext="true">
             In Settings > Privacy, two new options have been added:[br /]
-            1. Run App Manager in the background[br /]
+            1. Run 白い熊 応用管理 in the background[br /]
             2. Automatic lockdown[br /]
             [br /]
 
-            Running App Manager in the background makes the annoying “Initializing” screen go away.
+            Running 白い熊 応用管理 in the background makes the annoying “Initializing” screen go away.
             Due to possible privacy issues, this option is disabled by default. When automatic
-            lockdown is enabled, App Manager will attempt to lock the app by killing its process.
+            lockdown is enabled, 白い熊 応用管理 will attempt to lock the app by killing its process.
             As expected, there are several side effects:[br /]
             1. All the activities will be closed. They'll be reopened by the system based on how the
             user was interacting with them[br /]
@@ -1008,8 +1008,8 @@
             immediately. This might cause data loss if potentially destructive operations are
             running.[br /][br /]
 
-            Note: Enabling the latter option does not wipe the memory of App Manager, i.e., it does
-            not prevent a forensic software from scrapping the memory used by App Manager even if
+            Note: Enabling the latter option does not wipe the memory of 白い熊 応用管理, i.e., it does
+            not prevent a forensic software from scrapping the memory used by 白い熊 応用管理 even if
             the process no longer exists.
         </note>
         <new>Added option to disable sending notification to the connected devices</new>
@@ -1043,8 +1043,8 @@
             status of the ADB daemon is checked[br /]
             - When mode is set to “Wireless debugging”, developer settings and wireless debugging
             are enabled automatically before attempting any connections. This requires:[br /]
-            1. [tt]android.permission.WRITE_SECURE_SETTINGS[/tt] to be granted to App Manager, OR[br /]
-            2. App Manager connected via root or ADB at least once (in which case, the permission
+            1. [tt]android.permission.WRITE_SECURE_SETTINGS[/tt] to be granted to 白い熊 応用管理, OR[br /]
+            2. 白い熊 応用管理 connected via root or ADB at least once (in which case, the permission
             above is granted automatically)[br /]
             - Attempt to fetch the current port for ADB over TCP via [tt]service.adb.tcp.port[/tt]
             property instead of using the default [tt]5555[/tt] port or the previously saved value.
@@ -1071,7 +1071,7 @@
         </fix>
         <fix>Fixed displaying custom commands in the mode of ops page</fix>
         <fix>
-            Fixed displaying wireless debugging options when App Manager is unable to enable
+            Fixed displaying wireless debugging options when 白い熊 応用管理 is unable to enable
             Wireless Debugging
         </fix>
         <fix>Fixed navigating one step back after a device configuration is changed</fix>
@@ -1134,17 +1134,17 @@
             Enabled Smali to Java conversion feature in Android Nougat and earlier
         </improve>
         <improve>
-            Enabled backing up data from App Manager via Android-default backup systems
+            Enabled backing up data from 白い熊 応用管理 via Android-default backup systems
         </improve>
         <improve>Enabled creating activity shortcuts for other users</improve>
         <improve>Enabled fast scrolling in the user manual page</improve>
         <improve>Kill and recreate the remote server when it's not responding</improve>
         <note subtext="true">
-            In some cases, the remote server fails to broadcast its presence to App Manager.
-            As a result, the connection times out, and App Manager enters into an infinite
-            loop of automatic troubleshooting. To break this infinite loop, App Manager will
+            In some cases, the remote server fails to broadcast its presence to 白い熊 応用管理.
+            As a result, the connection times out, and 白い熊 応用管理 enters into an infinite
+            loop of automatic troubleshooting. To break this infinite loop, 白い熊 応用管理 will
             now kill the remote server and recreate it. This effectively guarantees
-            that App Manager will never fall into an infinite loop due to an unresponsive
+            that 白い熊 応用管理 will never fall into an infinite loop due to an unresponsive
             server (it will, at best, take less than two minutes), and it will never require
             more than two attempts to fix such an issue by a user.
         </note>
@@ -1162,15 +1162,15 @@
             clarify the situation.
         </note>
         <improve>
-            Schedule cache cleaning job more actively to ensure App Manager's caches are cleared regularly
+            Schedule cache cleaning job more actively to ensure 白い熊 応用管理's caches are cleared regularly
         </improve>
         <improve>Updated documentation to reflect latest changes</improve>
         <note subtext="true">In addition, Oxygen OS specific ADB instructions were added.</note>
         <improve>Use definite mode of operation</improve>
         <note subtext="true">
-            When the mode of operation is set to auto, App Manager will attempt to find the best mode and set it as the
+            When the mode of operation is set to auto, 白い熊 応用管理 will attempt to find the best mode and set it as the
             current mode instead of “Auto” in order to improve the startup time as well as allow stable access of
-            service via upcoming App Manager SDK.
+            service via upcoming 白い熊 応用管理 SDK.
         </note>
         <improve>
             Use granted permissions rather than the mode of operation to check the eligibility of a feature
@@ -1223,8 +1223,8 @@
         <new>Added notice for the funding campaign</new>
         <new>Set an expiry date for each release</new>
         <note subtext="true">
-            To ensure the safety of the users, App Manager is set to expire several months after it is published. A
-            warning shall be issued for a certain period before the expiry date. After that, App Manager shall
+            To ensure the safety of the users, 白い熊 応用管理 is set to expire several months after it is published. A
+            warning shall be issued for a certain period before the expiry date. After that, 白い熊 応用管理 shall
             completely stop responding to any requests and prompt user to update or uninstall the application. However,
             for stable releases, it will still be possible to use the application but the warning shall be displayed
             every time the application is launched.
@@ -1255,7 +1255,7 @@
         </note>
         <improve>Fall back to ADB if root mode is not supported</improve>
         <note subtext="true">
-            If App Manager cannot connect using root, root itself is used to start ADB over TCP and connect to it. This
+            If 白い熊 応用管理 cannot connect using root, root itself is used to start ADB over TCP and connect to it. This
             is also useful for certain rooting solutions which do not support Binder transactions.
         </note>
         <improve>Handle multiple users including work profile in no-root mode</improve>
@@ -1265,7 +1265,7 @@
         </note>
         <improve>Ensured forward-compatibility in app ops</improve>
         <note subtext="true">
-            App Manager now handles vendor-specific app ops, newly added app ops in the AOSP, etc. automatically to
+            白い熊 応用管理 now handles vendor-specific app ops, newly added app ops in the AOSP, etc. automatically to
             prevent random crashes.
         </note>
         <improve>Improved Java to Smali conversion mechanism</improve>
@@ -1275,10 +1275,10 @@
         </note>
         <improve>Handle incomplete USB debugging</improve>
         <note subtext="true">
-            On certain devices, enabling USB debugging may not be enough to use ADB. In such cases, App Manager will
+            On certain devices, enabling USB debugging may not be enough to use ADB. In such cases, 白い熊 応用管理 will
             report incomplete USB debugging along with a potential way to solve the issue.
         </note>
-        <improve>Ensure the existence of shared cache directory before launching App Manager</improve>
+        <improve>Ensure the existence of shared cache directory before launching 白い熊 応用管理</improve>
         <note subtext="true">
             Shared cache directory must exist in all Android devices. If it does not, the ROM is likely broken.
         </note>
@@ -1360,7 +1360,7 @@
         <title type="medium">Backup</title>
         <new>Added support for elliptic-curve cryptography (ECC)</new>
         <note subtext="true">
-            ECC in App Manager uses curve 25519 with ECDH which is wrapped with SHA512withECDSA when storing the key in
+            ECC in 白い熊 応用管理 uses curve 25519 with ECDH which is wrapped with SHA512withECDSA when storing the key in
             the Bouncy Castle KeyStore.
         </note>
         <new>Backup metadata version updated to 4</new>
@@ -1435,7 +1435,7 @@
         <new title="Batch Ops">Added an option to export app list</new>
         <note subtext="true">
             App list can be exported in either XML or Markdown format, making it easier to store or share. List exported
-            in XML format may be also imported to App Manager in the future.
+            in XML format may be also imported to 白い熊 応用管理 in the future.
         </note>
         <new>New sorting options: app size, data usage, launch count, screen time, last usage time</new>
         <new>
@@ -1521,7 +1521,7 @@
             The logs from the last batch operation can be viewed or copied if it fails
         </improve>
         <improve title="Batch Ops">
-            Hide actions in the multi-selection view if the screen height of App Manager is too small. Actions can be
+            Hide actions in the multi-selection view if the screen height of 白い熊 応用管理 is too small. Actions can be
             revealed by tapping the selected-apps counter in the top-middle part of the view
         </improve>
         <improve title="Batch Ops">Enable only the actions that can be executed based on the selected apps</improve>
@@ -1564,7 +1564,7 @@
         </improve>
         <improve>Display [i]Trackers[/i] in green if all the trackers are blocked</improve>
         <note subtext="true">The associated dialog also marks all the blocked trackers in green.</note>
-        <improve>Display warning if the user attempts to disable App Manager</improve>
+        <improve>Display warning if the user attempts to disable 白い熊 応用管理</improve>
         <improve>Enabled editing the SSAID field</improve>
         <improve>Display [i]View in Settings[/i] as an action in no-root mode</improve>
         <improve>Action buttons match Android 12-style</improve>
@@ -1634,7 +1634,7 @@
         </new>
         <improve>Added the ability to install multiple applications by maintaining a queue</improve>
         <improve>
-            In Android 12 and later, applications previous installed with App Manager can be updated without any user
+            In Android 12 and later, applications previous installed with 白い熊 応用管理 can be updated without any user
             interactions in the no-root mode
         </improve>
         <improve>Added the option to downgrade apps in the no-root mode</improve>
@@ -1656,7 +1656,7 @@
         </new>
         <new>
             Added [a href="app-manager://settings/installer"]an option[/a] to block trackers immediately after
-            installing an application if it is installed with App Manager's installer
+            installing an application if it is installed with 白い熊 応用管理's installer
         </new>
         <new>
             Added the option to select a [a href="app-manager://settings/rules_prefs/default_blocking_method"]default
@@ -1707,7 +1707,7 @@
             Added [i]log viewer[/i] section where logs from the past profile triggers are displayed
         </new>
         <new title="Log Viewer">
-            Changed extension of saved logs from [tt].log[/tt] to [tt].am.log[/tt] which can be opened in App Manager
+            Changed extension of saved logs from [tt].log[/tt] to [tt].am.log[/tt] which can be opened in 白い熊 応用管理
             from the external apps or the system's [i]Sharing[/i] feature
         </new>
         <new title="Magisk">Added support for Magisk DenyList rules.</new>
@@ -1743,7 +1743,7 @@
         <fix title="Documentation">Fixed [i]File not found[/i] issue in some versions of Android</fix>
         <fix title="Language">Fixed punctuation issues in French</fix>
         <fix title="UI">Fix prominent RTL layout issues</fix>
-        <fix>App Manager files are now cached in the cache directory instead of data directory</fix>
+        <fix>白い熊 応用管理 files are now cached in the cache directory instead of data directory</fix>
         <fix>fixed checking for root in some devices</fix>
         <fix>Fixed granting or revoking some app ops and permissions</fix>
         <fix>Fixed restoring application permissions while applying rules or restoring backups</fix>
@@ -1773,7 +1773,7 @@
             certificate) and generate signing keys
         </new>
         <new>
-            Added the option to import/export App Manager's KeyStore. It's a typical Bouncy Castle KeyStore in BKS
+            Added the option to import/export 白い熊 応用管理's KeyStore. It's a typical Bouncy Castle KeyStore in BKS
             extension
         </new>
         <new>

@@ -138,7 +138,7 @@
     <string name="validity">Platnost</string>
     <string name="pref_backup_flags_msg">Přidáním předvoleb pro možnosti zálohování odpadá nutnost vybírat příznaky při každém zálohování/obnovení.</string>
     <string name="installer_error_bad_apks">Vybrané APK soubory jsou neplatné</string>
-    <string name="pref_import_existing_msg">Přidat do App Manageru součásti zakázané jinými aplikacemi. Při používání tohoto nástroje buďte opatrní, protože může dojít k mnoha falešným poplachům.. Vyberte si pouze důvěryhodné aplikace.</string>
+    <string name="pref_import_existing_msg">Přidat do 白い熊 応用管理u součásti zakázané jinými aplikacemi. Při používání tohoto nástroje buďte opatrní, protože může dojít k mnoha falešným poplachům.. Vyberte si pouze důvěryhodné aplikace.</string>
     <string name="orientation_reverse_landscape">Na šířku, obráceně</string>
     <string name="input_profile_name">Název profilu</string>
     <string name="app_signing_install_without_data_loss">Pokud jste vypnuli ověřování podpisu, můžete použít možnost <b>Only install</b> k instalaci aplikace bez ztráty dat.</string>
@@ -171,7 +171,6 @@
     <string name="data">Data</string>
     <string name="user_and_uid">Uživatel: <xliff:g id="user_name" example="root">%1$s</xliff:g> (<xliff:g id="user_id" example="0">%2$d</xliff:g>)</string>
     <string name="error_evaluating_input">Vstup nelze vyhodnotit</string>
-    <string name="community_links"><a href="https://t.me/AppManagerChannel">Kanál na Telegramu</a>•<a href="https://twitter.com/AppManagerNews">Twitter</a></string>
     <string name="reject_time">Doba odmítnutí</string>
     <string name="native_library_dir">Nativní adresář knihoven JNI</string>
     <string name="issued_date">Datum vydání</string>
@@ -269,7 +268,7 @@
     <string name="components">Součásti</string>
     <string name="pref_app_language">Jazyk</string>
     <string name="boolean_value">Booleovská hodnota</string>
-    <string name="view_missing_signatures">Klepnutím zobrazíte nebo odešlete podpisy, které ještě nejsou v databázi knihoven App Manageru.</string>
+    <string name="view_missing_signatures">Klepnutím zobrazíte nebo odešlete podpisy, které ještě nejsou v databázi knihoven 白い熊 応用管理u.</string>
     <string name="external_multiple_data_dir">Adresář externích dat <xliff:g id="dir_no" example="1">%1$d</xliff:g></string>
     <string name="filter_user_apps">Uživatelské aplikace</string>
     <string name="keyboard_qwerty">QWERTY</string>
@@ -339,7 +338,7 @@
     <string name="day">Den</string>
     <string name="night">Noc</string>
     <string name="select_theme">Motiv</string>
-    <string name="pref_about_msg">Verze App Manageru, licence, autoři, atd.</string>
+    <string name="pref_about_msg">Verze 白い熊 応用管理u, licence, autoři, atd.</string>
     <string name="sort_by_component_name">Název součásti</string>
     <string name="deny_dangerous_permissions">Odmítnout nebezpečná oprávnění</string>
     <string name="failed_to_grant_permission">Nepodařilo se udělit oprávnění</string>
@@ -505,7 +504,7 @@
     <string name="changes_not_saved">Změny nebyly uloženy</string>
     <string name="rules">Pravidla</string>
     <string name="confirm_installation">Potvrdit instalaci</string>
-    <string name="allow_open_pgp_operation">Klepnutím povolíte App Manageru používat OpenPGP</string>
+    <string name="allow_open_pgp_operation">Klepnutím povolíte 白い熊 応用管理u používat OpenPGP</string>
     <string name="uninstall_updates">Odinstalovat aktualizace</string>
     <string name="app_signing_signature">Podpis</string>
     <string name="public_key">Veřejný klíč</string>
@@ -514,7 +513,7 @@
     <string name="app_signing_signature_mismatch_for_system_apps">Aplikaci se nepodařilo nainstalovat, protože tento název balíčku má již systémová aplikace s jiným podpisem.</string>
     <string name="sys_config">Konfigurace systému</string>
     <string name="tap_to_see_details">Klepnutím zobrazíte podrobnosti</string>
-    <string name="am_crashed">App Manager právě spadl</string>
+    <string name="am_crashed">白い熊 応用管理 právě spadl</string>
     <string name="send_crash_report">Poslat zprávu o selhání</string>
     <string name="in_progress">Probíhá</string>
     <string name="pref_encryption_msg">Šifrování záloh.</string>
@@ -533,8 +532,8 @@
     <string name="state_multithreaded">Vícevláknový</string>
     <string name="downgrade">Vrátit na starší verzi</string>
     <string name="do_you_want_to_uninstall_and_install">Chcete aplikaci odinstalovat a znovu nainstalovat\?</string>
-    <string name="pref_import_msg">Import dříve exportovaných pravidel blokování z App Manageru.</string>
-    <string name="pref_export_msg">Export pravidel blokování nakonfigurovaných v App Manageru do externího úložiště.</string>
+    <string name="pref_import_msg">Import dříve exportovaných pravidel blokování z 白い熊 応用管理u.</string>
+    <string name="pref_export_msg">Export pravidel blokování nakonfigurovaných v 白い熊 応用管理u do externího úložiště.</string>
     <string name="launch_app">Spustit</string>
     <string name="never_ask">Nikdy se neptat</string>
     <string name="install">Instalovat</string>

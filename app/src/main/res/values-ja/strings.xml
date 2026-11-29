@@ -252,8 +252,8 @@
     <string name="keyboard_type">キーボードタイプ</string>
     <string name="navigation">ナビゲーション</string>
     <string name="touchscreen">タッチスクリーン</string>
-    <string name="pref_export_msg">App Managerのブロッキングルールを内部ストレージにエクスポートします。</string>
-    <string name="pref_import_msg">以前エクスポートしたファイルからApp Managerのブロッキングルールをインポートします。</string>
+    <string name="pref_export_msg">白い熊 応用管理 のブロッキングルールを内部ストレージにエクスポートします。</string>
+    <string name="pref_import_msg">以前エクスポートしたファイルから白い熊 応用管理 のブロッキングルールをインポートします。</string>
     <string name="pref_import_watt_msg">Wattからブロッキングルールをインポートします。各アプリごとに「パッケージ名.xml」の形式でルールが保存されています。</string>
     <string name="pref_import_blocker_msg">Blockerからブロッキングルールをインポートします。アプリごとにルールが保存されています。</string>
     <string name="pref_app_theme">アプリテーマ</string>
@@ -263,7 +263,7 @@
     <string name="night">ナイトテーマ</string>
     <string name="select_theme">テーマ</string>
     <string name="apply">反映</string>
-    <string name="pref_about_msg">App Managerのバージョン、ライセンス、謝辞など</string>
+    <string name="pref_about_msg">白い熊 応用管理 のバージョン、ライセンス、謝辞など</string>
     <string name="version">バージョン</string>
     <string name="sort_by_wifi_data">Wi-Fiデータ</string>
     <string name="block_trackers">トラッカーをブロック</string>
@@ -302,10 +302,6 @@
     <string name="install">インストール</string>
     <string name="update">アップデート</string>
     <string name="source_code">ソースコード</string>
-    <string name="source_code_links">GitHub: https://github.com/MuntashirAkon/AppManager
-\nGitLab: https://gitlab.com/muntashir/AppManager
-\nRiseup: https://0xacab.org/muntashir/AppManager
-\nCodeberg: https://codeberg.org/muntashir/AppManager</string>
     <string name="pref_import_existing">既存のルールをインポート</string>
     <string name="pref_import_existing_msg">他のアプリによって無効にされたコンポーネントを追加します。
         多くのご検知が発生する場合があるのでご注意ください。 </string>
@@ -525,7 +521,7 @@
     <string name="pref_compression_method">圧縮方式</string>
     <string name="pref_backup_flags_msg">バックアップオプションのプリセットを追加すると、バックアップ/復元するたびにフラグを選択する必要がなくなります。</string>
     <string name="confirm_installation">インストールを確認</string>
-    <string name="allow_open_pgp_operation">タップしてAppManagerにOpenPGPの利用を許可する</string>
+    <string name="allow_open_pgp_operation">タップして白い熊 応用管理 にOpenPGPの利用を許可する</string>
     <string name="uninstall_updates">アップデートをアンインストール</string>
     <string name="update_uninstalled_successfully"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> のアップデートは正常に削除されました</string>
     <string name="failed_to_uninstall_updates"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> のアップデートが削除できませんでした</string>
@@ -563,10 +559,10 @@
     <string name="no_libs">ライブラリがありません</string>
     <string name="lib_details">ライブラリ詳細</string>
     <string name="tap_to_see_details">タップして詳細を見る</string>
-    <string name="view_missing_signatures">タップしてApp Managerのライブラリデータベースに登録されていないシグネチャを確認/送信する</string>
+    <string name="view_missing_signatures">タップして白い熊 応用管理 のライブラリデータベースに登録されていないシグネチャを確認/送信する</string>
     <string name="copy">コピー</string>
     <string name="filter_running_apps">起動中のアプリ</string>
-    <string name="am_crashed">AppManagerはクラッシュしました</string>
+    <string name="am_crashed">白い熊 応用管理 はクラッシュしました</string>
     <string name="tap_to_submit_crash_report">タップしてクラッシュレポートを送信します</string>
     <string name="send_crash_report">クラッシュレポートを送信</string>
     <string name="select_apk">APKを選択</string>
@@ -629,7 +625,7 @@
     <string name="source_stamp_verified">SourceStampは検証されました</string>
     <string name="splits">Splits</string>
     <string name="input_keystore_pass">キーストアのパスワードを入力</string>
-    <string name="input_keystore_pass_description">App Managerのキーストアパスワードを入力してください。これが初めて表示される場合は、パスワードジェネレータを使用してパスワードを生成し、ここに挿入する前に安全な場所に保存してください。</string>
+    <string name="input_keystore_pass_description">白い熊 応用管理 のキーストアパスワードを入力してください。これが初めて表示される場合は、パスワードジェネレータを使用してパスワードを生成し、ここに挿入する前に安全な場所に保存してください。</string>
     <string name="input_keystore_pass_msg">タップしてキーストアのパスワードを入力してください</string>
     <string name="input_keystore_alias_pass">エイリアス <b>%1$s</b> のパスワード</string>
     <string name="input_keystore_alias_pass_description">エイリアス <b>%1$s</b>のパスワードを入力してください。キーストアに登録してあるパスワードと共通の場合この項目を空にすることができます。</string>
@@ -725,7 +721,7 @@
     <string name="restore_msg">アプリデータを含めて復元する</string>
     <string name="drm_free_apkm_msg">このAPKMファイルはDRMフリーです。APKSに変換する必要はありません。</string>
     <string name="back_up">バックアップ</string>
-    <string name="screen_lock_msg">App Managerの起動時に認証を要求するようにする</string>
+    <string name="screen_lock_msg">白い熊 応用管理 の起動時に認証を要求するようにする</string>
     <string name="net_policy">ネット接続ポリシー</string>
     <string name="has_net_policy">ﾈｯﾄ接続ﾎﾟﾘｼｰ</string>
     <string name="list_options">表示オプション</string>
@@ -738,7 +734,7 @@
     <string name="enable_battery_optimization">電池の最適化を有効にしますか？</string>
     <string name="battery_optimization">電池の最適化</string>
     <string name="no_battery_optimization">電池の最適化が無効</string>
-    <string name="unlock_app_manager">App Managerのロック解除</string>
+    <string name="unlock_app_manager">白い熊 応用管理 のロック解除</string>
     <string name="screen_lock">画面ロック</string>
     <string name="sd_card">SDカード</string>
     <string name="external_storage">外部ストレージ</string>
@@ -765,7 +761,7 @@
     <string name="working_on_adb_mode">ADBモードで使用中</string>
     <string name="screen_lock_not_enabled">Androidの設定で画面ロックを有効にするか、このアプリのデータを消去してください。</string>
     <string name="last_actions">最終アクション</string>
-    <string name="pref_enable_disable_features_msg">AppManagerの機能を有効化または無効化します。</string>
+    <string name="pref_enable_disable_features_msg">白い熊 応用管理 の機能を有効化または無効化します。</string>
     <string name="enable_disable_features">機能の有効化/無効化</string>
     <string name="input_app_ops_description_profile">AppOpsの名前かその識別値を「WAKE_LOCK 63 72 CAMERA」のようにスペース区切りで指定してください。「*」はワイルドカードとして使用できます。</string>
     <string name="installer_app_message"><b>選択</b> をタップしてインストール済みのアプリを選択するか、<b>カスタム</b> で任意のパッケージ名を指定します。</string>
@@ -780,7 +776,7 @@
     <string name="invalid_aes_key_size">AES暗号鍵のキーサイズが無効です。キーサイズは128ビットまたは256ビットのいずれかを使用できます。</string>
     <string name="failed_to_save_key">キーを保存できませんでした。</string>
     <string name="input_key">キーを入力 (16進数値）</string>
-    <string name="pref_installer_msg">App Managerインストーラの動作を設定します。</string>
+    <string name="pref_installer_msg">白い熊 応用管理 インストーラの動作を設定します。</string>
     <string name="pk8_file">PKCS #8 (PK8) ファイル</string>
     <string name="pem_and_pk8">PEM/PKCS #8 (PK8)</string>
     <string name="pkcs12_keystore">PKCS #12 キーストア (P12)</string>
@@ -807,7 +803,7 @@
     <string name="keystore_pass">キーストアのパスワード</string>
     <string name="keystore_file">キーストアのファイル</string>
     <string name="input_key_password">キーのパスワード</string>
-    <string name="failed_to_initialize_key_store">App Managerのキーストアを構成できませんでした。</string>
+    <string name="failed_to_initialize_key_store">白い熊 応用管理 のキーストアを構成できませんでした。</string>
     <string name="generate_key">生成</string>
     <string name="pref_default_log_level_title">既定のログレベル</string>
     <string name="pref_cat_configuration">構成</string>
@@ -902,7 +898,7 @@
     <string name="failed">失敗</string>
     <string name="confirm_import_keystore">既存のキーストアを上書きしてもよろしいですか？この操作はやり直しできません。</string>
     <string name="import_keystore">キーストアをインポート</string>
-    <string name="pref_import_export_keystore_msg">App Manager内で使用される Bouncy Castle キーストアをインポート/エクスポートします。</string>
+    <string name="pref_import_export_keystore_msg">白い熊 応用管理 内で使用される Bouncy Castle キーストアをインポート/エクスポートします。</string>
     <string name="pref_import_export_keystore">キーストアをインポート/エクスポート</string>
     <string name="pref_rules_msg">インスタントブロッキング、ルールのインポート/エクスポート/削除 等の操作を行います</string>
     <string name="saf">SAF</string>
@@ -943,26 +939,24 @@
     <string name="import_from_oab">OAndBackupからインポート</string>
     <string name="pref_import_backups_msg">OAndBackup、Swift Backup (v3.0〜3.2)またはTitanium Backupからバックアップファイルをインポートします</string>
     <string name="pref_import_backups">バックアップをインポート</string>
-    <string name="community_links">Telegram: https://t.me/AppManagerChannel
-\nTwitter: https://twitter.com/AppManagerNews</string>
     <string name="community">コミュニティ</string>
     <string name="error_with_details">エラー:%s</string>
     <string name="saved_filters">保存されたフィルタ</string>
     <string name="permission_flags">権限フラグ</string>
-    <string name="pref_selected_users_msg">App Managerは選択されたユーザーにのみ動作するようになります。</string>
+    <string name="pref_selected_users_msg">白い熊 応用管理 は選択されたユーザーにのみ動作するようになります。</string>
     <string name="pref_selected_users">ユーザーの選択</string>
     <string name="notice">通知</string>
-    <string name="notice_saf">選択したディレクトリには、保存されたAPKやバックアップなど、App Managerに関連するすべてのファイルが保存されます。Storage Access Framework（SAF）は非常に低速であるため、他のオプションが使用できない場合にのみこのオプションを使用してください。</string>
+    <string name="notice_saf">選択したディレクトリには、保存されたAPKやバックアップなど、白い熊 応用管理 に関連するすべてのファイルが保存されます。Storage Access Framework（SAF）は非常に低速であるため、他のオプションが使用できない場合にのみこのオプションを使用してください。</string>
     <string name="files">ファイル</string>
     <string name="storage">ストレージ</string>
     <string name="paired_successfully">ペア完了</string>
     <string name="adb_pair">ペア</string>
     <string name="invalid_password">無効なパスワードです、再試行してください。</string>
     <string name="keystore_pass_cannot_be_empty">キーストアのパスワードは空白にすることができません。</string>
-    <string name="keystore_password_info">こちらは、App Managerのキーストアのパスワードです。キーストアのバックアップ/リストアを行う場合は、安全な場所に保管してください。<b>このメッセージは再度表示されません</b></string>
+    <string name="keystore_password_info">こちらは、白い熊 応用管理 のキーストアのパスワードです。キーストアのバックアップ/リストアを行う場合は、安全な場所に保管してください。<b>このメッセージは再度表示されません</b></string>
     <string name="failed_to_uninstall_app">アンインストール失敗</string>
     <string name="second_degree_tracker_note">接頭辞「²」はトラッカーが<a href="https://etip.exodus-privacy.eu.org/">ETIP 未承認リスト</a> にあることを示しています。つまり実際のトラッカーであるかは調査中で、Exodusの標準リストにはまだ登録されていないということです。</string>
-    <string name="backup_volume_dialog_description">接頭辞が<tt>/tree</tt>のボリュームは、Storage Access Framework（SAF）で選択されたフォルダです。これらのフォルダーを除き、App Managerのデフォルトのディレクトリは、<tt>AppManager</tt>という名前のサブフォルダーになります。</string>
+    <string name="backup_volume_dialog_description">接頭辞が<tt>/tree</tt>のボリュームは、Storage Access Framework（SAF）で選択されたフォルダです。これらのフォルダーを除き、白い熊 応用管理 のデフォルトのディレクトリは、<tt>AppManager</tt>という名前のサブフォルダーになります。</string>
     <string name="set_package_name_first">最初にパッケージ名を指定してください！</string>
     <string name="paste">貼り付け</string>
     <string name="user_root">Root権限を使用</string>
@@ -971,7 +965,7 @@
     <string name="background">バックグラウンド</string>
     <string name="installer_app_installed">アプリはインストールされました</string>
     <string name="next">次へ</string>
-    <string name="pref_block_trackers_msg">App Managerでアプリをインストールした後、自動的にトラッカーコンポーネントをブロックします。</string>
+    <string name="pref_block_trackers_msg">白い熊 応用管理 でアプリをインストールした後、自動的にトラッカーコンポーネントをブロックします。</string>
     <string name="pref_always_on_background">バックグラウンドでインストールする</string>
     <string name="pref_always_on_background_msg">常にバックグラウンドでアプリをインストールし、完了時に通知を行うようにします。</string>
     <string name="type_uri_array">URLの配列</string>
@@ -1044,9 +1038,9 @@
     <string name="memory_chart_info">● %1$s アプリケーション ● %2$s キャッシュ ● %3$s バッファ ● %4$s 利用可能</string>
     <string name="magisk_denylist">Magisk DenyList</string>
     <string name="failed_to_enable_magisk_deny_list">Magisk DenyListを有効化できませんでした</string>
-    <string name="vt_disclaimer">VirusTotalおよびそのロゴは、Chronicle LLCの商標です。APIクライアントであるApp Managerおよびその作成者は、あなたがVirusTotalに送信するいかなるデータについても責任を負いません。</string>
+    <string name="vt_disclaimer">VirusTotalおよびそのロゴは、Chronicle LLCの商標です。APIクライアントである白い熊 応用管理 およびその作成者は、あなたがVirusTotalに送信するいかなるデータについても責任を負いません。</string>
     <string name="warning_working_on_root_mode">警告: ADBモードではなくRootモードにて動作しています。</string>
-    <string name="pref_vt_apikey_description">APIキーは、App ManagerがAPKファイルをVirusTotalにアップロードし、レポートを取得するために必要です。https://virustotal.com にサインアップして、無料でAPI キーを取得できます。</string>
+    <string name="pref_vt_apikey_description">APIキーは、白い熊 応用管理 がAPKファイルをVirusTotalにアップロードし、レポートを取得するために必要です。https://virustotal.com にサインアップして、無料でAPI キーを取得できます。</string>
     <string name="uses_play_app_signing_description">このアプリには<a href="https://support.google.com/googleplay/android-developer/answer/9842756">Playアプリ署名</a>を使用している<i>可能性</i>のある識別子があります。この方式では、署名鍵はGoogleのサーバーに保管され、Googleがアプリへの署名に責任を持ちます。なお、署名情報の照合は、アプリが開発者以外（この場合はGoogleも）によって変更されていないことを確認する唯一の方法です。</string>
     <string name="failed_to_use_the_current_mode_of_operation">現在の動作モードを使用できません。このセッションでは非Rootモードに切り替えられます。</string>
     <string name="hidden_api_enf_default_policy">規定（アプリケーションタイプに基づく）</string>

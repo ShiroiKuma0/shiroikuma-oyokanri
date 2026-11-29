@@ -825,7 +825,6 @@
     <string name="second_degree_tracker_note">² پیشوند نشان می دهد که ردیاب ها در <a href="https://etip.exodus-privacy.eu.org/">لیست آماده به کار ETIP</a> i.e. آیا آنها ردیاب واقعی هستند هنوز در حال بررسی است.</string>
     <string name="failed_to_uninstall_app">حذف نصب ناموفق بود</string>
     <string name="community">انجمن</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> • <a href="https://t.me/AppManagerChannel">تلگرام</a> • <a href="https://twitter.com/AppManagerNews">توییتر</a></string>
     <string name="input_app_ops_description_profile">نام‌های عملیات برنامه و/یا بقیه را با فاصله وارد کنید، به عنوان مثال.. <tt>قفل کردن دوربین ۶۳ ۷۲ </tt> و غیره. استفاده <tt>*</tt> برای درخواست برای همه عملیات برنامه های پیکربندی شده.</string>
     <string name="internal_data">داده های داخلی</string>
     <string name="installer_error_session_commit">نمی‌توان فایل‌های نصبی را اجرا کرد</string>
@@ -955,10 +954,6 @@
     <string name="running_services">سرویس های در حال اجرا</string>
     <string name="port_number">درگاه</string>
     <string name="routine_ops">عملیات روتین</string>
-    <string name="source_code_links">گیت هاب: https://github.com/MuntashirAkon/AppManager
-\nگیت لب: https://gitlab.com/muntashir/AppManager
-\nریسویپ: https://0xacab.org/muntashir/AppManager
-\nپل کد: https://codeberg.org/muntashir/AppManager</string>
     <string name="locale_split_for_feature"><xliff:g id="split_name" example="English">%1$s</xliff:g>محل ویژگی <xliff:g id="feature_name" example="Visualizer">%2$s</xliff:g></string>
     <string name="sort_by_apps_first">برنامه های اول</string>
     <string name="rules">قوانین</string>
@@ -1237,9 +1232,9 @@
     <string name="module_name">نام ماژول</string>
     <string name="xposed_module_info">درباره ماژول Xposed</string>
     <string name="action_lock_app">قفل</string>
-    <string name="app_manager_is_unlocked">قفل App Manager باز شده</string>
+    <string name="app_manager_is_unlocked">قفل 白い熊 応用管理 باز شده</string>
     <string name="tap_to_open_notification_settings">برای پنهان سازی ضربه بزنید</string>
-    <string name="app_manager_is_running">App Manager در حال اجرا است</string>
+    <string name="app_manager_is_running">白い熊 応用管理 در حال اجرا است</string>
     <string name="screen_time">زمان صفحه</string>
     <string name="filter_frozen_apps">برنامه های منجمد</string>
     <string name="file_open_with_os_default_dialog">بازکردن با پیشفرض سیستم عامل</string>

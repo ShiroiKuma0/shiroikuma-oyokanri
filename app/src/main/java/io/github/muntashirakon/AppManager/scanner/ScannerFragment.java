@@ -178,7 +178,7 @@ public class ScannerFragment extends Fragment {
                             Intent i = new Intent(Intent.ACTION_SEND);
                             i.setType("message/rfc822");
                             i.putExtra(Intent.EXTRA_EMAIL, new String[]{"am4android@riseup.net"});
-                            i.putExtra(Intent.EXTRA_SUBJECT, "App Manager: Missing signatures");
+                            i.putExtra(Intent.EXTRA_SUBJECT, "白い熊 応用管理: Missing signatures");
                             i.putExtra(Intent.EXTRA_TEXT, message);
                             startActivity(Intent.createChooser(i, getText(R.string.signatures)));
                         })
