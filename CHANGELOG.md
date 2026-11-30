@@ -10,6 +10,54 @@ the pin · our build counter) and the pin carries the commit's **time** as well 
 syncs landing on one day still sort. Earlier versions used `customBaseVersionName+customBuildNumber`.
 Nothing already published is ever retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+141 — 2026-11-30
+
+Built on upstream App Manager **4.1.1**, commit `dc4154f4` (2026-11-03) — the base did not move.
+This release covers builds `+140` and `+141`. **Neither change has been seen running on a device
+yet**; the platform behaviour behind them was measured on two Huawei Mate XT phones.
+
+### A refused downgrade is called what it is
+
+- **“Android refused the downgrade. The APK itself is fine.”** (「Androidがダウングレードを拒否しました。
+  APK自体に問題はありません。」) replaces “Invalid APK files selected” when the platform turns an
+  older version down. Android reports that refusal with the status of a broken file; the installer
+  now reads the raw `INSTALL_FAILED_VERSION_DOWNGRADE` and says so — in the install dialog, in the
+  install notification and in the result shown in app details.
+
+### A warning before a downgrade a system app cannot take
+
+- **The install dialog warns before the attempt** when the installed app is marked as a system
+  app, is not debuggable, and the APK is older than the version it may not go below: the
+  preinstalled copy of an updated system app, otherwise the installed version itself. The message
+  names the app and that version.
+- **“Try anyway” (それでも試す)** sits beside Cancel and the app-info button, so the attempt can
+  still be made.
+- Ordinary apps are untouched: the privileged session downgrades them in place, data kept, as
+  before.
+
+### One-tap fixes for a named app, in its app info
+
+- **A new kind of action pill** appears in the app info of an app for which a fix is known. It is
+  dim gold while the fix is not in place and bright once it is. A tap writes it through the
+  privileged session, reads the result back and says whether it landed; a long press says what it
+  is for.
+- **First fix — Android Auto, “Allow phone wallpaper” (端末の壁紙を許可).** Android Auto 18.2 fills
+  the margin a car reserves around its screen with a blue wallpaper unless its own setting “Use
+  phone's wallpaper” is on. On a phone with an Android 12 base that setting switches itself off
+  without a word, because Android Auto is not allowed to read the wallpaper image. The pill allows
+  that one read (the app operation `READ_MEDIA_IMAGES`), after which the setting stays on and the
+  margin is black again — no cable or PC needed.
+- The pill is shown only for that app, and only while the privileged session can change app
+  operations. Nothing is applied by itself.
+- Further fixes are one line each in a small table (`KnownFixes`).
+
+### Packaging
+
+- **The signing password is no longer written in the repository.** The build instructions read it
+  from a file outside the tree; the key and certificate are unchanged, so updates install over
+  earlier builds as before.
+- All new texts are in English and Japanese.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+139 — 2026-11-29
 
 Built on upstream App Manager **4.1.1**, commit `dc4154f4` (2026-11-03) — the base did not move.
