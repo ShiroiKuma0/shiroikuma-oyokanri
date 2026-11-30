@@ -25,7 +25,7 @@ consult that for the "why" behind anything in here.
 - Android SDK: `~/android-sdk`. Each build writes `local.properties` with `sdk.dir=$ANDROID_HOME`.
 - Keystore: `~/.android-keystores/appmanager-custom.jks`
   - alias: `appmanager`
-  - keystore + key password: **never written into a tracked file** — it lives in `~/.android-keystores/appmanager-custom.pw` (mode 600, one line) and in 白い熊's private record `android-keystores.org`. Commands read it with `--ks-pass file:… --key-pass file:…` (for `keytool`/`jarsigner`: `-storepass:file ~/.android-keystores/appmanager-custom.pw`). Re-passworded 2026-11-30; key and certificate unchanged.
+  - keystore + key password: **never written into a tracked file** — it lives in `~/.android-keystores/appmanager-custom.pw` (mode 600, one line) and in 白い熊's private record `android-keystores.org`. Commands read it with `--ks-pass file:…` **alone — never add `--key-pass`**: given the same file twice, `apksigner` takes the store password from line 1 and the key password from line 2, and the one-line file ends signing with “Failed to read Key … password for signer #1 : end of file reached”; with `--ks-pass` alone it uses the store password for the key, which is right here (for `keytool`/`jarsigner`: `-storepass:file ~/.android-keystores/appmanager-custom.pw`). Re-passworded 2026-11-30; key and certificate unchanged.
 
 ## Build & deploy pipeline
 
@@ -70,7 +70,6 @@ zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk
 apksigner sign --ks ~/.android-keystores/appmanager-custom.jks \
     --ks-key-alias appmanager \
     --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw \
-    --key-pass file:$HOME/.android-keystores/appmanager-custom.pw \
     --out /tmp/am-signed.apk /tmp/am-aligned.apk
 apksigner verify --verbose /tmp/am-signed.apk 2>&1 | grep -v 'not protected by signature'
 

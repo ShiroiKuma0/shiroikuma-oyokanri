@@ -663,8 +663,8 @@ if [[ "$ans" =~ ^[Yy]$ ]]; then
     echo -e '\033[1;36m>>> zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk\033[0m'
     r zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk
 
-    echo -e '\033[1;36m>>> apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw --key-pass file:$HOME/.android-keystores/appmanager-custom.pw --out /tmp/am-signed.apk /tmp/am-aligned.apk\033[0m'
-    r apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw --key-pass file:$HOME/.android-keystores/appmanager-custom.pw --out /tmp/am-signed.apk /tmp/am-aligned.apk
+    echo -e '\033[1;36m>>> apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw --out /tmp/am-signed.apk /tmp/am-aligned.apk\033[0m'
+    r apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw --out /tmp/am-signed.apk /tmp/am-aligned.apk
 
     echo -e '\033[1;36m>>> apksigner verify --verbose /tmp/am-signed.apk\033[0m'
     r apksigner verify --verbose /tmp/am-signed.apk
