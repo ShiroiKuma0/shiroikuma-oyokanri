@@ -24,6 +24,7 @@ import android.content.ServiceConnection;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Bundle;
@@ -120,6 +121,13 @@ public class PackageInstallerActivity extends BaseActivity implements InstallerD
     @Nullable
     private static volatile Uri sConfirmedUri;
     private boolean mConfirmedAlready;
+    /**
+     * Fork (白い熊, +140): the warning about a downgrade the platform is expected to refuse was shown
+     * and answered with "Try anyway". One use only.
+     */
+    private boolean mDowngradeWarningAccepted;
+    /** Fork: {@code PackageManager.MATCH_FACTORY_ONLY}, a system API the SDK does not expose. */
+    private static final int MATCH_FACTORY_ONLY = 0x00200000;
 
     @NonNull
     public static Intent getLaunchableInstance(@NonNull Context context, ApkSource apkSource) {
@@ -616,6 +624,29 @@ public class PackageInstallerActivity extends BaseActivity implements InstallerD
         };
         long installedVersionCode = PackageInfoCompat.getLongVersionCode(installedPackageInfo);
         long thisVersionCode = PackageInfoCompat.getLongVersionCode(currentPackage.getNewPackageInfo());
+        if (installedVersionCode > thisVersionCode && !mDowngradeWarningAccepted) {
+            // Fork (白い熊, +140): say so BEFORE the attempt when the platform is expected to refuse.
+            String floorVersion = getSystemDowngradeFloor(installedPackageInfo, thisVersionCode);
+            if (floorVersion != null) {
+                CharSequence label = installedPackageInfo.applicationInfo.loadLabel(getPackageManager());
+                mDialogHelper.showSystemDowngradeWarning(
+                        getString(R.string.installer_system_downgrade_warning, label, floorVersion),
+                        new InstallerDialogHelper.OnClickButtonsListener() {
+                            @Override
+                            public void triggerInstall() {
+                                mDowngradeWarningAccepted = true;
+                                PackageInstallerActivity.this.triggerInstall();
+                            }
+
+                            @Override
+                            public void triggerCancel() {
+                                PackageInstallerActivity.this.triggerCancel();
+                            }
+                        }, mAppInfoClickListener);
+                return;
+            }
+        }
+        mDowngradeWarningAccepted = false;
         if (installedVersionCode > thisVersionCode && !SelfPermissions.checkSelfOrRemotePermission(Manifest.permission.INSTALL_PACKAGES)) {
             // Need to uninstall and install again
             SpannableStringBuilder builder = new SpannableStringBuilder()
@@ -647,6 +678,42 @@ public class PackageInstallerActivity extends BaseActivity implements InstallerD
         builder.append(getText(R.string.app_signing_install_without_data_loss));
         builder.setSpan(new RelativeSizeSpan(0.8f), start, builder.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
         mDialogHelper.showSignatureMismatchReinstallWarning(builder, reinstallListener, v -> install(), isSystem);
+    }
+
+    /**
+     * Fork (白い熊, +140): the version a system app may not go below, when {@code thisVersionCode}
+     * is below it; {@code null} when nothing stands in the way of the downgrade.
+     *
+     * <p>The platform lets a privileged installer downgrade an ordinary app, but a package flagged
+     * SYSTEM only down to its preinstalled version (PackageManagerService, "System app … cannot be
+     * downgraded to older than its preloaded version on the system image"). Where no preinstalled
+     * copy sits underneath -- Huawei's "removable preinstalled" apps live in /data/app and still
+     * carry the flag; Android Auto on the Mate XT, 2026-11-30 -- the installed version itself is
+     * that floor, so no downgrade at all gets through. A debuggable app is exempt. The refusal
+     * comes back as INSTALL_FAILED_VERSION_DOWNGRADE whichever installer asks.
+     */
+    @Nullable
+    private String getSystemDowngradeFloor(@NonNull PackageInfo installedPackageInfo, long thisVersionCode) {
+        ApplicationInfo info = installedPackageInfo.applicationInfo;
+        if (info == null || (info.flags & ApplicationInfo.FLAG_SYSTEM) == 0
+                || (info.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            return null;
+        }
+        PackageInfo floor = installedPackageInfo;
+        if ((info.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0) {
+            // An update over a preinstalled copy: the floor is that copy, not what is installed now.
+            try {
+                floor = getPackageManager().getPackageInfo(installedPackageInfo.packageName,
+                        MATCH_FACTORY_ONLY);
+            } catch (Throwable ignore) {
+                // No factory copy to be had: the platform then measures against the installed one.
+            }
+        }
+        long floorVersionCode = PackageInfoCompat.getLongVersionCode(floor);
+        if (thisVersionCode >= floorVersionCode) {
+            return null;
+        }
+        return floor.versionName + " (" + floorVersionCode + ")";
     }
 
     @Override
@@ -733,8 +800,12 @@ public class PackageInstallerActivity extends BaseActivity implements InstallerD
 
     public void showInstallationFinishedDialog(String packageName, int result, @Nullable String blockingPackage,
                                                @Nullable String statusMessage) {
-        showInstallationFinishedDialog(packageName, getStringFromStatus(result, blockingPackage), statusMessage,
-                result == STATUS_SUCCESS);
+        // Fork (白い熊, +140): a refused downgrade is reported with the status of a broken APK; say
+        // what actually happened.
+        String headline = PackageInstallerService.isDowngradeRefused(result, statusMessage)
+                ? getString(R.string.installer_error_downgrade_refused)
+                : getStringFromStatus(result, blockingPackage);
+        showInstallationFinishedDialog(packageName, headline, statusMessage, result == STATUS_SUCCESS);
     }
 
     public void showInstallationFinishedDialog(String packageName, CharSequence message,

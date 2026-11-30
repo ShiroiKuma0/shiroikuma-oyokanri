@@ -435,7 +435,7 @@ public class AppInfoViewModel extends AndroidViewModel {
                                               @Nullable String blockingPackage, @Nullable String statusMessage) {
                     StringBuilder sb = new StringBuilder();
                     sb.append(PackageInstallerService.getStringFromStatus(getApplication(), result,
-                            getAppLabel().getValue(), blockingPackage));
+                            getAppLabel().getValue(), blockingPackage, statusMessage));
                     if (statusMessage != null) {
                         sb.append("\n\n").append(statusMessage);
                     }

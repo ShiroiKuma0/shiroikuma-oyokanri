@@ -3416,4 +3416,8 @@
     <string name="palette_item_label_2">%1$s (%2$s)</string>
     <string name="palette_item_label_3">%1$s — %2$s (%3$s)</string>
     <string name="app_launch_jiyu_too_old">白い熊 自由作業盤 is too old for this. Update it.</string>
+    <!-- Fork (+140): downgrades the platform refuses -->
+    <string name="installer_error_downgrade_refused">Android refused the downgrade. The APK itself is fine.</string>
+    <string name="installer_system_downgrade_warning">%1$s is a system app. Android does not let a system app go below its preinstalled version (%2$s), so this downgrade will most likely be refused.</string>
+    <string name="installer_try_anyway">Try anyway</string>
 </resources>

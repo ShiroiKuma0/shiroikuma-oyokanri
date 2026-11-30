@@ -1704,4 +1704,8 @@
     <string name="monitor_compare_caches">変化したカーネルキャッシュ：</string>
     <string name="monitor_compare_no_caches">256 KB 以上変化したカーネルキャッシュはありません。</string>
     <string name="monitor_compare_no_slab">カーネルキャッシュを読み取れませんでした（ADB または Shizuku モードが必要です）。</string>
+    <!-- Fork (+140): downgrades the platform refuses -->
+    <string name="installer_error_downgrade_refused">Androidがダウングレードを拒否しました。APK自体に問題はありません。</string>
+    <string name="installer_system_downgrade_warning">%1$sはシステムアプリです。Androidではシステムアプリを出荷時のバージョン（%2$s）より古くすることができないため、このダウングレードは拒否される見込みです。</string>
+    <string name="installer_try_anyway">それでも試す</string>
 </resources>

@@ -337,7 +337,7 @@ public class PackageInstallerService extends ForegroundService {
         Intent intent = PackageManagerCompat.getLaunchIntentForPackage(packageName, UserHandleHidden.myUserId());
         PendingIntent defaultAction = intent != null ? PendingIntentCompat.getActivity(this, 0, intent,
                 PendingIntent.FLAG_ONE_SHOT, false) : null;
-        String subject = getStringFromStatus(this, status, appLabel, blockingPackage);
+        String subject = getStringFromStatus(this, status, appLabel, blockingPackage, statusMessage);
         NotificationCompat.Style content = statusMessage != null ? new NotificationCompat.BigTextStyle()
                 .bigText(subject + "\n\n" + statusMessage) : null;
         Object notificationInfo = new NotificationInfo()
@@ -354,6 +354,30 @@ public class PackageInstallerService extends ForegroundService {
         }
         mProgressHandler.setProgressTextInterface(null);
         ThreadUtils.postOnMainThread(() -> mProgressHandler.onResult(notificationInfo));
+    }
+
+    /**
+     * Fork (白い熊, +140): whether the platform turned the install down as a downgrade. The session
+     * reports that as STATUS_FAILURE_INVALID, the same status a broken APK gets, so the only place
+     * that tells the two apart is the raw message ("INSTALL_FAILED_VERSION_DOWNGRADE: …").
+     */
+    public static boolean isDowngradeRefused(@PackageInstallerCompat.Status int status,
+                                             @Nullable String statusMessage) {
+        return status != STATUS_SUCCESS && statusMessage != null
+                && statusMessage.contains("INSTALL_FAILED_VERSION_DOWNGRADE");
+    }
+
+    // Fork (白い熊, +140): the headline for a refused downgrade no longer blames the APK.
+    @NonNull
+    public static String getStringFromStatus(@NonNull Context context,
+                                             @PackageInstallerCompat.Status int status,
+                                             @Nullable CharSequence appLabel,
+                                             @Nullable String blockingPackage,
+                                             @Nullable String statusMessage) {
+        if (isDowngradeRefused(status, statusMessage)) {
+            return context.getString(R.string.installer_error_downgrade_refused);
+        }
+        return getStringFromStatus(context, status, appLabel, blockingPackage);
     }
 
     @NonNull

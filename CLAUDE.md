@@ -154,6 +154,7 @@ or answering a question about it**, and read `privileges-and-startup.md` before 
 | `.claude/reference/battery.md` | `battery/` — sampler, parser, Room migrations and schema versions, the battery screens, Doze on the Mate XT. |
 | `.claude/reference/process-monitor.md` | `processreaper/` — classifier, kill routing, leak grouping, `SystemHealth`, the monitor's dialogs. |
 | `.claude/reference/virustotal.md` | `scanner/vt/` — the APK-vetting chain, `VtContract`, `VtReportActivity`, `VtVerdict`, uploads, parking, the key store, bundles, the in-house install. |
+| `.claude/reference/installer-downgrade.md` | `PackageInstallerActivity`/`PackageInstallerCompat` install and uninstall flags, a downgrade (installer dialog or Restore), system-flagged apps, `pm uninstall -k`; also the Android Auto test bench (Desktop Head Unit, content insets, the wallpaper app-op). |
 | `.claude/reference/branding.md` | Any user-visible text naming the app, the About screen, links to a repository — and after every rebase (new upstream strings saying “App Manager”). |
 
 ### Rules that hold everywhere (each is explained in the file named)

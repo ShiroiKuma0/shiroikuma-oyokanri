@@ -336,6 +336,14 @@ public final class InstallerDialogHelper {
         mFragmentContainer.setVisibility(View.GONE);
     }
 
+    // Fork (白い熊, +140): a downgrade the platform is expected to refuse -- warn, and let it be tried.
+    public void showSystemDowngradeWarning(CharSequence msg,
+                                           @NonNull OnClickButtonsListener onClickButtonsListener,
+                                           @NonNull View.OnClickListener appInfoButtonListener) {
+        showDowngradeReinstallWarning(msg, onClickButtonsListener, appInfoButtonListener);
+        mPositiveBtn.setText(R.string.installer_try_anyway);
+    }
+
     public void showSignatureMismatchReinstallWarning(CharSequence msg,
                                                       @NonNull OnClickButtonsListener onClickButtonsListener,
                                                       @NonNull View.OnClickListener installOnlyButtonListener,
