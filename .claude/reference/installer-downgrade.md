@@ -1,7 +1,7 @@
 # Installer: downgrades, system-flagged apps, and the Android Auto test bench
 
 What the platform on the Mate XT (EMUI, Android 12 base, `SDK_INT` 31) does with a downgrade, measured on
-2026-11-30 on the Master and on a second Mate XT (serial `4DB0225415000340`), and what the installer does
+2026-11-30 on the Master and on a second Mate XT, and what the installer does
 about it since +140.
 
 ## Downgrade rules, as measured
