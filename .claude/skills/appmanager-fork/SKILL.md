@@ -20,7 +20,7 @@ The user maintains a downstream-patched build of [AppManager](https://github.com
 | Custom Android applicationId | `shiroikuma.oyokanri` (renamed from `shiroikuma.appmanager`) |
 | Custom app display name (release) | `白い熊の応用管理` (renamed from `白い熊 App Manager`) |
 | Java/Kotlin namespace (unchanged) | `io.github.muntashirakon.AppManager` |
-| Custom signing keystore | `~/.android-keystores/appmanager-custom.jks` (alias `appmanager`, passphrase `appmanager123`) |
+| Custom signing keystore | `~/.android-keystores/appmanager-custom.jks` (alias `appmanager`; the passphrase is never written into a tracked file — it is read from `~/.android-keystores/appmanager-custom.pw`) |
 | Output APK directory | `~/tmp/` |
 | Output APK name | `shiroikuma-oyokanri_<versionName>_arm64-v8a.apk` where versionName is `$(tools/fork-version.sh)` = `<customBaseVersionName>.<upstream base date>.g<sha8>+<NNN>`, e.g. `shiroikuma-oyokanri_4.1.0.2026-06-29.gfc1e7007+089_arm64-v8a.apk` (renamed from the former `shiroikuma-appmanager_…`). No build datetime; the git sha is the **upstream base**, not our HEAD — see *Versioning system* below. |
 | On-device deploy path | `/sdcard/tmp/` |
@@ -663,8 +663,8 @@ if [[ "$ans" =~ ^[Yy]$ ]]; then
     echo -e '\033[1;36m>>> zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk\033[0m'
     r zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk
 
-    echo -e '\033[1;36m>>> apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass pass:appmanager123 --key-pass pass:appmanager123 --out /tmp/am-signed.apk /tmp/am-aligned.apk\033[0m'
-    r apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass pass:appmanager123 --key-pass pass:appmanager123 --out /tmp/am-signed.apk /tmp/am-aligned.apk
+    echo -e '\033[1;36m>>> apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw --key-pass file:$HOME/.android-keystores/appmanager-custom.pw --out /tmp/am-signed.apk /tmp/am-aligned.apk\033[0m'
+    r apksigner sign --ks ~/.android-keystores/appmanager-custom.jks --ks-key-alias appmanager --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw --key-pass file:$HOME/.android-keystores/appmanager-custom.pw --out /tmp/am-signed.apk /tmp/am-aligned.apk
 
     echo -e '\033[1;36m>>> apksigner verify --verbose /tmp/am-signed.apk\033[0m'
     r apksigner verify --verbose /tmp/am-signed.apk

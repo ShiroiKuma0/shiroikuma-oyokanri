@@ -25,7 +25,7 @@ consult that for the "why" behind anything in here.
 - Android SDK: `~/android-sdk`. Each build writes `local.properties` with `sdk.dir=$ANDROID_HOME`.
 - Keystore: `~/.android-keystores/appmanager-custom.jks`
   - alias: `appmanager`
-  - keystore + key password: `appmanager123`
+  - keystore + key password: **never written into a tracked file** — it lives in `~/.android-keystores/appmanager-custom.pw` (mode 600, one line) and in 白い熊's private record `android-keystores.org`. Commands read it with `--ks-pass file:… --key-pass file:…` (for `keytool`/`jarsigner`: `-storepass:file ~/.android-keystores/appmanager-custom.pw`). Re-passworded 2026-11-30; key and certificate unchanged.
 
 ## Build & deploy pipeline
 
@@ -69,8 +69,8 @@ done
 zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk
 apksigner sign --ks ~/.android-keystores/appmanager-custom.jks \
     --ks-key-alias appmanager \
-    --ks-pass pass:appmanager123 \
-    --key-pass pass:appmanager123 \
+    --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw \
+    --key-pass file:$HOME/.android-keystores/appmanager-custom.pw \
     --out /tmp/am-signed.apk /tmp/am-aligned.apk
 apksigner verify --verbose /tmp/am-signed.apk 2>&1 | grep -v 'not protected by signature'
 
