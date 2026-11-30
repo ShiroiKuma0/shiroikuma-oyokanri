@@ -3420,4 +3420,9 @@
     <string name="installer_error_downgrade_refused">Android refused the downgrade. The APK itself is fine.</string>
     <string name="installer_system_downgrade_warning">%1$s is a system app. Android does not let a system app go below its preinstalled version (%2$s), so this downgrade will most likely be refused.</string>
     <string name="installer_try_anyway">Try anyway</string>
+    <!-- Fork (+141): one-tap fixes for a named app (KnownFixes) -->
+    <string name="known_fix_aa_wallpaper">Allow phone wallpaper</string>
+    <string name="known_fix_aa_wallpaper_description">Lets Android Auto read the phone\'s wallpaper. Its setting “Use phone\'s wallpaper” needs this; without it the setting switches itself off and the car screen gets a blue frame.</string>
+    <string name="known_fix_applied">%1$s: done, and confirmed by reading it back.</string>
+    <string name="known_fix_refused">%1$s: the phone did not accept the change.</string>
 </resources>

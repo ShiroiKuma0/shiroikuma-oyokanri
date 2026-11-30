@@ -1718,6 +1718,33 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 }
             }
         }
+        // Fork (白い熊, +141): one-tap fixes known for this very app (KnownFixes) — today Android
+        // Auto's wallpaper read. Bright when the fix is in place, dim gold when it is not; a tap
+        // writes it and reports what landed, a long press says what it is for.
+        if (!mIsExternalApk && mApplicationInfo != null && SelfPermissions.canModifyAppOpMode()) {
+            final int uid = mApplicationInfo.uid;
+            for (KnownFixes.Fix fix : KnownFixes.forPackage(mPackageName)) {
+                ActionItem fixAction = new ActionItem(fix.labelRes, fix.iconRes)
+                        .setDim(!KnownFixes.isApplied(fix, uid));
+                actionItems.add(fixAction);
+                fixAction.setOnClickListener(v -> ThreadUtils.postOnBackgroundThread(() -> {
+                    boolean landed = KnownFixes.apply(fix, uid);
+                    if (landed && mMainModel != null) {
+                        mMainModel.notifyStateChangedElsewhere();
+                    }
+                    ThreadUtils.postOnMainThread(() -> {
+                        if (isDetached()) return;
+                        displayLongToast(landed ? R.string.known_fix_applied : R.string.known_fix_refused,
+                                getString(fix.labelRes));
+                        setupHorizontalActions();
+                    });
+                }));
+                fixAction.setOnLongClickListener(v -> {
+                    displayLongToast(fix.descriptionRes);
+                    return true;
+                });
+            }
+        }
         // Set manifest
         if (FeatureController.isManifestEnabled()) {
             ActionItem manifestAction = new ActionItem(R.string.manifest, R.drawable.ic_package);

@@ -24,6 +24,13 @@ class ActionItem {
     private final int mIconRes;
     private View.OnClickListener mOnClickListener;
     private View.OnLongClickListener mOnLongClickListener;
+    // Fork (白い熊, +141): a pill that shows a state — drawn in the dim gold while that state is off.
+    private boolean mDim;
+
+    public ActionItem setDim(boolean dim) {
+        mDim = dim;
+        return this;
+    }
 
     public ActionItem(@StringRes int titleRes, @DrawableRes int iconRes) {
         mTitleRes = titleRes;
@@ -44,7 +51,9 @@ class ActionItem {
         MaterialButton button = (MaterialButton) LayoutInflater.from(context).inflate(R.layout.item_app_info_action, parent, false);
         // Fork (白い熊, +057): a rounded outlined pill in the fork's ink, not a filled connected
         // button-group segment. Half-height corner radius = a stadium; the framework clamps it.
-        int ink = io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor();
+        int ink = mDim
+                ? androidx.core.content.ContextCompat.getColor(context, R.color.settings_description)
+                : io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor();
         float density = context.getResources().getDisplayMetrics().density;
         button.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
         button.setCornerRadius(Math.round(density * 1000));

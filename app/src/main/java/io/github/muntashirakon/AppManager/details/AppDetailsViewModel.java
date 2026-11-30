@@ -785,6 +785,15 @@ public class AppDetailsViewModel extends AndroidViewModel {
         mStateEpoch.incrementAndGet();
     }
 
+    /**
+     * Fork (白い熊, +141): for a write to this app's state that did not go through this view model
+     * (a {@code KnownFixes} pill in app info) — the other tabs reload on their next resume.
+     */
+    @AnyThread
+    public void notifyStateChangedElsewhere() {
+        markStateChanged();
+    }
+
     @WorkerThread
     @GuardedBy("blockerLocker")
     public boolean setAppOp(int op, int mode) {

@@ -53,6 +53,13 @@ about it since +140.
   `appops set --uid com.google.android.projection.gearhead READ_MEDIA_IMAGES allow`.
   The setting survived a restart of the phone and a reinstall of 18.2 over itself. **Not yet tried:** the Master,
   the real car, an update to a different version.
+- **The fix as a pill (+141):** `details/info/KnownFixes.java` is a table of one-tap fixes for a named app
+  (package, op name, wanted mode, label, description, icon); Android Auto's `READ_MEDIA_IMAGES` → allow is its
+  first entry. `AppInfoFragment.getHorizontalActions` adds a pill per entry for that package only, and only while
+  `SelfPermissions.canModifyAppOpMode()`: dim gold (`ActionItem.setDim`) while the op does not answer with the
+  wanted mode, bright once it does. Tap = `setModeBothLevels`, re-read, toast with what landed,
+  `AppDetailsViewModel.notifyStateChangedElsewhere()` so the App ops / 盗み見 tabs reload; long press = what it is
+  for. Nothing re-applies it by itself after an update. Not yet seen running on a phone when it was pushed.
 - **The bench:** `~/android-sdk/extras/google/auto-2.1/` (head unit 2.1, December 2022, the newest Google ships;
   the 2.0 install beside it in `auto/` is untouched and knows the same settings). Start with
   `DHU_SERIAL=<serial> ./dhu.sh -c config/car-insets.ini` after "Start head unit server" in Android Auto's

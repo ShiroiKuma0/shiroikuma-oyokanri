@@ -1708,4 +1708,9 @@
     <string name="installer_error_downgrade_refused">Androidがダウングレードを拒否しました。APK自体に問題はありません。</string>
     <string name="installer_system_downgrade_warning">%1$sはシステムアプリです。Androidではシステムアプリを出荷時のバージョン（%2$s）より古くすることができないため、このダウングレードは拒否される見込みです。</string>
     <string name="installer_try_anyway">それでも試す</string>
+    <!-- Fork (+141): one-tap fixes for a named app (KnownFixes) -->
+    <string name="known_fix_aa_wallpaper">端末の壁紙を許可</string>
+    <string name="known_fix_aa_wallpaper_description">Android Autoが端末の壁紙を読み取れるようにします。Android Autoの「スマートフォンの壁紙を使用」設定に必要で、許可されていないと設定が自動的にオフに戻り、車の画面に青い枠が表示されます。</string>
+    <string name="known_fix_applied">%1$s：完了しました。読み直して確認済みです。</string>
+    <string name="known_fix_refused">%1$s：端末が変更を受け付けませんでした。</string>
 </resources>
