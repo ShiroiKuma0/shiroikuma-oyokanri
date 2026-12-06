@@ -96,6 +96,11 @@ be renamed on one side** — they live in `scanner/vt/VtContract.java`.
   (labelled Install/Update/Reinstall/Downgrade) calls `VtReportActivity.installFile(…, confirmed)` →
   `PackageInstallerActivity.getConfirmedInstance`, which skips the what's-new and confirmation
   steps but still asks about splits, an uninstall-first downgrade and a signature mismatch. **The
+  version code alone never says "same version" (+142):** equal codes with *different version names*
+  are `AppFacts.KIND_OTHER_BUILD` — an orange "Different build — same version code" pill, "↓" not
+  "=", a dim note that Android cannot tell the two apart, and the button reads Update. 火狐
+  161.0+011 and 161.0.1+001 shipped with one code (2016200514) and the card called the newer build
+  "already installed". Green `KIND_SAME` needs code **and** name equal. **The
   "confirmed" mark is an in-process static (`sConfirmedUri`), never an intent extra** — the installer
   activity is exported, and an extra would let any app start an install with the confirmation off.
   Installing here is also what makes the per-app install source (+055) apply. The Package installer

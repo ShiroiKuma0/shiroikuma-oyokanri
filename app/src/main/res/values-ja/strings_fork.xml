@@ -595,6 +595,8 @@
     <string name="vt_app_kind_new">新規インストール</string>
     <string name="vt_app_kind_update">更新</string>
     <string name="vt_app_kind_same">この版はインストール済みです</string>
+    <string name="vt_app_kind_other_build">別のビルド — 版コードは同じ</string>
+    <string name="vt_app_other_build_note">版コードが同じため、Android はこの二つのビルドを区別できません。再インストールとして上書きされ、更新として案内されることはありません。</string>
     <string name="vt_app_kind_downgrade">ダウングレード — より新しい版がインストールされています</string>
     <string name="mark_as_read">既読にする</string>
     <string name="mark_as_unread">未読にする</string>

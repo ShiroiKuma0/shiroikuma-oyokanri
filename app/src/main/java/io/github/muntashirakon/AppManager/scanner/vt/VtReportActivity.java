@@ -480,7 +480,8 @@ public class VtReportActivity extends BaseActivity {
     private String installLabel(@NonNull VtReportViewModel.State state) {
         if (state.app == null) return getString(R.string.vt_install);
         switch (state.app.kind) {
-            case VtReportViewModel.AppFacts.KIND_UPDATE: return getString(R.string.update);
+            case VtReportViewModel.AppFacts.KIND_UPDATE:
+            case VtReportViewModel.AppFacts.KIND_OTHER_BUILD: return getString(R.string.update);
             case VtReportViewModel.AppFacts.KIND_SAME: return getString(R.string.reinstall);
             case VtReportViewModel.AppFacts.KIND_DOWNGRADE: return getString(R.string.downgrade);
             default: return getString(R.string.vt_install);
@@ -508,6 +509,9 @@ public class VtReportActivity extends BaseActivity {
         box.addView(pkg);
         boolean same = app.kind == VtReportViewModel.AppFacts.KIND_SAME;
         boolean down = app.kind == VtReportViewModel.AppFacts.KIND_DOWNGRADE;
+        // Fork (白い熊, +142): same version code, different version name — another build, which
+        // Android cannot tell from the installed one. Never "this version is already installed".
+        boolean otherBuild = app.kind == VtReportViewModel.AppFacts.KIND_OTHER_BUILD;
         if (app.installed) {
             TextView from = text(String.valueOf(app.installedVersionName), dim(), 14, false);
             from.setGravity(Gravity.CENTER);
@@ -524,9 +528,10 @@ public class VtReportActivity extends BaseActivity {
         // ink; same version = green fill; update or new install = the theme yellow; black ink on both.
         // 白い熊, +090: an update is the yellow pill with BLUE ink, which tells it from the yellow
         // "new install" (black ink) without giving up the theme's fill.
-        boolean update = app.installed && !same && !down;
-        int kindFill = down ? danger() : same ? safe() : accent();
+        boolean update = app.installed && !same && !down && !otherBuild;
+        int kindFill = down ? danger() : same ? safe() : otherBuild ? warn() : accent();
         int kindRes = !app.installed ? R.string.vt_app_kind_new : same ? R.string.vt_app_kind_same
+                : otherBuild ? R.string.vt_app_kind_other_build
                 : down ? R.string.vt_app_kind_downgrade : R.string.vt_app_kind_update;
         TextView kind = text(getString(kindRes), down ? Color.WHITE : update ? 0xFF0D47A1 : Color.BLACK, 17, true);
         kind.setGravity(Gravity.CENTER);
@@ -539,6 +544,11 @@ public class VtReportActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(8);
         box.addView(kind, lp);
+        if (otherBuild) {
+            TextView note = text(getString(R.string.vt_app_other_build_note), dim(), 12, false);
+            note.setGravity(Gravity.CENTER);
+            box.addView(note, topMargin(6));
+        }
         TextView size = text(Formatter.formatShortFileSize(this, state.file.sizeBytes), dim(), 12, false);
         size.setGravity(Gravity.CENTER);
         box.addView(size, topMargin(4));
@@ -1771,6 +1781,8 @@ public class VtReportActivity extends BaseActivity {
             public static final int KIND_UPDATE = 1;
             public static final int KIND_SAME = 2;
             public static final int KIND_DOWNGRADE = 3;
+            /** Fork (+142): equal version codes, different version names. */
+            public static final int KIND_OTHER_BUILD = 4;
             public String packageName;
             @Nullable
             public CharSequence label;
@@ -1960,7 +1972,13 @@ public class VtReportActivity extends BaseActivity {
             if (!facts.installed) facts.kind = AppFacts.KIND_NEW;
             else if (facts.versionCode > facts.installedVersionCode) facts.kind = AppFacts.KIND_UPDATE;
             else if (facts.versionCode < facts.installedVersionCode) facts.kind = AppFacts.KIND_DOWNGRADE;
-            else facts.kind = AppFacts.KIND_SAME;
+            else if (facts.versionName != null && facts.installedVersionName != null
+                    && !facts.versionName.equals(facts.installedVersionName)) {
+                // Fork (白い熊, +142): 火狐 161.0+011 and 161.0.1+001 shipped with one version code
+                // and the card called the newer build "already installed". The code alone cannot
+                // say "same version"; the name has to agree too.
+                facts.kind = AppFacts.KIND_OTHER_BUILD;
+            } else facts.kind = AppFacts.KIND_SAME;
             return facts;
         }
 

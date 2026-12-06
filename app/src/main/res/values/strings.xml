@@ -1781,6 +1781,8 @@
     <string name="vt_app_kind_new">New install</string>
     <string name="vt_app_kind_update">Update</string>
     <string name="vt_app_kind_same">This version is already installed</string>
+    <string name="vt_app_kind_other_build">Different build — same version code</string>
+    <string name="vt_app_other_build_note">Android cannot tell these two builds apart: the version code is the same, so this installs as a reinstall and is never offered as an update.</string>
     <string name="vt_app_kind_downgrade">Downgrade — a newer version is installed</string>
     <string name="mark_as_read">Mark as read</string>
     <string name="mark_as_unread">Mark as unread</string>
