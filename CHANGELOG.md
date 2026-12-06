@@ -10,6 +10,26 @@ the pin · our build counter) and the pin carries the commit's **time** as well 
 syncs landing on one day still sort. Earlier versions used `customBaseVersionName+customBuildNumber`.
 Nothing already published is ever retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+142 — 2026-12-06
+
+Built on upstream App Manager **4.1.1**, commit `dc4154f4` (2026-11-03) — the base did not move.
+One fix, build `+142`. **The new card has not been seen running on a device yet.**
+
+### A different build is no longer called “already installed”
+
+- **The app card of the VirusTotal install screen compared version codes only**, so an APK whose
+  version code equals the installed one was shown as “This version is already installed”
+  (「この版はインストール済みです」) with “=” and a Reinstall button — even when it was a different build
+  with a different version name. Two builds of 白い熊 火狐, `161.0+011` and `161.0.1+001`, carry
+  one version code and were presented that way.
+- **Equal version code, different version name is now its own case:** “↓” between the two
+  versions, an orange pill **“Different build — same version code”** (「別のビルド — 版コードは同じ」),
+  and the install button reads Update (アップデート).
+- **A note under the pill says what that means:** Android cannot tell the two builds apart, so the
+  file installs as a reinstall and is never offered as an update.
+- The green “already installed” pill with “=” now needs the version code **and** the version name
+  to be equal.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+141 — 2026-11-30
 
 Built on upstream App Manager **4.1.1**, commit `dc4154f4` (2026-11-03) — the base did not move.
