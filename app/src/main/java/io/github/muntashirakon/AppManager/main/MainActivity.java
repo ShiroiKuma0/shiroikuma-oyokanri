@@ -2021,7 +2021,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     }
 
     private void displayChangelogIfRequired() {
-        // Disabled in this fork. Each rebuild bumped customBuildNumber and
+        // Disabled in this fork. Each rebuild bumped BUILD_NUMBER and
         // re-tripped the upstream first-run snackbar, which is noise in
         // rapid-iteration cycles. The changelog dialog itself is still
         // available from the About preferences screen if wanted.

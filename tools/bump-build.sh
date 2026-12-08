@@ -3,7 +3,7 @@
 # versionName (via tools/fork-version.sh), e.g. 4.1.1+2026-11-03.19-47.gdc4154f4+143.
 #
 #   FORK_VERSION_CODE  +1 on every build, never reset — it is the versionCode.
-#   customBuildNumber  the +NNN counter: restarts at 0 when the upstream base changed (the pin,
+#   BUILD_NUMBER  the +NNN counter: restarts at 0 when the upstream base changed (the pin,
 #                      git merge-base HEAD master, differs from customBuildPin), else +1.
 #   customBuildPin     the 8-char sha of the base the counter belongs to.
 #
@@ -20,8 +20,8 @@ GP="$REPO_ROOT/gradle.properties"
 
 [[ -f "$GP" ]] || die "gradle.properties not found: $GP"
 
-counter=$(grep -oP '^customBuildNumber=\K\d+' "$GP" || true)
-[[ -n "$counter" ]] || die "customBuildNumber=<int> line not found in $GP"
+counter=$(grep -oP '^BUILD_NUMBER=\K\d+' "$GP" || true)
+[[ -n "$counter" ]] || die "BUILD_NUMBER=<int> line not found in $GP"
 code=$(grep -oP '^FORK_VERSION_CODE=\K\d+' "$GP" || true)
 [[ -n "$code" ]] || die "FORK_VERSION_CODE=<int> line not found in $GP"
 old_pin=$(grep -oP '^customBuildPin=\K\S*' "$GP" || true)
@@ -35,7 +35,7 @@ else
 fi
 new_code=$((code + 1))
 
-sed -i "s/^customBuildNumber=.*/customBuildNumber=${new_counter}/" "$GP"
+sed -i "s/^BUILD_NUMBER=.*/BUILD_NUMBER=${new_counter}/" "$GP"
 sed -i "s/^FORK_VERSION_CODE=.*/FORK_VERSION_CODE=${new_code}/" "$GP"
 if [[ ${#pin} -eq 8 ]]; then
     if grep -q '^customBuildPin=' "$GP"; then

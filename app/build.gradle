@@ -5,7 +5,7 @@ plugins {
     id('dev.rikka.tools.refine') version "${refine_version}"
 }
 
-def customBuildNumber = (project.findProperty('customBuildNumber') ?: '0') as Integer
+def buildNumber = (project.findProperty('BUILD_NUMBER') ?: '0') as Integer
 def customBaseVersionName = project.findProperty('customBaseVersionName') ?: '4.0.5'
 // Fork (白い熊, 2026-12-08): the versionCode is a plain number of its own, one higher with every
 // build and never reset — no longer computed from upstream's code and the build counter, so the
@@ -49,7 +49,7 @@ android {
         // Fork: ${upstreamPin} is "+<base commit date>.<HH-MM>.g<sha8>" — the upstream commit this
         // stack of patches sits on. Upstream's own versionName stands still between releases,
         // so without it nothing in the name says whether we are behind upstream.
-        versionName "${customBaseVersionName}${upstreamPin}+${String.format('%03d', customBuildNumber)}"
+        versionName "${customBaseVersionName}${upstreamPin}+${String.format('%03d', buildNumber)}"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments += [

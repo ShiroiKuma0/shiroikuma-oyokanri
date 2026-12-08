@@ -26,6 +26,7 @@ retagged.
   installing in order; nothing changes on the phone.
 - **The build counter restarts at `+000` on every new upstream base**, so the `+NNN` of a version
   counts the builds on that base.
+- The counter’s key in `gradle.properties` is now `BUILD_NUMBER` (was `customBuildNumber`).
 - This changelog is now `CHANGELOG-shiroikuma.md`, in the shape above.
 
 ### Upstream AppManager 4.1.1 at `dc4154f4`

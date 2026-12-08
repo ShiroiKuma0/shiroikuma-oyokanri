@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Print the fork versionName exactly as app/build.gradle computes it:
 #
-#   <customBaseVersionName>[+<base commit date>.<HH-MM>.g<sha8>]+<customBuildNumber, 3 digits>
+#   <customBaseVersionName>[+<base commit date>.<HH-MM>.g<sha8>]+<BUILD_NUMBER, 3 digits>
 #
 # e.g. 4.1.1+2026-11-03.19-47.gdc4154f4+143
 #
@@ -29,8 +29,8 @@ GP="$REPO_ROOT/gradle.properties"
 base_name=$(grep -oP '^customBaseVersionName=\K.+' "$GP" || true)
 [[ -n "$base_name" ]] || die "customBaseVersionName=<string> line not found in $GP"
 
-build_no=$(grep -oP '^customBuildNumber=\K\d+' "$GP" || true)
-[[ -n "$build_no" ]] || die "customBuildNumber=<int> line not found in $GP"
+build_no=$(grep -oP '^BUILD_NUMBER=\K\d+' "$GP" || true)
+[[ -n "$build_no" ]] || die "BUILD_NUMBER=<int> line not found in $GP"
 
 pin=""
 sha=$(git -C "$REPO_ROOT" merge-base HEAD master 2>/dev/null | cut -c1-8 || true)

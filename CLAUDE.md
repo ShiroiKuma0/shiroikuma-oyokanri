@@ -50,7 +50,7 @@ timestamp unreadable ⇒ `+g<sha>` alone. A missing pin must never cost a build.
 
 **The numbers (2026-12-08).** `tools/bump-build.sh` raises them in `gradle.properties` before every
 build: `FORK_VERSION_CODE` is the versionCode, one higher with every build and never reset;
-`customBuildNumber` is the `+NNN` counter, restarting at 0 whenever the base differs from
+`BUILD_NUMBER` is the `+NNN` counter, restarting at 0 whenever the base differs from
 `customBuildPin`, else rising by one. `customBaseVersionName`/`customBaseVersionCode` mirror
 upstream’s `defaultConfig` pair (copied by hand when upstream moves it); nothing computes from the
 code any more. The counter is **zero-padded to three digits in `versionName` as well as in the file
