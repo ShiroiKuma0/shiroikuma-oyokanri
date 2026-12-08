@@ -33,3 +33,6 @@ kxkb/*.*~
 .claude/.cache/
 
 .scratch/
+
+# Fork: the signing password, read by the signing step; never committed.
+keystore.properties

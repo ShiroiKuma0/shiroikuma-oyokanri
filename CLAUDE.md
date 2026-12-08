@@ -1,10 +1,9 @@
 # CLAUDE.md — 白い熊 応用管理 (`shiroikuma.oyokanri`)
 
-This file is loaded automatically by Claude Code. It captures the fork's facts,
-build pipeline, and operating conventions so a fresh session can pick up
-exactly where the previous one left off. The full per-commit changelog and
-engineering lessons live in **`.claude/skills/appmanager-fork/SKILL.md`** —
-consult that for the "why" behind anything in here.
+This file is loaded automatically by Claude Code. It holds what is particular to this app’s code.
+**Sync, commit and release are the global skills “up”, “c” and “p”, with the sheet
+`~/.claude/skills/up/repos/shiroikuma-oyokanri.md`** — remotes, tracking, the version scheme, the
+build command, delivery, the changelog and what must survive a sync are there, not here.
 
 ## Project
 
@@ -12,9 +11,8 @@ consult that for the "why" behind anything in here.
 - `applicationId`: `shiroikuma.oyokanri` (installs side-by-side with the official build; renamed from the former `shiroikuma.appmanager`, so it is a fresh install rather than an update).
 - Java package (unchanged from upstream): `io.github.muntashirakon.AppManager`.
 - Display label: 白い熊 応用管理.
-- Remote: `origin` → ShiroiKuma0/shiroikuma-oyokanri (formerly ShiroiKuma0/appmanager); `upstream` → MuntashirAkon/AppManager.
-- Branch: **`custom`** — all fork work lives here; pushes go to `origin/custom`. `master` mirrors upstream.
-- **Upstream tracking: `git`** (白い熊, 2026-08-06) — `custom` is rebased onto upstream **master commits**, not onto release tags, so the fork versionName pins the upstream base: `<upstream>+<base commit date>.<HH-MM>.g<sha8>+<BUILD_NUMBER, 3 digits>`, e.g. `4.1.0+2026-06-29.21-57.gfc1e7007+089` (the `HH-MM` and the `+` grouping arrived 2026-08-12; this repo was already rendering the timestamp in UTC). See the global **`git-versioning`** skill for the rationale and the exact format, and the versioning rules under *Build & deploy pipeline* below for what this repo must NOT do with the counter.
+- Branch: **`custom`** — all fork work lives here. `master` mirrors upstream.
+- Our changelog is `CHANGELOG-shiroikuma.md`.
 
 ## Target device & environment
 
@@ -23,66 +21,40 @@ consult that for the "why" behind anything in here.
 - Dev machine: Tuxedo OS Prague (TZ **Europe/Prague**).
 - JDK: `/usr/lib/jvm/java-21-openjdk-amd64` (Japanese locale, so `javac` prints `ノート:` instead of `Note:`).
 - Android SDK: `~/android-sdk`. Each build writes `local.properties` with `sdk.dir=$ANDROID_HOME`.
-- Keystore: `~/.android-keystores/appmanager-custom.jks`
-  - alias: `appmanager`
-  - keystore + key password: **never written into a tracked file** — it lives in `~/.android-keystores/appmanager-custom.pw` (mode 600, one line) and in 白い熊's private record `android-keystores.org`. Commands read it with `--ks-pass file:…` **alone — never add `--key-pass`**: given the same file twice, `apksigner` takes the store password from line 1 and the key password from line 2, and the one-line file ends signing with “Failed to read Key … password for signer #1 : end of file reached”; with `--ks-pass` alone it uses the store password for the key, which is right here (for `keytool`/`jarsigner`: `-storepass:file ~/.android-keystores/appmanager-custom.pw`). Re-passworded 2026-11-30; key and certificate unchanged.
+- Keystore: `~/.android-keystores/appmanager-custom.jks`, alias `appmanager`. The password is
+  **never written into a tracked file**: the signing step reads it from the gitignored
+  `keystore.properties` in the repository root (`storePassword=…`, mode 600), e.g.
+  `KS_PASS=$(grep -oP '^storePassword=\K.*' keystore.properties) apksigner sign … --ks-pass env:KS_PASS`.
+  Give `--ks-pass` **alone — never add `--key-pass`**: the store password is the key password
+  here, and `--key-pass` on the same one-line file ends signing with “Failed to read Key …
+  password for signer #1 : end of file reached”. Re-passworded 2026-11-30; key and certificate
+  unchanged.
 
-## Build & deploy pipeline
+## Build — what is particular to this app
 
-**Always build after changes.** Whenever you finish a set of working-tree edits (Java/XML/resources), run the full pipeline below to completion — bump, assemble, sign, verify, copy the signed APK to `~/tmp/` — without waiting for the user to say "Build". Treat a task as unfinished until it has produced a fresh signed APK on disk. If the build fails, stop and surface the error rather than reporting the change as done.
+The build command is heading 5 of the sheet. Build after every finished change, without waiting to
+be asked, and deliver as the sheet says. Work files of the build (aligned and signed APK) go to the
+session scratchpad, never to bare `/tmp`.
 
-**Deliver automatically after every build — never ask.** Standing instruction from 白い熊 (2026-08-06), replacing the former "always ask via `AskUserQuestion`" rule: follow the global **`/after-build`** skill and its delivery chain, and do not put a question between the build and the delivery. After a successful build, walk the chain yourself — `adb devices` (**unsandboxed**, per `/adb-check`) → `adb connect 192.168.1.87:5555` → `adb connect skhw:15555` → `scp` to `skhw:~/tmp/` — and deliver **exactly once**, to the first target that answers. Those are all the **same machine**, so never deliver by two paths. Never ask "how should I deliver?" and never ask "is the phone connected?" — the chain answers that itself. Any wireless adb session opened for the batch gets `adb disconnect`ed at the end of it (check `ps` for a live `scrcpy` first). Then say plainly what landed and where.
+**The version.** The name is `<customBaseVersionName>+<base commit date>.<HH-MM>.g<sha8>+<NNN>`,
+e.g. `4.1.1+2026-11-03.19-47.gdc4154f4+143`; the APK is
+`shiroikuma-oyokanri_$(tools/fork-version.sh)_arm64-v8a.apk`. The sha is `git merge-base HEAD
+master` — **the upstream commit our patches sit on**, never our own HEAD and never `master`’s tip
+(which overstates the base whenever master is fast-forwarded but `custom` not yet rebased). The
+timestamp is that commit’s **committer date and time in UTC** — never build time — and exists only
+so the names sort. **Two halves that must stay in step**: `upstreamBasePin()` in `app/build.gradle`
+(via `providers.exec` — a plain `ProcessBuilder`/`String.execute()` is a configuration-cache
+failure) and **`tools/fork-version.sh`** (the single renderer for the pipeline and for
+`tools/bump-build.sh`’s printed line). Both **degrade rather than fail**: no `master` ⇒ no pin, the
+timestamp unreadable ⇒ `+g<sha>` alone. A missing pin must never cost a build.
 
-Output APK is named `shiroikuma-oyokanri_$(tools/fork-version.sh)_arm64-v8a.apk`, e.g. `shiroikuma-oyokanri_4.1.0.2026-06-29.gfc1e7007+089_arm64-v8a.apk`. Always copy the signed APK to `~/tmp/` before pushing to the device, so a record stays on disk.
-
-**The versionName pins the upstream commit we are rebased on (+89).** `custom` follows upstream **master**, whose versionName literal (`4.1.0`) has not moved since 2026-06-29 and will not move until upstream releases — so `4.1.0+088` said nothing whatever about how current the fork was. The name is now `<customBaseVersionName>+<base commit date>.<HH-MM>.g<sha8>+<NNN>`, where the sha is `git merge-base HEAD master` — **the upstream commit our patches sit on**, never our own HEAD (that is what `+N` and the release tag already say) and never `master`'s tip (which overstates the base whenever master is fast-forwarded but `custom` not yet rebased). The timestamp is that commit's **committer date and time in UTC** — never build time, or two builds on one upstream base would disagree — and exists only so the names sort: a bare sha is random text and buries the newest APK mid-list, and a bare date ties whenever two syncs land on one day, handing the ordering straight back to that sha (hence `HH-MM`, 白い熊 2026-08-12). **Two halves that must stay in step**: `upstreamBasePin()` in `app/build.gradle` (Gradle, via `providers.exec` — a plain `ProcessBuilder`/`String.execute()` is a configuration-cache failure, which is why `buildTime()` already does it this way) and **`tools/fork-version.sh`** (shell, the single source of truth for the pipeline and for `tools/bump-build.sh`'s printed line). Both **degrade rather than fail**: no `master` ⇒ no pin, git present but the timestamp unreadable ⇒ `+g<sha>` alone. A missing pin must never cost a build.
-
-**LANDMINE — do NOT reset `customBuildNumber` on an upstream sync in this repo.** The `git-versioning` skill says the counter resets to 1 on each sync; that holds where the upstream commit feeds `versionCode`. Here it does not — `versionCode = customBaseVersionCode * 10000 + customBuildNumber`, and `customBaseVersionCode` (450) only moves when upstream cuts a **release**. Resetting the counter after an ordinary master rebase would therefore drive the versionCode **backwards** and Android would refuse the install as a downgrade. Reset it **only** in the same edit that raises `customBaseVersionCode`; every other rebase just keeps counting, and the pin is what records that upstream moved.
-
-**The build counter is zero-padded to three digits — in the filename AND in `versionName` (+63).** The `/after-build` convention pads the filename so `~/tmp` sorts in build order; `app/build.gradle` must pad too, or the two disagree in the place that matters. Before +63 the file read `+062` while the **manifest** read `+62`, which is what Android and every installer actually show — 白い熊 caught it in shiroikuma-universalinstaller's install dialog. `versionName "${customBaseVersionName}${upstreamPin}+${String.format('%03d', customBuildNumber)}"`, and `tools/bump-build.sh` prints the same by delegating to `tools/fork-version.sh` (it used to render its own `printf '%s+%03d\n'`, which is exactly how a second copy of the format drifts). `versionCode` stays plain integer arithmetic, so upgrade ordering is untouched. Note the `publish-version` skill derives its git tag from the version name, so tags carry the padding from +063 on; earlier published tags (`4.1.0+55`) are **never** retagged.
-
-```bash
-# from repo root
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-export PATH="$JAVA_HOME/bin:$PATH"
-export ANDROID_HOME=$HOME/android-sdk
-
-tools/bump-build.sh                            # increments customBuildNumber
-echo "sdk.dir=$ANDROID_HOME" > local.properties
-
-./gradlew clean
-# Filter benign output on BOTH streams; preserve the exit code with pipefail.
-set -o pipefail
-./gradlew :app:assembleRelease \
-    2> >(grep -vE 'ノート:|Note:|\[CXX5304\]' >&2) \
-  | grep -vE 'ノート:|Note:|\[CXX5304\]'
-
-UNSIGNED_APK=$(find app/build/outputs/apk/release -name '*-unsigned.apk' | head -1)
-
-# HARD GATE: the embedded server JARs must be present AND non-empty, or ADB mode
-# is dead on arrival (see "Server JARs" note below). Refuse to sign otherwise.
-for j in assets/am.jar assets/main.jar; do
-    sz=$(unzip -p "$UNSIGNED_APK" "$j" 2>/dev/null | wc -c)
-    [ "$sz" -gt 0 ] || { echo "FATAL: $j is empty/missing in APK — refusing to ship"; exit 1; }
-done
-
-zipalign -p -f 4 "$UNSIGNED_APK" /tmp/am-aligned.apk
-apksigner sign --ks ~/.android-keystores/appmanager-custom.jks \
-    --ks-key-alias appmanager \
-    --ks-pass file:$HOME/.android-keystores/appmanager-custom.pw \
-    --out /tmp/am-signed.apk /tmp/am-aligned.apk
-apksigner verify --verbose /tmp/am-signed.apk 2>&1 | grep -v 'not protected by signature'
-
-# Base version + upstream-base pin + zero-padded counter, from the one place that renders it.
-# Never re-derive this from gradle.properties by hand — the pin would be dropped and the
-# filename would stop matching the manifest.
-apk_name="shiroikuma-oyokanri_$(tools/fork-version.sh)_arm64-v8a.apk"
-cp /tmp/am-signed.apk ~/tmp/"$apk_name"
-
-# Deliver straight away — first target that answers, exactly once (see the
-# delivery rule above). adb ALWAYS runs unsandboxed.
-adb push /tmp/am-signed.apk "/sdcard/tmp/$apk_name"    # or: scp ~/tmp/"$apk_name" skhw:~/tmp/
-```
+**The numbers (2026-12-08).** `tools/bump-build.sh` raises them in `gradle.properties` before every
+build: `FORK_VERSION_CODE` is the versionCode, one higher with every build and never reset;
+`customBuildNumber` is the `+NNN` counter, restarting at 0 whenever the base differs from
+`customBuildPin`, else rising by one. `customBaseVersionName`/`customBaseVersionCode` mirror
+upstream’s `defaultConfig` pair (copied by hand when upstream moves it); nothing computes from the
+code any more. The counter is **zero-padded to three digits in `versionName` as well as in the file
+name** — before +63 the file read `+062` while the manifest read `+62`.
 
 Filter notes:
 - `ノート:` / `Note:` are mandatory `javac` summary notes for deprecation/unchecked usage; `-Xlint:none` and `-nowarn` do not suppress them.
@@ -94,7 +66,7 @@ gitignored and regenerated every build by `:server:create<Variant>ServerJars`
 `main.jar` is the bootstrap the ADB shell runs to launch AppManager's server; an
 empty/missing one makes **ADB mode hang on init then fall back to no-root** (build
 +79 shipped a **0-byte main.jar** this way and looked like a code regression — it
-was a build race). Two structural guards now prevent it, plus the gate above:
+was a build race). Two structural guards now prevent it, plus the gate in the build command:
 1. **Ordering** — `app/build.gradle` makes `merge<Variant>Assets dependsOn
    :server:create<Variant>ServerJars` via a plain `tasks.matching` edge (the old
    `applicationVariants.mergeAssetsProvider` edge was unreliable under the
@@ -106,18 +78,9 @@ was a build race). Two structural guards now prevent it, plus the gate above:
    consumer sees a whole JAR or none, never a partial. Diagnose a suspected recurrence
    with `unzip -p <apk> assets/main.jar | wc -c` (compare a known-good vs bad APK).
 
-## Push workflow
-
-When the user says **"Push"**:
-1. `git add -A` (include new files).
-2. Show `git status` for the user to review.
-3. `git commit -m "<concise imperative title>" -m "<multi-line body describing what changed and why>"`.
-4. `git push origin custom` — **never force-push**.
-5. Report the resulting commit hash and a one-line summary.
-
 ## Translation workflow
 
-The user supplies an English label plus its Japanese translation and where they see it. Procedure:
+白い熊 supplies an English label plus its Japanese translation and where they see it. Procedure:
 1. Find the matching string-resource name in `app/src/main/res/values/strings.xml` (e.g. "Frozen apps" → `name="filter_frozen_apps"`).
 2. Add `<string name="…">…</string>` to `app/src/main/res/values-ja/strings.xml` under the marker `<!-- Fork: user-supplied Japanese translations -->`.
 3. The translation applies wherever that resource is referenced, including the toolbar (via `MainToolbarPrefs.titleForKey`).
@@ -183,19 +146,13 @@ or answering a question about it**, and read `privileges-and-startup.md` before 
 - The selection toolbar button label is whatever `MainToolbarPrefs.titleForKey` returns; the menu-XML title is overridden.
 - For new toolbar actions: id in the selection-actions menu XML + key registered in `MainToolbarPrefs.ALL_KEYS` + entries in the three switch maps + dispatch in `MainActivity` + (optionally) gating in `MainBatchOpsHandler`.
 
-## Workflow notes for Claude Code (vs. the earlier Claude.ai sessions)
+## Keeping notes
 
-The skill file `.claude/skills/appmanager-fork/SKILL.md` describes a fork-development history that ran inside Claude.ai with a paste-ready patch workflow ("emit a patch → user applies → user says Push → finalize hash"). **In Claude Code that workflow no longer applies** — you have direct file-edit, bash, and git tools. So:
-
-- Edit files in the working tree directly. Don't generate patch files unless the user explicitly asks for one.
-- Don't generate paste-ready shell blocks (cyan echo prefixes, yellow gates, etc.); run the commands yourself.
-- "Build" still means run the full pipeline above. "Push" still triggers the commit-and-push flow. Note that you also build automatically after finishing any change (see **"Always build after changes"** under Build & deploy pipeline) — an explicit "Build" is just a way to force it again.
-- The skill's historical "deliver patch + zip + in-flight bullet → swap to hash" rituals are claude.ai artefacts; just commit directly with a good message body.
-- When a new piece of knowledge surfaces (a new chokepoint, a non-obvious file naming convention, a regression cause), write it into the matching file under `.claude/reference/` (or the `appmanager-fork` skill for build/rebase history) so it persists into the next session. **Keep this file lean** — Claude Code truncates a `CLAUDE.md` over 150k characters, which is why the notes were moved out on 2026-11-15. Only a rule that must hold in *every* session earns a line here, under *Rules that hold everywhere*; a new area gets a new reference file and a row in the index.
+When a new piece of knowledge surfaces (a new chokepoint, a non-obvious file naming convention, a regression cause), write it into the matching file under `.claude/reference/` so it persists into the next session. **Keep this file lean** — Claude Code truncates a `CLAUDE.md` over 150k characters, which is why the notes were moved out on 2026-11-15. Only a rule that must hold in *every* session earns a line here, under *Rules that hold everywhere*; a new area gets a new reference file and a row in the index.
 
 ## Commit / branch process
 
-- `custom` is a growing stack of small, self-describing commits on top of upstream `master`. **Keep appending commits**; when a new upstream version is released, **rebase `custom` onto it**. There is no goal to squash the history down to a fixed number of commits — do not autosquash/collapse the stack.
+- `custom` is a growing stack of small, self-describing commits on top of upstream `master`. **Keep appending commits**; when a new upstream version is released, **rebase `custom` onto it (“up”)**. There is no goal to squash the history down to a fixed number of commits — do not autosquash/collapse the stack.
 
 ## Commit convention — no Claude attribution
 
