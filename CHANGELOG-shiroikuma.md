@@ -17,9 +17,12 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
-## Unreleased
+## 4.1.1+2026-11-03.19-47.gdc4154f4+144 — 2026-12-08
 
 ### 白い熊 応用管理
+
+This release covers builds `+143` and `+144`. Nothing changes inside the app; the release brings
+the fork’s numbering and records in line with the rules all 白い熊 forks now share.
 
 - **The version code is a plain number that rises with every build** (`FORK_VERSION_CODE`,
   starting at 4510143) instead of upstream’s code × 10000 + the build counter. Updates keep
@@ -27,7 +30,10 @@ retagged.
 - **The build counter restarts at `+000` on every new upstream base**, so the `+NNN` of a version
   counts the builds on that base.
 - The counter’s key in `gradle.properties` is now `BUILD_NUMBER` (was `customBuildNumber`).
-- This changelog is now `CHANGELOG-shiroikuma.md`, in the shape above.
+- This changelog is now `CHANGELOG-shiroikuma.md`, in the shape above: every release has its own
+  part and the upstream base it is built on.
+- The signing password is read from a file kept outside version control, and the old in-repository
+  agent skills are retired in favour of the shared ones.
 
 ### Upstream AppManager 4.1.1 at `dc4154f4`
 
