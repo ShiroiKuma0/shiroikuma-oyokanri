@@ -7,7 +7,10 @@ plugins {
 
 def customBuildNumber = (project.findProperty('customBuildNumber') ?: '0') as Integer
 def customBaseVersionName = project.findProperty('customBaseVersionName') ?: '4.0.5'
-def customBaseVersionCode = (project.findProperty('customBaseVersionCode') ?: '0') as Integer
+// Fork (白い熊, 2026-12-08): the versionCode is a plain number of its own, one higher with every
+// build and never reset — no longer computed from upstream's code and the build counter, so the
+// counter may restart at +000 on every new upstream base without the code going backwards.
+def forkVersionCode = (project.findProperty('FORK_VERSION_CODE') ?: '0') as Integer
 // Fork: upstream-base pin (see upstreamBasePin() at the bottom of this file, the
 // `git-versioning` skill, and the versioning section of CLAUDE.md). Script-level `def`,
 // NOT inside android {} — nested-closure visibility there is unreliable and has silently
@@ -36,15 +39,14 @@ android {
         applicationId 'shiroikuma.oyokanri'
         minSdk min_sdk
         targetSdk target_sdk
-        versionCode customBaseVersionCode * 10000 + customBuildNumber
+        versionCode forkVersionCode
         // Fork: the build counter is zero-padded to three digits, matching the APK
         // filename convention (~/tmp then sorts in build order). It has to be done
         // HERE as well as in the delivery step, or the two disagree: the filename
         // read +062 while the manifest — which is what Android and every installer
-        // actually show — read +62. versionCode above stays plain integer
-        // arithmetic, so upgrade ordering is untouched; this is only how the name
-        // reads.
-        // Fork: ${upstreamPin} is ".<base commit date>.g<sha8>" — the upstream commit this
+        // actually show — read +62. The versionCode above is FORK_VERSION_CODE, so
+        // upgrade ordering never depends on this counter.
+        // Fork: ${upstreamPin} is "+<base commit date>.<HH-MM>.g<sha8>" — the upstream commit this
         // stack of patches sits on. Upstream's own versionName stands still between releases,
         // so without it nothing in the name says whether we are behind upstream.
         versionName "${customBaseVersionName}${upstreamPin}+${String.format('%03d', customBuildNumber)}"

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Print the fork versionName exactly as app/build.gradle computes it:
 #
-#   <customBaseVersionName>[.<upstream base date>.g<sha8>]+<customBuildNumber, 3 digits>
+#   <customBaseVersionName>[+<base commit date>.<HH-MM>.g<sha8>]+<customBuildNumber, 3 digits>
 #
-# e.g. 4.1.0.2026-06-29.gfc1e7007+089
+# e.g. 4.1.1+2026-11-03.19-47.gdc4154f4+143
 #
 # This is the SHELL half of the version scheme and the only place it is spelled out for the
 # build pipeline: the APK filename and the manifest version agree only while both derive the
@@ -12,7 +12,7 @@
 #
 # The pin is the merge-base of HEAD and master (the upstream mirror), i.e. the upstream commit
 # our patches sit on — never our own HEAD, never master's tip. The date is that commit's
-# committer date in UTC, so every build on one upstream base shares it and the names in ~/tmp
+# committer date and time in UTC, so every build on one upstream base shares it and the names in ~/tmp
 # sort chronologically. Missing git or missing master degrades to no pin at all rather than
 # failing: nothing here is worth losing a build over.
 

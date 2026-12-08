@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Bump customBuildNumber in gradle.properties by 1. Print new full version "X.Y.Z+N".
+# Raise the fork's version numbers in gradle.properties before a build, then print the new
+# versionName (via tools/fork-version.sh), e.g. 4.1.1+2026-11-03.19-47.gdc4154f4+143.
 #
-# Used by the dev build flow so every dev APK gets a fresh build number, which
-# surfaces in the app's versionName (e.g. 4.0.5+3) and versionCode (e.g. 4450003)
-# so Android knows newer builds are upgrades.
+#   FORK_VERSION_CODE  +1 on every build, never reset — it is the versionCode.
+#   customBuildNumber  the +NNN counter: restarts at 0 when the upstream base changed (the pin,
+#                      git merge-base HEAD master, differs from customBuildPin), else +1.
+#   customBuildPin     the 8-char sha of the base the counter belongs to.
 #
-# Counter is monotonic. Gaps are fine — if you abort a build at the pause gate
-# the bump still happened, that's by design. Use git checkout -- gradle.properties
-# to roll back a specific bump if you really want.
+# Every build raises the numbers, an aborted one included: a gap is fine, a reuse is not.
+# Commit gradle.properties with the next commit.
 
 set -euo pipefail
 
@@ -19,15 +20,31 @@ GP="$REPO_ROOT/gradle.properties"
 
 [[ -f "$GP" ]] || die "gradle.properties not found: $GP"
 
-current=$(grep -oP '^customBuildNumber=\K\d+' "$GP" || true)
-[[ -n "$current" ]] || die "customBuildNumber=<int> line not found in $GP"
+counter=$(grep -oP '^customBuildNumber=\K\d+' "$GP" || true)
+[[ -n "$counter" ]] || die "customBuildNumber=<int> line not found in $GP"
+code=$(grep -oP '^FORK_VERSION_CODE=\K\d+' "$GP" || true)
+[[ -n "$code" ]] || die "FORK_VERSION_CODE=<int> line not found in $GP"
+old_pin=$(grep -oP '^customBuildPin=\K\S*' "$GP" || true)
 
-new=$((current + 1))
-sed -i "s/^customBuildNumber=${current}\$/customBuildNumber=${new}/" "$GP"
+pin=$(git -C "$REPO_ROOT" merge-base HEAD master 2>/dev/null | cut -c1-8 || true)
 
-# Delegate the rendering to tools/fork-version.sh — one place computes the fork
-# versionName (base version + upstream-base pin + zero-padded counter), so the bump
-# line, the APK filename and the manifest can never disagree. Printing the raw
-# integer here, or omitting the pin, made the bump line disagree with everything
-# downstream.
+if [[ ${#pin} -eq 8 && -n "$old_pin" && "$pin" != "$old_pin" ]]; then
+    new_counter=0          # a new upstream base: the counter starts again at +000
+else
+    new_counter=$((counter + 1))
+fi
+new_code=$((code + 1))
+
+sed -i "s/^customBuildNumber=.*/customBuildNumber=${new_counter}/" "$GP"
+sed -i "s/^FORK_VERSION_CODE=.*/FORK_VERSION_CODE=${new_code}/" "$GP"
+if [[ ${#pin} -eq 8 ]]; then
+    if grep -q '^customBuildPin=' "$GP"; then
+        sed -i "s/^customBuildPin=.*/customBuildPin=${pin}/" "$GP"
+    else
+        printf 'customBuildPin=%s\n' "$pin" >> "$GP"
+    fi
+fi
+
+# One place renders the versionName (tools/fork-version.sh), so the bump line, the APK file
+# name and the manifest can never disagree.
 "$SCRIPT_DIR/fork-version.sh"
