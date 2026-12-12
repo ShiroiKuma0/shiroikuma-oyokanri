@@ -17,6 +17,30 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+146 — 2026-12-12
+
+### 白い熊 応用管理
+
+This release covers builds `+145` and `+146`.
+
+- **Save APK in the app pane asks where to save.** Until now this pill, offered in the pane editor
+  but hidden by default, only opened App info. It now opens the system directory picker and writes
+  the app’s APK — an `.apks` for a split app — into the chosen directory, named by the saved-APK
+  name format; a file of the same name there is replaced. A toast names the file written
+  (“%sを保存しました”), or says the APK could not be extracted. Folding the phone while the picker
+  is open does not lose which app was being saved.
+- **New Share APK pill in the app pane.** It builds the same file as App info’s Share APK and opens
+  the share sheet.
+- Both pills are shown by default, right after Share backup, and only on a row whose app is
+  installed. On a pane that was edited before, they are placed there once; hiding or moving them
+  afterwards stands.
+- The selection bar’s batch Save APK is unchanged: it still writes into the backup directory’s
+  `apks` subdirectory.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+144 — 2026-12-08
 
 ### 白い熊 応用管理
