@@ -45,6 +45,7 @@ public final class AppPanePrefs {
     private static final String PREF_MIGRATED_FREEZE_LEVELS = "migrated_freeze_levels";
     private static final String PREF_MIGRATED_APP_LAUNCH = "migrated_app_launch";
     private static final String PREF_MIGRATED_REINSTALL = "migrated_reinstall";
+    private static final String PREF_MIGRATED_APK_PILLS = "migrated_apk_pills";
     private static final String DELIM = ",";
 
     /** Every action the pane can offer. Stable wire keys — never rename one. */
@@ -68,6 +69,8 @@ public final class AppPanePrefs {
             "uninstall",
             "add_to_profile",
             "save_apk",
+            // Fork (白い熊): hand this app's APK (or APKS) to another app, as App info's menu does.
+            "share_apk",
             "clear_data",
             "clear_cache",
             "battery",
@@ -84,7 +87,8 @@ public final class AppPanePrefs {
     /** What a fresh install shows, in this order. */
     private static final List<String> DEFAULT_VISIBLE = Collections.unmodifiableList(Arrays.asList(
             "open", "app_info", "snooping", "freeze_level_1", "freeze_level_2", "freeze_level_3",
-            "freeze_level_4", "force_stop", "reinstall", "backup", "restore", "share_backup", "note",
+            "freeze_level_4", "force_stop", "reinstall", "backup", "restore", "share_backup", "save_apk",
+            "share_apk", "note",
             "uninstall", "clear_data", "app_launch"));
 
     /**
@@ -230,6 +234,39 @@ public final class AppPanePrefs {
         save(ctx, visible, hidden);
     }
 
+    /**
+     * Fork (白い熊): one-shot promotion of {@code save_apk} and {@code share_apk} into the visible
+     * set, right after {@code share_backup} — the same trap and the same answer as
+     * {@link #migrateClearDataVisible}. {@code save_apk} has always been in {@link #ALL_KEYS} and
+     * sits in the stored hidden list; {@code share_apk} is new and in neither. Fires once, so
+     * hiding either afterwards stands.
+     */
+    public static void migrateApkPillsVisible(@NonNull Context ctx) {
+        SharedPreferences sp = sp(ctx);
+        if (sp.getBoolean(PREF_MIGRATED_APK_PILLS, false)) {
+            return;
+        }
+        sp.edit().putBoolean(PREF_MIGRATED_APK_PILLS, true).apply();
+        String visibleRaw = sp.getString(PREF_VISIBLE_ORDER, null);
+        String hiddenRaw = sp.getString(PREF_HIDDEN_ORDER, null);
+        if (visibleRaw == null && hiddenRaw == null) {
+            // Never edited: DEFAULT_VISIBLE already carries both.
+            return;
+        }
+        List<String> visible = new ArrayList<>(parseKeys(visibleRaw));
+        List<String> hidden = new ArrayList<>(parseKeys(hiddenRaw));
+        int at = visible.indexOf("share_backup");
+        at = at < 0 ? visible.size() : at + 1;
+        for (String key : new String[]{"save_apk", "share_apk"}) {
+            hidden.remove(key);
+            if (!visible.contains(key)) {
+                visible.add(at, key);
+            }
+            at = visible.indexOf(key) + 1;
+        }
+        save(ctx, visible, hidden);
+    }
+
     @StringRes
     public static int titleForKey(@NonNull String key) {
         switch (key) {
@@ -253,6 +290,7 @@ public final class AppPanePrefs {
             case "uninstall":       return R.string.uninstall;
             case "add_to_profile":  return R.string.add_to_profile;
             case "save_apk":        return R.string.save_apk;
+            case "share_apk":       return R.string.share_apk;
             case "clear_data":      return R.string.clear_data;
             case "clear_cache":     return R.string.clear_cache;
             case "battery":         return R.string.battery_title;
@@ -285,6 +323,7 @@ public final class AppPanePrefs {
             case "uninstall":       return R.drawable.ic_trash_can;
             case "add_to_profile":  return R.drawable.ic_file_plus;
             case "save_apk":        return R.drawable.ic_get_app;
+            case "share_apk":       return R.drawable.ic_share;
             case "clear_data":      return R.drawable.ic_clear_data;
             case "clear_cache":     return R.drawable.ic_clear_cache;
             case "battery":         return R.drawable.ic_battery_history;

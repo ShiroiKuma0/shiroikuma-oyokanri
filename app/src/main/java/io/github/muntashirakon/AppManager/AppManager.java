@@ -60,6 +60,7 @@ public class AppManager extends Application {
         AppPanePrefs.migrateFreezeLevelPills(this);
         AppPanePrefs.migrateAppLaunchVisible(this);
         AppPanePrefs.migrateReinstallVisible(this);
+        AppPanePrefs.migrateApkPillsVisible(this);
         // Fork: a Shizuku server pushes its binder whenever it likes, including while no activity of
         // ours exists, so the listeners that notice a lost/returned server have to be registered for
         // the life of the process rather than by a screen.

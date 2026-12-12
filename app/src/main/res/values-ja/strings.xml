@@ -1713,4 +1713,6 @@
     <string name="known_fix_aa_wallpaper_description">Android Autoが端末の壁紙を読み取れるようにします。Android Autoの「スマートフォンの壁紙を使用」設定に必要で、許可されていないと設定が自動的にオフに戻り、車の画面に青い枠が表示されます。</string>
     <string name="known_fix_applied">%1$s：完了しました。読み直して確認済みです。</string>
     <string name="known_fix_refused">%1$s：端末が変更を受け付けませんでした。</string>
+    <!-- Fork (白い熊): app pane Save APK, after the directory picker. -->
+    <string name="apk_saved_as">%1$sを保存しました</string>
 </resources>

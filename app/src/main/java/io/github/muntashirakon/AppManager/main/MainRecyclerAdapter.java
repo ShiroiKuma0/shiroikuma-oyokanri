@@ -1542,6 +1542,14 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
             case "reinstall":
                 reinstallExisting(item);
                 break;
+            case "save_apk":
+                // Fork (白い熊): the batch "Save APK" over one package — progress page and log
+                // included — rather than a detour through App details.
+                mActivity.saveApkSingle(item.packageName, userId);
+                break;
+            case "share_apk":
+                shareApk(item, userId);
+                break;
             case "note":
                 AppNotesManager.showNoteDialog(mActivity, item.packageName, item.label,
                         () -> notifyItemChanged(indexOf(item)));
@@ -1556,7 +1564,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 break;
             default:
-                // Uninstall, clear data/cache, save APK, profiles, manifest and scanner all have
+                // Uninstall, profiles, manifest and scanner all have
                 // a single-app home in App details; sending the row there beats a second copy of
                 // each flow living in the list. App info is that home — none of them is a snooping
                 // question, so none should land on 盗み見 just because it sits first.
@@ -1601,6 +1609,40 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                 }
                 mActivity.startActivity(PackageInstallerActivity.getLaunchableInstance(mActivity, item.packageName));
             });
+        });
+    }
+
+    /**
+     * Fork (白い熊): share this app's APK (APKS for a split app), the same file App info's
+     * "Share APK" builds. Copying the APK is disk work and asking for the package info may wait on
+     * the privileged server, so both run on a worker.
+     */
+    private void shareApk(@NonNull ApplicationItem item, int userId) {
+        final Context ctx = mActivity.getApplicationContext();
+        mActivity.showProgressIndicator(true);
+        ThreadUtils.postOnBackgroundThread(() -> {
+            try {
+                android.content.pm.PackageInfo info = PackageManagerCompat.getPackageInfo(item.packageName,
+                        android.content.pm.PackageManager.GET_SHARED_LIBRARY_FILES
+                                | MATCH_UNINSTALLED_PACKAGES | PackageManagerCompat.MATCH_DISABLED_COMPONENTS
+                                | PackageManagerCompat.MATCH_STATIC_SHARED_AND_SDK_LIBRARIES, userId);
+                Path apk = io.github.muntashirakon.AppManager.apk.ApkUtils.getSharableApkFile(ctx, info);
+                ThreadUtils.postOnMainThread(() -> {
+                    mActivity.showProgressIndicator(false);
+                    Intent intent = new Intent(Intent.ACTION_SEND)
+                            .setType("application/*")
+                            .putExtra(Intent.EXTRA_STREAM,
+                                    io.github.muntashirakon.AppManager.fm.FmProvider.getContentUri(apk))
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    mActivity.startActivity(Intent.createChooser(intent, ctx.getString(R.string.share_apk)));
+                });
+            } catch (Throwable th) {
+                Log.e(TAG, "Share APK failed for " + item.packageName, th);
+                ThreadUtils.postOnMainThread(() -> {
+                    mActivity.showProgressIndicator(false);
+                    displayLongToast(R.string.failed_to_extract_apk_file);
+                });
+            }
         });
     }
 

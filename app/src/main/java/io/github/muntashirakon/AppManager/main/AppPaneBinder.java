@@ -155,6 +155,7 @@ public final class AppPaneBinder {
             case "clear_data":
             case "clear_cache":
             case "save_apk":
+            case "share_apk":
             case "app_settings":
                 return item.isInstalled ? context.getString(AppPanePrefs.titleForKey(key)) : null;
             case "backup":

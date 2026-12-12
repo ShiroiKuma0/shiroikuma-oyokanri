@@ -3427,4 +3427,6 @@
     <string name="known_fix_aa_wallpaper_description">Lets Android Auto read the phone\'s wallpaper. Its setting “Use phone\'s wallpaper” needs this; without it the setting switches itself off and the car screen gets a blue frame.</string>
     <string name="known_fix_applied">%1$s: done, and confirmed by reading it back.</string>
     <string name="known_fix_refused">%1$s: the phone did not accept the change.</string>
+    <!-- Fork (白い熊): app pane Save APK, after the directory picker. -->
+    <string name="apk_saved_as">Saved %1$s</string>
 </resources>

@@ -2134,6 +2134,86 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         ContextCompat.startForegroundService(this, BatchOpsService.getServiceIntent(this, item));
     }
 
+    /**
+     * Fork (白い熊): the app pane's "Save APK" asks where to put the file — a directory picker —
+     * rather than writing silently into the backup directory's "apks" subdirectory.
+     *
+     * <p>The package waits in a static field while the picker is open: folding the Mate XT
+     * rebuilds this activity, and an instance field would forget what was being saved.
+     */
+    void saveApkSingle(@NonNull String packageName, int userId) {
+        sPendingApkPackage = packageName;
+        sPendingApkUser = userId;
+        mSaveApkDirectory.launch(null);
+    }
+
+    @Nullable
+    private static volatile String sPendingApkPackage;
+    private static volatile int sPendingApkUser;
+
+    private final ActivityResultLauncher<Uri> mSaveApkDirectory = registerForActivityResult(
+            new ActivityResultContracts.OpenDocumentTree(), tree -> {
+                String pkg = sPendingApkPackage;
+                int userId = sPendingApkUser;
+                sPendingApkPackage = null;
+                if (tree == null || pkg == null) {
+                    return;
+                }
+                final Context app = getApplicationContext();
+                showProgressIndicator(true);
+                ThreadUtils.postOnBackgroundThread(() -> {
+                    String saved = saveApkTo(app, pkg, userId, tree);
+                    ThreadUtils.postOnMainThread(() -> {
+                        showProgressIndicator(false);
+                        if (saved != null) {
+                            UIUtils.displayLongToast(app.getString(R.string.apk_saved_as, saved));
+                        } else {
+                            UIUtils.displayLongToast(R.string.failed_to_extract_apk_file);
+                        }
+                    });
+                });
+            });
+
+    /**
+     * Build the same file "Share APK" builds (an APKS for a split app) and copy it into
+     * {@code tree}. Returns the name written, or null.
+     */
+    @androidx.annotation.WorkerThread
+    @Nullable
+    private static String saveApkTo(@NonNull Context ctx, @NonNull String pkg, int userId, @NonNull Uri tree) {
+        try {
+            android.content.pm.PackageInfo info = io.github.muntashirakon.AppManager.compat.PackageManagerCompat
+                    .getPackageInfo(pkg, android.content.pm.PackageManager.GET_SHARED_LIBRARY_FILES
+                            | io.github.muntashirakon.AppManager.compat.PackageManagerCompat.MATCH_UNINSTALLED_PACKAGES
+                            | io.github.muntashirakon.AppManager.compat.PackageManagerCompat.MATCH_DISABLED_COMPONENTS
+                            | io.github.muntashirakon.AppManager.compat.PackageManagerCompat.MATCH_STATIC_SHARED_AND_SDK_LIBRARIES,
+                            userId);
+            io.github.muntashirakon.io.Path src =
+                    io.github.muntashirakon.AppManager.apk.ApkUtils.getSharableApkFile(ctx, info);
+            androidx.documentfile.provider.DocumentFile root =
+                    androidx.documentfile.provider.DocumentFile.fromTreeUri(ctx, tree);
+            if (root == null) return null;
+            String name = src.getName();
+            androidx.documentfile.provider.DocumentFile existing = root.findFile(name);
+            if (existing != null) existing.delete();
+            // octet-stream, so the provider does not append an extension of its own to ".apks".
+            androidx.documentfile.provider.DocumentFile dst = root.createFile("application/octet-stream", name);
+            if (dst == null) return null;
+            try (java.io.InputStream in = src.openInputStream();
+                 java.io.OutputStream os = ctx.getContentResolver().openOutputStream(dst.getUri())) {
+                if (os == null) return null;
+                byte[] buf = new byte[256 * 1024];
+                int r;
+                while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
+            }
+            src.delete();
+            return dst.getName() != null ? dst.getName() : name;
+        } catch (Throwable th) {
+            io.github.muntashirakon.AppManager.logs.Log.e("MainActivity", "Save APK failed for " + pkg, th);
+            return null;
+        }
+    }
+
     private void handleBatchOp(@BatchOpsManager.OpType int op) {
         handleBatchOp(op, null);
     }
