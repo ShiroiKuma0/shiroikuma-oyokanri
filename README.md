@@ -25,7 +25,7 @@ actions**, readable **per-app backups**, a **remote-triggerable settings export*
 **battery-exemption toggle** and an **EMUI startup-manager hand-off** to the automation sister app,
 and the **AM Debug** toolset unlocked in a normal release build.
 
-**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+149`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
+**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+157`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
 
 <sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **121**.</sub>
 
@@ -367,10 +367,14 @@ A from-scratch replacement for the legacy "Running apps" screen, built for actua
   enough to read (“48.2% CPU · now 50.5%”). It **opens sorted by CPU**; the sort button adds
   **long-term CPU** — each process’s CPU time over its age, what has been busy all along — and RAM.
   The monitor’s own processes sink to the bottom, and its own cost is shown apart.
-- **Why is the phone slow?** at a glance: how many cores are busy, the **CPU speed** — Huawei’s
-  standing limit told apart from real heat throttling — storage, and, when the screen compositor is
-  busy, the **live wallpaper** and the apps holding **overlay windows** that keep it redrawing. A tap
-  on the thermal pill lists every sensor with its temperature and where it starts to throttle.
+- **Why is the phone slow?** at a glance: a **verdict** on top names the most urgent thing and
+  what to do (“Storage 93% full — free some space”, “Busy: <app> at 55%”, or “All calm.”), above
+  **colour-coded tiles** — green fine, yellow watch, orange act — for the busy cores, the **CPU
+  speed** (Huawei’s standing limit, judged over 30 seconds, told apart from real heat throttling),
+  heat with the sensor nearest to throttling, storage, memory, paging and, when the compositor is
+  busy, the **live wallpaper** and the apps holding **overlay windows**. The fine tiles fold away,
+  so a healthy phone shows one line; a short burst or the charging animation does not raise
+  “Busy”. A tap on the Heat tile lists every sensor with where it starts to throttle.
 - A **smart kill router** — app packages get force-stopped, orphaned shell processes get a signal —
   with a built-in denylist (Shizuku, the privilege chain, IMEs, the launcher…) plus a **user-editable
   protected set** (tap to Protect/Allow, long-press to override even the built-ins).

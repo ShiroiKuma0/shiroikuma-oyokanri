@@ -17,6 +17,49 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+157 — 2026-12-13
+
+### 白い熊 応用管理
+
+- **The Process monitor’s header is tiles now, under a verdict.** It used to be a heap of
+  identical yellow pills; 白い熊 chose the tile layout from three drawn variants.
+  - **A verdict on top** — the main pill — names the most urgent thing in plain words and what to
+    do: “Storage 93% full — free some space”, “Busy: <app> at 55%”, “New apps
+    cannot start”, or “All calm.”; a second line adds the next thing, e.g. “Warm
+    (casing 36.7 °C): charging — nothing to do.”. Tapping it opens what it names.
+  - **Tiles** — outlined, each with a coloured icon, a label, a large value, a short note and a
+    gauge — grouped under coloured section labels: Load · Heat (CPU, CPU speed, Heat), Screen (the
+    compositor, the live wallpaper, apps holding overlays — only while they matter), Memory
+    (memory, storage, paging, graphics) and Kernel (uptime, process starts, filter room, leaks).
+    Two to four per row, by width. Every tile opens its explanation or panel.
+  - **Three state colours**, each a settable colour role on the UI page: green = fine, yellow =
+    watch, orange = act.
+  - **The fine tiles fold** into one green “✓ 8 fine ›” pill, so a healthy phone shows only the
+    verdict and that pill; a tap shows them all again (for this visit). Folded, the tiles that need
+    attention sit side by side in one flow, each marked with its section’s icon.
+  - The Heat tile names the sensor nearest to throttling (“casing 36.7 / 37 °C”) and shows a
+    lightning bolt while the phone is charging.
+- **“Busy” only for lasting load.** A CPU load over the threshold shows first in yellow (“busy for
+  12 s — watching”) and turns into the orange “Busy” verdict only after it has lasted 30 seconds
+  without a break — so a burst (an install, plugging in) no longer raises it.
+- **While the phone charges, 自由作業盤’s charging animation no longer raises “Busy”.** Its own
+  processes and `surfaceflinger`, which draws it, are left out of the CPU verdict while charging;
+  when the rest is calm the CPU tile turns yellow with “mostly the charging animation”, and when the
+  rest is busy on its own the verdict names the busiest other process.
+- **Fixed: `system_server`’s name carried the blank padding of its command line** — it broke the
+  verdict line in two and cut the list row short (“system_se…”).
+- **Fixed: the CPU speed tile called Huawei’s normal limit “throttled”.** Huawei rewrites the CPU cap
+  several times a second — to the hardware maximum on a touch boost, to a few hundred MHz when
+  idle — so one reading said nothing. The tile now shows the cap that held for most of the last
+  30 seconds (the median); the standing limit is learned from that median, only while the phone is
+  cool (thermal status 0), and only a median at least 5 % below it is “throttled by heat”. Until a
+  limit is learned the tile says “limit · learning” and never warns. The limits learned by earlier
+  builds are dropped once.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+149 — 2026-12-13
 
 ### 白い熊 応用管理
