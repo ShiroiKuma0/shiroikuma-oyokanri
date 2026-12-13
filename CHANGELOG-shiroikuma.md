@@ -17,13 +17,15 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
-## Unreleased
+## 4.1.1+2026-11-03.19-47.gdc4154f4+149 — 2026-12-13
 
 ### 白い熊 応用管理
 
+This release covers builds `+147` to `+149`.
+
 - **The Process monitor now shows why the phone is slow, without the list jumping around.** On
   2026-12-13 a live wallpaper, 自由作業盤 and the screen compositor each used half a core all the
-  time and the CPU was capped by heat, but the monitor ranked by the last 2-second refresh only, so
+  time and the phone ran warm, but the monitor ranked by the last 2-second refresh only, so
   the order changed with every refresh, and its own queries pushed 応用管理 and `system_server` to
   the top.
   - The list is ranked by each process’s **30-second average**; the row reads “48.2% CPU · now
@@ -58,6 +60,10 @@ retagged.
     twice).
   - In a column narrower than 420 dp a row shows only the figure the list is ranked by
     (“35.0% CPU”), so names are no longer cut to “system_serv…”.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
 
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+146 — 2026-12-12
 
