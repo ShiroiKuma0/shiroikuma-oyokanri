@@ -564,7 +564,10 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     private Row sharedRow(@NonNull Context ctx, @NonNull PackageManager pm, @NonNull List<Base> grp) {
         Base rep = grp.get(0);
         ProcessItem p = rep.item;
+        // Fork (+156): system_server rewrites its argv and pads it with blanks; untrimmed, the title
+        // wrapped the verdict ("Busy: system_server ⟷ at 52%") and ellipsised the list row.
         String proc = p.getCommandlineArgsAsString();
+        if (proc != null) proc = proc.replaceAll("\\s+", " ").trim();
         if (TextUtils.isEmpty(proc)) proc = comm(p);
         StringBuilder apps = new StringBuilder();
         for (int i = 0; i < grp.size() && i < 4; i++) {
@@ -1344,9 +1347,29 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         long[] storage = CpuLoad.storage();
         int thermal = SystemHealth.readThermalStatus(ctx);
         mCpuLoad.updateStanding(ctx, thermal);
-        return new SystemHealth.Load(mCpuLoad.busyCoresAvg(), self, mCpuLoad.cores(), mCpuLoad.windowSec(),
+        CpuLoad.Sensor hottest = CpuLoad.hottest(mCpuLoad.sensors(thermal));
+        Row topRow = byAvg.isEmpty() ? null : byAvg.get(0);
+        // Fork (+155): 自由作業盤's charging animation — its own processes and the compositor that
+        // draws its overlays. The verdict leaves them out while the phone charges.
+        double anim = 0;
+        Row topOther = null;
+        for (Row r : byAvg) {
+            boolean isAnim = "surfaceflinger".equals(r.title)
+                    || (r.item instanceof AppProcessItem
+                    && SystemHealth.CHARGING_ANIMATION_PKG.equals(((AppProcessItem) r.item).packageInfo.packageName));
+            if (isAnim) anim += r.cpuFig.avg / 100.0;
+            else if (topOther == null) topOther = r;
+        }
+        SystemHealth.Load load = new SystemHealth.Load(mCpuLoad.busyCoresAvg(), self, mCpuLoad.cores(), mCpuLoad.windowSec(),
                 mCpuLoad.mostCapped(), mCpuLoad.mostThrottled(), thermal, mCpuLoad.policies(), storage[0], storage[1], compositor,
-                wpLabel, wpPct, overlayList, top);
+                wpLabel, wpPct, overlayList, top,
+                topRow != null ? topRow.item.pid : -1, topRow != null ? topRow.title : null,
+                topRow != null ? topRow.cpuFig.avg : Double.NaN, hottest);
+        load.animCores = anim;
+        load.otherPid = topOther != null ? topOther.item.pid : -1;
+        load.otherLabel = topOther != null ? topOther.title : null;
+        load.otherPct = topOther != null ? topOther.cpuFig.avg : Double.NaN;
+        return load;
     }
 
     /** Slow half — per-app Activity/window/GPU counts, once per OBJECTS_TTL_MS, own thread. */

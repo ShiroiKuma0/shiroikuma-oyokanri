@@ -56,7 +56,17 @@ public final class CpuLoad {
     static final class Policy {
         @NonNull
         final String name;
-        final long maxKHz;
+        /**
+         * Fork (+154): the cap that held for most of the window — the median of every
+         * {@code scaling_max_freq} reading in it. Huawei's governor rewrites the cap several times a
+         * second (2.18 GHz on a touch boost, a few hundred MHz when idle, 2.05 GHz most of the time),
+         * so one reading says nothing; +153 learned a boost as the limit.
+         */
+        long maxKHz;
+        /** The cap as read in this sample. */
+        final long instantKHz;
+        /** Readings behind {@link #maxKHz}. */
+        int capSamples = 1;
         final long hwMaxKHz;
         final long curKHz;
         @NonNull
@@ -72,6 +82,7 @@ public final class CpuLoad {
         Policy(@NonNull String name, long maxKHz, long hwMaxKHz, long curKHz, @NonNull String cpus) {
             this.name = name;
             this.maxKHz = maxKHz;
+            this.instantKHz = maxKHz;
             this.hwMaxKHz = hwMaxKHz;
             this.curKHz = curKHz;
             this.cpus = cpus;
@@ -80,6 +91,9 @@ public final class CpuLoad {
         double ratio() {
             return hwMaxKHz > 0 && maxKHz > 0 ? (double) maxKHz / hwMaxKHz : 1;
         }
+
+        /** A standing limit has been learned (at thermal status 0). */
+        boolean standingConfirmed;
 
         /** The cap against the standing limit; 1 when unknown. */
         double throttleRatio() {
@@ -96,6 +110,13 @@ public final class CpuLoad {
         final int status;    // the sensor's own throttling level, 0 = none
         @Nullable
         String thresholds;   // "55 / 65 / 75 / 80 / 85 / 95"
+        /** The temperature at which this sensor starts to throttle; NaN when unknown. */
+        double firstThreshold = Double.NaN;
+
+        /** How close to throttling: temperature over the first threshold (1 = at it). */
+        double heatRatio() {
+            return Double.isNaN(firstThreshold) || firstThreshold <= 0 ? Double.NaN : celsius / firstThreshold;
+        }
 
         Sensor(@NonNull String name, int type, double celsius, int status) {
             this.name = name;
@@ -122,6 +143,13 @@ public final class CpuLoad {
     }
 
     private final ArrayDeque<Snap> mSnaps = new ArrayDeque<>();
+    /** Per policy: {elapsed ms, scaling_max_freq} readings of the last {@link #CAP_WINDOW_MS}. */
+    private final Map<String, ArrayDeque<long[]>> mCapHistory = new HashMap<>();
+    private static final long CAP_WINDOW_MS = 30_000L;
+    /** Readings a median needs before it may teach the standing limit. */
+    private static final int CAP_MIN_SAMPLES = 5;
+    /** A median this far below the standing limit is throttling (5 %). */
+    static final double THROTTLE_RATIO = 0.95;
     private int mCores;
     @NonNull
     private List<Policy> mPolicies = Collections.emptyList();
@@ -184,7 +212,25 @@ public final class CpuLoad {
             }
         }
         if (cores > 0) mCores = Math.max(mCores, cores);  // offline cores drop out of /proc/stat
-        if (!policies.isEmpty()) mPolicies = policies;
+        if (!policies.isEmpty()) {
+            long t = SystemClock.elapsedRealtime();
+            for (Policy p : policies) {
+                ArrayDeque<long[]> h = mCapHistory.get(p.name);
+                if (h == null) {
+                    h = new ArrayDeque<>();
+                    mCapHistory.put(p.name, h);
+                }
+                h.addLast(new long[]{t, p.instantKHz});
+                while (!h.isEmpty() && t - h.peekFirst()[0] > CAP_WINDOW_MS) h.removeFirst();
+                long[] caps = new long[h.size()];
+                int i = 0;
+                for (long[] e : h) caps[i++] = e[1];
+                java.util.Arrays.sort(caps);
+                p.maxKHz = caps[caps.length / 2];
+                p.capSamples = caps.length;
+            }
+            mPolicies = policies;
+        }
         mVm[0] = refault;
         mVm[1] = majflt;
         long now = SystemClock.elapsedRealtime();
@@ -265,15 +311,20 @@ public final class CpuLoad {
         if (mPolicies.isEmpty()) return;
         android.content.SharedPreferences sp = ctx.getSharedPreferences(LIMITS_PREF, Context.MODE_PRIVATE);
         android.content.SharedPreferences.Editor ed = null;
+        // Fork (+154): the limits +149–+153 learned came from single readings and may be boosts
+        // (2.18 GHz); they are dropped once and learned again from medians ("cap2_").
+        boolean reset = !sp.getBoolean("median_v2", false);
+        if (reset) ed = sp.edit().clear().putBoolean("median_v2", true);
         for (Policy p : mPolicies) {
-            String key = "standing_" + p.name + "_" + p.hwMaxKHz;
-            long known = sp.getLong(key, -1);
-            if (thermalStatus == 0 && p.maxKHz > known) {
+            String key = "cap2_" + p.name + "_" + p.hwMaxKHz;
+            long known = reset ? -1 : sp.getLong(key, -1);
+            if (thermalStatus == 0 && p.capSamples >= CAP_MIN_SAMPLES && p.maxKHz > known) {
                 known = p.maxKHz;
                 if (ed == null) ed = sp.edit();
                 ed.putLong(key, known);
             }
             p.standingKHz = known;
+            p.standingConfirmed = known > 0;
         }
         if (ed != null) ed.apply();
     }
@@ -283,7 +334,7 @@ public final class CpuLoad {
     Policy mostThrottled() {
         Policy worst = null;
         for (Policy p : mPolicies) {
-            if (p.throttleRatio() >= 0.99) continue;
+            if (!p.standingConfirmed || p.throttleRatio() >= THROTTLE_RATIO) continue;
             if (worst == null || p.throttleRatio() < worst.throttleRatio()) worst = p;
         }
         return worst;
@@ -308,6 +359,7 @@ public final class CpuLoad {
             if (r == null) return out;
             boolean current = false;
             Map<String, String> thresholds = new HashMap<>();
+            Map<String, Double> firsts = new HashMap<>();
             for (String line : r.getOutputAsList()) {
                 String t = line.trim();
                 if (t.startsWith("Current temperatures from HAL")) {
@@ -329,17 +381,29 @@ public final class CpuLoad {
                 Matcher th = THRESH.matcher(t);
                 if (th.find()) {
                     StringBuilder sb = new StringBuilder();
+                    double first = Double.NaN;
                     for (String v : th.group(2).split(",")) {
                         v = v.trim();
                         if (v.isEmpty() || v.equals("NaN")) continue;
+                        if (Double.isNaN(first)) {
+                            try {
+                                first = Double.parseDouble(v);
+                            } catch (NumberFormatException ignore) {
+                            }
+                        }
                         if (v.endsWith(".0")) v = v.substring(0, v.length() - 2);
                         if (sb.length() > 0) sb.append(" / ");
                         sb.append(v);
                     }
                     thresholds.put(th.group(1).trim(), sb.toString());
+                    firsts.put(th.group(1).trim(), first);
                 }
             }
-            for (Sensor s : out) s.thresholds = thresholds.get(s.name);
+            for (Sensor s : out) {
+                s.thresholds = thresholds.get(s.name);
+                Double first = firsts.get(s.name);
+                if (first != null) s.firstThreshold = first;
+            }
         } catch (Throwable ignore) {
         }
         return out;
@@ -365,6 +429,38 @@ public final class CpuLoad {
                     || (p.ratio() == worst.ratio() && p.hwMaxKHz > worst.hwMaxKHz)) worst = p;
         }
         return worst;
+    }
+
+    private static final long SENSORS_TTL_MS = 30_000L;
+    private long mSensorsMs;
+    @NonNull
+    private List<Sensor> mSensors = Collections.emptyList();
+
+    /**
+     * Fork (白い熊, 2026-12-13): the sensors for the Heat tile — every 30 s while the phone is above
+     * thermal status 0, every 2 minutes otherwise. Load thread only.
+     */
+    @NonNull
+    List<Sensor> sensors(int thermalStatus) {
+        long now = SystemClock.elapsedRealtime();
+        long ttl = thermalStatus > 0 ? SENSORS_TTL_MS : 4 * SENSORS_TTL_MS;
+        if (mSensorsMs == 0 || now - mSensorsMs >= ttl) {
+            mSensors = readSensors();
+            mSensorsMs = now;
+        }
+        return mSensors;
+    }
+
+    /** The sensor nearest to (or furthest past) its throttling threshold, or null. */
+    @Nullable
+    static Sensor hottest(@NonNull List<Sensor> sensors) {
+        Sensor best = null;
+        for (Sensor s : sensors) {
+            double r = s.heatRatio();
+            if (Double.isNaN(r)) continue;
+            if (best == null || r > best.heatRatio()) best = s;
+        }
+        return best;
     }
 
     /** {used, total} bytes of the data partition. */

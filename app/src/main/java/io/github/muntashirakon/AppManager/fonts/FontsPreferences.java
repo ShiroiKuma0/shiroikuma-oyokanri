@@ -345,6 +345,10 @@ public class FontsPreferences extends Fragment {
         addColorRow(monCr, new ColorSpec(ColorPrefs.MONITOR_LEAK, R.string.pref_monitor_leak), () -> {});
         addColorRow(monCr, new ColorSpec(ColorPrefs.MONITOR_PROTECTED, R.string.pref_monitor_protected), () -> {});
         addColorRow(monCr, new ColorSpec(ColorPrefs.MONITOR_USER_PROTECTED, R.string.pref_monitor_user_protected), () -> {});
+        // Fork (白い熊, 2026-12-13): the health tiles' state colours.
+        addColorRow(monCr, new ColorSpec(ColorPrefs.MONITOR_STATE_OK, R.string.pref_monitor_state_ok), () -> {});
+        addColorRow(monCr, new ColorSpec(ColorPrefs.MONITOR_STATE_WATCH, R.string.pref_monitor_state_watch), () -> {});
+        addColorRow(monCr, new ColorSpec(ColorPrefs.MONITOR_STATE_ACT, R.string.pref_monitor_state_act), () -> {});
         monContent.addView(monColors);
         monContent.addView(buildMonitorSeparatorElement(inflater, monContent, true));
         monContent.addView(buildMonitorSeparatorElement(inflater, monContent, false));

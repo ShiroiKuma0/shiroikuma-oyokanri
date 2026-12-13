@@ -176,7 +176,7 @@ final class PanelViews {
         return col;
     }
 
-    private static final class Meter extends View {
+    static final class Meter extends View {
         private final float mFraction;
         private final Paint mTrack = new Paint(Paint.ANTI_ALIAS_FLAG), mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRect = new RectF();

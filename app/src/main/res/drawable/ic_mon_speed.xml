@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Fork (白い熊, 2026-12-13): process-monitor health tile icon — a speedometer. Drawn white; the tile tints
+     it in code with its state colour (green fine, yellow watch, orange act). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4.2,16.5 A8.5,8.5 0 1 1 19.8,16.5" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,14 L15.6,9.2" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.6,14 A1.4,1.4 0 1 0 13.4,14 A1.4,1.4 0 1 0 10.6,14 Z" />
+</vector>

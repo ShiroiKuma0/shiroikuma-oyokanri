@@ -14,6 +14,7 @@ import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -275,183 +276,679 @@ public class ProcessMonitorActivity extends BaseActivity {
                 "in use".equals(row.cls.reason)));
     }
 
+    // ---- Fork (白い熊, 2026-12-13, +150): the health header as tiles ---------------------------
+    //
+    // 白い熊 chose variant 3.2 of the proposal: outlined tiles (icon, label, large value, note,
+    // gauge) in three state colours — green fine, yellow watch, orange act, each a settable role —
+    // grouped Load · Heat / Screen / Memory / Kernel, under a verdict that names the most urgent
+    // thing and what to do. The fine tiles fold into one green "✓ N fine ›" pill by default.
+
+    private static final int ST_OK = 0, ST_WATCH = 1, ST_ACT = 2;
+    private static final int SEC_LOAD = 0, SEC_SCREEN = 1, SEC_MEMORY = 2, SEC_KERNEL = 3;
+    /** Session-only: the fine tiles are shown. Folded by default. */
+    private boolean mFineOpen;
     /**
-     * Fork: the system-health header (see {@link SystemHealth}) — what a
-     * per-process CPU/RAM ranking cannot show: memory, paging, thermal state, the
-     * graphics allocator, and apps holding destroyed screens or large GPU memory.
-     * A figure past its threshold is drawn in the leak colour; a flagged app is
-     * one tappable line that opens its process detail page.
+     * Fork (+157): since when (elapsed ms) the CPU has been over the busy threshold without a break;
+     * 0 while it is not. "Busy" (orange) only once that has lasted {@link #CPU_BUSY_LASTING_MS} —
+     * the 30-second average carried an install burst on for half a minute after it ended.
      */
+    private long mCpuBusySince;
+    private static final long CPU_BUSY_LASTING_MS = 30_000L;
+
+    private static final class HTile {
+        final int section, icon, state;
+        final boolean bolt;
+        final String label, value, note;
+        final float frac;
+        final View.OnClickListener click;
+
+        HTile(int section, int icon, boolean bolt, String label, String value, @Nullable String note, int state,
+              float frac, @Nullable View.OnClickListener click) {
+            this.section = section;
+            this.icon = icon;
+            this.bolt = bolt;
+            this.label = label;
+            this.value = value;
+            this.note = note;
+            this.state = state;
+            this.frac = frac;
+            this.click = click;
+        }
+    }
+
+    private static final class Verdict {
+        final int state, icon;
+        final String text;
+        final View.OnClickListener click;
+
+        Verdict(int state, int icon, String text, @Nullable View.OnClickListener click) {
+            this.state = state;
+            this.icon = icon;
+            this.text = text;
+            this.click = click;
+        }
+    }
+
+    private int stateColor(int st) {
+        String key = st == ST_ACT ? io.github.muntashirakon.AppManager.fonts.ColorPrefs.MONITOR_STATE_ACT
+                : st == ST_WATCH ? io.github.muntashirakon.AppManager.fonts.ColorPrefs.MONITOR_STATE_WATCH
+                : io.github.muntashirakon.AppManager.fonts.ColorPrefs.MONITOR_STATE_OK;
+        return io.github.muntashirakon.AppManager.fonts.ColorPrefs.getColor(this, key);
+    }
+
+    private boolean isCharging() {
+        try {
+            android.content.Intent b = registerReceiver(null,
+                    new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            return b != null && b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    @NonNull
+    private String sensorName(@NonNull CpuLoad.Sensor se) {
+        if (se.type == 2) return getString(R.string.monitor_thermal_type_battery);
+        if (se.type == 3) return getString(R.string.monitor_thermal_type_skin);
+        return se.name;
+    }
+
+    @NonNull
+    private String deg(double c) {
+        return String.format(java.util.Locale.getDefault(), "%.1f", c);
+    }
+
     private void bindHealth(@Nullable SystemHealth h) {
         if (h == null || mHealth == null) return;
         mHealthShown = h;
         mHealth.removeAllViews();
         if (mHealthCard != null) mHealthCard.setVisibility(View.VISIBLE);
         mHealth.setVisibility(View.VISIBLE);
-        int yellow = ContextCompat.getColor(this, R.color.theme_bright_yellow);
-        int warn = io.github.muntashirakon.AppManager.fonts.ColorPrefs.getColor(this,
-                io.github.muntashirakon.AppManager.fonts.ColorPrefs.MONITOR_LEAK);
-        int dim = io.github.muntashirakon.AppManager.fonts.ColorPrefs.getColor(this,
-                io.github.muntashirakon.AppManager.fonts.ColorPrefs.SETTINGS_DESCRIPTION);
+        java.util.Locale loc = java.util.Locale.getDefault();
+        boolean charging = isCharging();
+        SystemHealth.Load l = h.load;
+        List<HTile> tiles = new java.util.ArrayList<>();
+        List<Verdict> verdicts = new java.util.ArrayList<>();
 
-        String alloc = h.allocatorBytes < 0 ? "—" : android.text.format.Formatter.formatShortFileSize(this, h.allocatorBytes);
-        if (h.allocatorBytes >= 0 && Math.abs(h.allocatorDeltaBytes) >= (16L << 20)) {
-            String d = android.text.format.Formatter.formatShortFileSize(this, Math.abs(h.allocatorDeltaBytes));
-            alloc += " " + getString(R.string.monitor_health_alloc_delta, (h.allocatorDeltaBytes > 0 ? "+" : "−") + d);
+        // ---- Load · Heat ----
+        if (l != null) {
+            View.OnClickListener cpuClick = v -> explainCpu(l);
+            View.OnClickListener topClick = l.topPid > 0
+                    ? v -> onRowClick(mViewModel.findRowByPid(l.topPid)) : cpuClick;
+            if (Double.isNaN(l.busyCores)) {
+                tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_cpu, false, getString(R.string.monitor_tile_cpu),
+                        "…", getString(R.string.monitor_tile_measuring), ST_OK, Float.NaN, cpuClick));
+            } else {
+                double others = l.othersCores();
+                int st = others >= SystemHealth.CPU_BUSY_CORES ? ST_ACT : others >= 0.8 ? ST_WATCH : ST_OK;
+                double self = Double.isNaN(l.selfCores) ? 0 : l.selfCores;
+                String note = getString(R.string.monitor_tile_cpu_note, String.format(loc, "%.1f", self));
+                String vLabel = l.topLabel;
+                double vPct = l.topPct;
+                View.OnClickListener vClick = topClick;
+                // Fork (+155): while charging, 自由作業盤's animation and the compositor drawing it are
+                // expected (白い熊, 2026-12-13) — judge only the rest. Busy from the rest alone still warns.
+                if (charging && st != ST_OK && l.animCores > 0) {
+                    double rest = others - l.animCores;
+                    int restSt = rest >= SystemHealth.CPU_BUSY_CORES ? ST_ACT : rest >= 0.8 ? ST_WATCH : ST_OK;
+                    if (restSt == ST_OK) {
+                        st = ST_WATCH;
+                        note = getString(R.string.monitor_tile_cpu_animation);
+                        vLabel = null;  // no verdict: the load is expected
+                    } else {
+                        st = restSt;
+                        vLabel = l.otherLabel;
+                        vPct = l.otherPct;
+                        vClick = l.otherPid > 0 ? v -> onRowClick(mViewModel.findRowByPid(l.otherPid)) : cpuClick;
+                    }
+                }
+                if (st == ST_ACT) {
+                    long nowMs = android.os.SystemClock.elapsedRealtime();
+                    if (mCpuBusySince == 0) mCpuBusySince = nowMs;
+                    long lasted = nowMs - mCpuBusySince;
+                    if (lasted < CPU_BUSY_LASTING_MS) {
+                        st = ST_WATCH;  // a burst so far: watch, not act
+                        note = getString(R.string.monitor_tile_cpu_burst, Math.max(1, lasted / 1000));
+                    }
+                } else {
+                    mCpuBusySince = 0;
+                }
+                tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_cpu, false, getString(R.string.monitor_tile_cpu),
+                        getString(R.string.monitor_tile_cpu_value, String.format(loc, "%.1f", others), l.cores),
+                        note, st, l.cores > 0 ? (float) (others / l.cores) : Float.NaN, cpuClick));
+                if (st != ST_OK && vLabel != null) {
+                    verdicts.add(new Verdict(st, st == ST_ACT ? R.drawable.ic_mon_warn : R.drawable.ic_mon_eye,
+                            getString(st == ST_ACT ? R.string.monitor_verdict_busy : R.string.monitor_verdict_some_load,
+                                    vLabel, ProcessMonitorViewModel.pct(vPct)), vClick));
+                }
+            }
+            if (l.capped != null) {
+                View.OnClickListener speedClick = v -> explainSpeed(l);
+                if (l.speedThrottled() && l.throttled != null) {
+                    CpuLoad.Policy p = l.throttled;
+                    tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_speed, false, getString(R.string.monitor_tile_speed),
+                            getString(R.string.monitor_tile_ghz, ghz(p.maxKHz), ghz(p.standingKHz)),
+                            getString(R.string.monitor_tile_speed_throttled), ST_ACT,
+                            (float) p.throttleRatio(), speedClick));
+                    verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn, getString(R.string.monitor_verdict_throttled,
+                            ghz(p.maxKHz), ghz(p.standingKHz)), speedClick));
+                } else if (l.speedCapped()) {
+                    tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_speed, false, getString(R.string.monitor_tile_speed),
+                            getString(R.string.monitor_tile_ghz, ghz(l.capped.maxKHz), ghz(l.capped.hwMaxKHz)),
+                            getString(l.capped.standingConfirmed ? R.string.monitor_tile_speed_standing
+                                    : R.string.monitor_tile_speed_learning), ST_OK, (float) l.capped.ratio(), speedClick));
+                } else {
+                    tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_speed, false, getString(R.string.monitor_tile_speed),
+                            getString(R.string.monitor_tile_speed_full), ghz(l.capped.hwMaxKHz) + " GHz", ST_OK, 1f, speedClick));
+                }
+            }
+        }
+        {
+            CpuLoad.Sensor hot = l != null ? l.hottest : null;
+            int st = h.thermalStatus >= 3 ? ST_ACT : h.thermalStatus >= 1 ? ST_WATCH : ST_OK;
+            if (st == ST_OK && hot != null && hot.heatRatio() >= 1) st = ST_WATCH;
+            String note = hot != null && !Double.isNaN(hot.firstThreshold)
+                    ? getString(R.string.monitor_tile_heat_note, sensorName(hot), deg(hot.celsius), deg(hot.firstThreshold))
+                    : null;
+            // The bolt beside the icon says "charging"; the note only names it when there is no sensor.
+            if (charging && note == null) note = getString(R.string.monitor_tile_charging);
+            int thermal = h.thermalStatus;
+            View.OnClickListener heatClick = v -> showThermalSensors(thermal);
+            tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_thermo, charging, getString(R.string.monitor_tile_heat),
+                    thermalLabel(h.thermalStatus), note, st,
+                    hot != null && !Double.isNaN(hot.heatRatio()) ? (float) hot.heatRatio() : Float.NaN, heatClick));
+            String where = hot != null ? sensorName(hot) + " " + deg(hot.celsius) + " °C" : thermalLabel(h.thermalStatus);
+            if (st == ST_ACT) {
+                verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn,
+                        getString(R.string.monitor_verdict_hot, where), heatClick));
+            } else if (st == ST_WATCH) {
+                verdicts.add(new Verdict(ST_WATCH, charging ? R.drawable.ic_mon_bolt : R.drawable.ic_mon_eye,
+                        getString(charging ? R.string.monitor_verdict_warm_charging : R.string.monitor_verdict_warm, where),
+                        heatClick));
+            }
         }
 
-        // Fork (白い熊, +065): every figure is its own tappable pill; the whole-line
-        // text is gone. Tapping a pill opens a dismissable OK dialog explaining it.
-        boolean memThermalWarn = h.memoryLow() || h.thermalHot();
-        // Fork (白い熊, 2026-12-13): the load row first — busy cores, speed cap, storage — and the
-        // compositor row when it is busy: the figures that answer "why is the phone slow?".
-        if (h.load != null) bindLoad(h.load, yellow, warn);
-        android.widget.LinearLayout sys = addHealthRow();
-        addHealthPill(sys, getString(R.string.monitor_health_pill_uptime, uptimeLabel(h.uptimeMs)),
-                yellow, R.string.monitor_health_title_uptime, R.string.monitor_health_explain_uptime);
-        addHealthPill(sys, getString(R.string.monitor_health_pill_memory,
-                        android.text.format.Formatter.formatShortFileSize(this, h.memAvailableBytes),
-                        android.text.format.Formatter.formatShortFileSize(this, h.memTotalBytes)),
-                h.memoryLow() ? warn : yellow, R.string.monitor_health_title_memory,
-                R.string.monitor_health_explain_memory);
-        // Fork (白い熊, 2026-12-13): the tap reads every sensor through the shell and lists it.
-        addHealthPill(sys, getString(R.string.monitor_health_pill_thermal, thermalLabel(h.thermalStatus)),
-                h.thermalHot() ? warn : yellow, false, v -> showThermalSensors(h.thermalStatus));
-
-        int pagingColor = h.pagingHeavy() ? warn : yellow;
-        android.widget.LinearLayout paging = addHealthRow();
-        addHealthPill(paging, getString(R.string.monitor_health_pill_refaults, rate(h.refaultsPerSec)),
-                pagingColor, R.string.monitor_health_title_refaults, R.string.monitor_health_explain_refaults);
-        addHealthPill(paging, getString(R.string.monitor_health_pill_major, rate(h.majorFaultsPerSec)),
-                pagingColor, R.string.monitor_health_title_major, R.string.monitor_health_explain_major);
-        addHealthPill(paging, getString(R.string.monitor_health_pill_graphics, alloc),
-                yellow, R.string.monitor_health_title_graphics, R.string.monitor_health_explain_graphics);
-
-        addForkLine(warn, yellow);
-        // Fork (+105): the kernel's room for filter programs — what runs out when starts fail.
-        addHealthPill(addHealthRow(), FilterPool.pillText(this), FilterPool.pillWarn(this) ? warn : yellow, false,
-                v -> openPool(0));
-
-        if (!h.objectsSampled) {
-            addHealthLine(getString(R.string.monitor_health_checking), dim, null);
-            return;
+        // ---- Screen: only while the compositor is busy or a live wallpaper costs ----
+        if (l != null) {
+            boolean wpCostly = l.wallpaperLabel != null && !Double.isNaN(l.wallpaperPct)
+                    && l.wallpaperPct >= SystemHealth.WALLPAPER_WARN_PCT;
+            if (l.compositorShown() || wpCostly) {
+                View.OnClickListener compClick = v -> explainCompositor(l);
+                if (!Double.isNaN(l.compositorPct)) {
+                    tiles.add(new HTile(SEC_SCREEN, R.drawable.ic_mon_screen, false, getString(R.string.monitor_tile_compositor),
+                            ProcessMonitorViewModel.pct(l.compositorPct), getString(R.string.monitor_tile_compositor_note),
+                            l.compositorBusy() ? ST_WATCH : ST_OK, (float) (l.compositorPct / 100.0), compClick));
+                }
+                if (l.wallpaperLabel != null) {
+                    tiles.add(new HTile(SEC_SCREEN, R.drawable.ic_mon_wallpaper, false, getString(R.string.monitor_tile_wallpaper),
+                            ProcessMonitorViewModel.pct(l.wallpaperPct), l.wallpaperLabel,
+                            wpCostly ? ST_WATCH : ST_OK, Float.NaN, compClick));
+                }
+                for (int i = 0; i < l.overlays.size() && i < 3; i++) {
+                    String o = l.overlays.get(i);
+                    int cut = o.lastIndexOf(": ");
+                    tiles.add(new HTile(SEC_SCREEN, R.drawable.ic_mon_layers, false, getString(R.string.monitor_tile_overlays),
+                            cut > 0 ? o.substring(cut + 2) : o, cut > 0 ? o.substring(0, cut) : null,
+                            l.compositorBusy() ? ST_WATCH : ST_OK, Float.NaN, compClick));
+                }
+                // While charging the compositor's load is 自由作業盤's charging animation — expected.
+                if (!charging && (l.compositorBusy() || wpCostly)) {
+                    String driver = wpCostly ? l.wallpaperLabel : !l.overlays.isEmpty()
+                            ? l.overlays.get(0).substring(0, Math.max(0, l.overlays.get(0).lastIndexOf(": ")))
+                            : getString(R.string.monitor_tile_compositor);
+                    verdicts.add(new Verdict(ST_WATCH, R.drawable.ic_mon_eye,
+                            getString(R.string.monitor_verdict_redrawing, driver), compClick));
+                }
+            }
         }
-        // Fork (白い熊, +062): the leaking apps are no longer listed here as text — they are shown as
-        // ordinary cards, pinned at the top of the list, with the leak note and a kill (+ restart)
-        // button. The header just says how many, so the stats and the count stay together.
-        // Fork (白い熊 / 地図, 2026-11-12): only a genuine leak (retained screens or growing GPU) is
-        // called leaking; a heavy-but-steady GPU app is counted and named separately, calmly.
-        int leaking = 0;
-        for (SystemHealth.Suspect s : h.suspects) if (s.isLeak()) leaking++;
-        int heavy = h.suspects.size() - leaking;
-        if (leaking == 0 && heavy == 0) {
-            addHealthPill(addHealthRow(), getString(R.string.monitor_health_clean), yellow,
-                    R.string.monitor_health_title_leak, R.string.monitor_health_explain_leak);
+
+        // ---- Memory ----
+        {
+            long total = h.memTotalBytes, free = h.memAvailableBytes;
+            int st = h.memoryLow() ? ST_ACT : total > 0 && free < total / 5 ? ST_WATCH : ST_OK;
+            View.OnClickListener c = v -> showHealthExplain(R.string.monitor_health_title_memory,
+                    R.string.monitor_health_explain_memory);
+            tiles.add(new HTile(SEC_MEMORY, R.drawable.ic_mon_memory, false, getString(R.string.monitor_tile_memory),
+                    getString(R.string.monitor_tile_free, size(free)), getString(R.string.monitor_tile_of, size(total)), st,
+                    total > 0 ? (float) (1.0 - (double) free / total) : Float.NaN, c));
+            if (st == ST_ACT) {
+                verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn,
+                        getString(R.string.monitor_verdict_memory, size(free)), v -> showForkPanel(null)));
+            }
+        }
+        if (l != null && l.storageTotal > 0) {
+            int used = (int) Math.round(100.0 * l.storageUsed / l.storageTotal);
+            int st = used >= 90 ? ST_ACT : used >= 80 ? ST_WATCH : ST_OK;
+            View.OnClickListener c = v -> showHealthExplainText(R.string.monitor_load_title_storage,
+                    getString(R.string.monitor_load_explain_storage, size(l.storageUsed), size(l.storageTotal)));
+            tiles.add(new HTile(SEC_MEMORY, R.drawable.ic_mon_storage, false, getString(R.string.monitor_tile_storage),
+                    getString(R.string.monitor_tile_full, used), getString(R.string.monitor_tile_free,
+                    size(l.storageTotal - l.storageUsed)), st, used / 100f, c));
+            if (st == ST_ACT) {
+                verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn, getString(R.string.monitor_verdict_storage, used), c));
+            }
+        }
+        {
+            double rf = h.refaultsPerSec;
+            int st = h.pagingHeavy() ? ST_ACT : !Double.isNaN(rf) && rf >= 500 ? ST_WATCH : ST_OK;
+            View.OnClickListener c = v -> showHealthExplain(R.string.monitor_health_title_refaults,
+                    R.string.monitor_health_explain_refaults);
+            boolean waiting = Double.isNaN(rf);  // the first sample has no rate yet
+            tiles.add(new HTile(SEC_MEMORY, R.drawable.ic_mon_paging, false, getString(R.string.monitor_tile_paging),
+                    waiting ? "…" : getString(R.string.monitor_tile_rate, rate(rf)),
+                    waiting ? getString(R.string.monitor_tile_measuring)
+                            : getString(R.string.monitor_tile_paging_note, rate(h.majorFaultsPerSec)), st,
+                    waiting ? Float.NaN : (float) (rf / 2000.0), c));
+            if (st == ST_ACT) verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn,
+                    getString(R.string.monitor_verdict_paging), c));
+        }
+        {
+            String alloc = h.allocatorBytes < 0 ? "—" : size(h.allocatorBytes);
+            String note = getString(R.string.monitor_tile_graphics_note);
+            if (h.allocatorBytes >= 0 && Math.abs(h.allocatorDeltaBytes) >= (16L << 20)) {
+                note = getString(R.string.monitor_health_alloc_delta,
+                        (h.allocatorDeltaBytes > 0 ? "+" : "−") + size(Math.abs(h.allocatorDeltaBytes)));
+            }
+            tiles.add(new HTile(SEC_MEMORY, R.drawable.ic_mon_gpu, false, getString(R.string.monitor_tile_graphics),
+                    alloc, note, ST_OK, Float.NaN, v -> showHealthExplain(R.string.monitor_health_title_graphics,
+                    R.string.monitor_health_explain_graphics)));
+        }
+
+        // ---- Kernel ----
+        tiles.add(new HTile(SEC_KERNEL, R.drawable.ic_mon_uptime, false, getString(R.string.monitor_tile_uptime),
+                uptimeLabel(h.uptimeMs), getString(R.string.monitor_tile_uptime_note), ST_OK, Float.NaN,
+                v -> showHealthExplain(R.string.monitor_health_title_uptime, R.string.monitor_health_explain_uptime)));
+        ForkStartWatch.Snapshot f = mFork;
+        if (f != null) {
+            View.OnClickListener c = v -> showForkPanel(null);
+            int st = f.status == ForkStartWatch.STATUS_FAILING ? ST_ACT
+                    : f.status == ForkStartWatch.STATUS_RECENT ? ST_WATCH : ST_OK;
+            tiles.add(new HTile(SEC_KERNEL, R.drawable.ic_mon_starts, false, getString(R.string.monitor_tile_starts),
+                    getString(st == ST_ACT ? R.string.monitor_tile_starts_failing
+                            : st == ST_WATCH ? R.string.monitor_tile_starts_recent : R.string.monitor_tile_starts_ok),
+                    getString(R.string.monitor_tile_starts_note, size(f.slabUnreclaimBytes)), st, Float.NaN, c));
+            if (st == ST_ACT) verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn,
+                    getString(R.string.monitor_verdict_starts), c));
+        }
+        {
+            boolean low = FilterPool.pillWarn(this);
+            View.OnClickListener c = v -> openPool(0);
+            tiles.add(new HTile(SEC_KERNEL, R.drawable.ic_mon_filter, false, getString(R.string.monitor_tile_filter),
+                    FilterPool.pillValue(this), getString(R.string.monitor_tile_filter_note), low ? ST_ACT : ST_OK,
+                    Float.NaN, c));
+            if (low) verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn, getString(R.string.monitor_verdict_filter), c));
+        }
+        {
+            int leaking = 0;
+            for (SystemHealth.Suspect sp : h.suspects) if (sp.isLeak()) leaking++;
+            int heavy = h.suspects.size() - leaking;
+            String value, note;
+            int st;
+            View.OnClickListener c;
+            if (!h.objectsSampled) {
+                value = "…";
+                note = getString(R.string.monitor_tile_measuring);
+                st = ST_OK;
+                c = v -> showHealthExplain(R.string.monitor_health_title_leak, R.string.monitor_health_explain_leak);
+            } else if (leaking > 0) {
+                value = getString(R.string.monitor_tile_leaks_n, leaking);
+                note = getString(R.string.monitor_tile_leaks_note_list);
+                st = ST_ACT;
+                c = v -> showHealthExplain(R.string.monitor_health_title_leak, R.string.monitor_health_explain_leak);
+                verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn,
+                        getString(R.string.monitor_verdict_leaks, leaking), c));
+            } else if (heavy > 0) {
+                value = getString(R.string.monitor_tile_heavy_n, heavy);
+                note = getString(R.string.monitor_tile_heavy_note);
+                st = ST_WATCH;
+                c = v -> showHealthExplain(R.string.monitor_health_title_heavy, R.string.monitor_health_explain_heavy);
+            } else {
+                value = getString(R.string.monitor_tile_leaks_none);
+                note = getString(R.string.monitor_tile_leaks_note);
+                st = ST_OK;
+                c = v -> showHealthExplain(R.string.monitor_health_title_leak, R.string.monitor_health_explain_leak);
+            }
+            tiles.add(new HTile(SEC_KERNEL, R.drawable.ic_mon_leak, false, getString(R.string.monitor_tile_leaks),
+                    value, note, st, Float.NaN, c));
+        }
+
+        // ---- Draw ----
+        // The verdict: the most urgent first (stable within a state), the next one beneath it.
+        java.util.Collections.sort(verdicts, (a, b) -> Integer.compare(b.state, a.state));
+        addVerdict(verdicts);
+        int perRow;
+        int wDp = getResources().getConfiguration().screenWidthDp;
+        perRow = wDp >= 700 ? 4 : wDp >= 470 ? 3 : 2;
+        int fine = 0;
+        for (HTile t : tiles) if (t.state == ST_OK) fine++;
+        int[] secs = {SEC_LOAD, SEC_SCREEN, SEC_MEMORY, SEC_KERNEL};
+        if (mFineOpen) {
+            for (int sec : secs) {
+                List<HTile> shown = new java.util.ArrayList<>();
+                for (HTile t : tiles) if (t.section == sec) shown.add(t);
+                if (shown.isEmpty()) continue;
+                addSectionLabel(sec);
+                addTileRows(shown, perRow, false);
+            }
         } else {
-            if (leaking > 0) {
-                android.widget.LinearLayout leak = addHealthRow();
-                addHealthPill(leak, getResources().getQuantityString(R.plurals.monitor_health_leak_summary,
-                                leaking, leaking), warn,
-                        R.string.monitor_health_title_leak, R.string.monitor_health_explain_leak);
-            }
-            if (heavy > 0) {
-                addHealthPill(addHealthRow(), getResources().getQuantityString(
-                                R.plurals.monitor_health_heavy_summary, heavy, heavy), yellow,
-                        R.string.monitor_health_title_heavy, R.string.monitor_health_explain_heavy);
-            }
+            // Folded (+152): the tiles that need attention side by side in one flow, no section
+            // labels — each carries its section's icon in the corner instead. One lone tile per
+            // section left three quarters of every row empty in +151.
+            List<HTile> shown = new java.util.ArrayList<>();
+            for (int sec : secs) for (HTile t : tiles) if (t.section == sec && t.state != ST_OK) shown.add(t);
+            if (!shown.isEmpty()) addTileRows(shown, perRow, true);
+        }
+        if (fine > 0) addFinePill(fine);
+    }
+
+    /** The fold switch, drawn like a tile: green 1.25 dp frame, check icon, tile-sized text. */
+    private void addFinePill(int fine) {
+        float d = getResources().getDisplayMetrics().density;
+        int ok = stateColor(ST_OK);
+        android.widget.LinearLayout pill = new android.widget.LinearLayout(this);
+        pill.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable frame = new android.graphics.drawable.GradientDrawable();
+        frame.setColor(android.graphics.Color.TRANSPARENT);
+        frame.setCornerRadius(18 * d);
+        frame.setStroke(Math.max(1, Math.round(1.25f * d)), ok);
+        pill.setBackground(frame);
+        pill.setPadding(Math.round(10 * d), Math.round(5 * d), Math.round(14 * d), Math.round(5 * d));
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(R.drawable.ic_mon_check);
+        ic.setImageTintList(android.content.res.ColorStateList.valueOf(ok));
+        pill.addView(ic, new android.widget.LinearLayout.LayoutParams(Math.round(18 * d), Math.round(18 * d)));
+        androidx.appcompat.widget.AppCompatTextView tv = new androidx.appcompat.widget.AppCompatTextView(this);
+        tv.setText(mFineOpen ? getString(R.string.monitor_fine_fold, fine) : getString(R.string.monitor_fine_open, fine));
+        tv.setTextColor(ok);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.setMarginStart(Math.round(6 * d));
+        pill.addView(tv, tlp);
+        pill.setOnClickListener(v -> {
+            mFineOpen = !mFineOpen;
+            bindHealth(mHealthShown);
+        });
+        android.util.TypedValue fg = new android.util.TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, fg, true)) {
+            pill.setForeground(ContextCompat.getDrawable(this, fg.resourceId));
+        }
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(7 * d);
+        mHealth.addView(pill, lp);
+    }
+
+    /** A section's icon and its colour role. */
+    private int[] sectionLook(int sec) {
+        switch (sec) {
+            case SEC_SCREEN:
+                return new int[]{R.drawable.ic_mon_screen, R.string.monitor_sec_screen};
+            case SEC_MEMORY:
+                return new int[]{R.drawable.ic_mon_memory, R.string.monitor_sec_memory};
+            case SEC_KERNEL:
+                return new int[]{R.drawable.ic_mon_uptime, R.string.monitor_sec_kernel};
+            default:
+                return new int[]{R.drawable.ic_mon_cpu, R.string.monitor_sec_load};
         }
     }
 
-    /** Fork (白い熊, 2026-12-13): the whole-phone load pills — see {@link CpuLoad}. */
-    private void bindLoad(@NonNull SystemHealth.Load l, int yellow, int warn) {
-        java.util.Locale loc = java.util.Locale.getDefault();
-        android.widget.LinearLayout row = addHealthRow();
-        // 1. Busy cores, this screen excluded, with its own cost beside it.
-        String cpuText;
-        if (Double.isNaN(l.busyCores)) {
-            cpuText = getString(R.string.monitor_load_pill_cpu_wait);
-        } else {
-            double self = Double.isNaN(l.selfCores) ? 0 : l.selfCores;
-            cpuText = getString(R.string.monitor_load_pill_cpu, String.format(loc, "%.1f", l.othersCores()),
-                    l.cores, String.format(loc, "%.1f", self));
+    private int sectionColor(int sec) {
+        String role;
+        switch (sec) {
+            case SEC_SCREEN: role = io.github.muntashirakon.AppManager.utils.ForkPalette.SECTION_BASE; break;
+            case SEC_MEMORY: role = io.github.muntashirakon.AppManager.utils.ForkPalette.SECTION_FLASH; break;
+            case SEC_KERNEL: role = io.github.muntashirakon.AppManager.utils.ForkPalette.SECTION_WORDS; break;
+            default: role = io.github.muntashirakon.AppManager.utils.ForkPalette.SECTION_FRAME; break;
         }
-        addHealthPill(row, cpuText, l.cpuBusy() ? warn : yellow, false, v -> {
-            StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_cpu));
-            if (!Double.isNaN(l.busyCores)) {
-                sb.append("\n\n").append(getString(R.string.monitor_load_explain_cpu_figures,
-                        String.format(loc, "%.2f", l.busyCores), l.cores,
-                        String.format(loc, "%.2f", Double.isNaN(l.selfCores) ? 0 : l.selfCores),
-                        Math.round(l.windowSec)));
+        return io.github.muntashirakon.AppManager.utils.ForkPalette.get(this, role);
+    }
+
+    private void addVerdict(@NonNull List<Verdict> verdicts) {
+        float d = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        Verdict first = verdicts.isEmpty() ? new Verdict(ST_OK, R.drawable.ic_mon_check,
+                getString(R.string.monitor_verdict_calm), null) : verdicts.get(0);
+        int color = stateColor(first.state);
+        android.graphics.drawable.GradientDrawable frame = new android.graphics.drawable.GradientDrawable();
+        frame.setColor(android.graphics.Color.TRANSPARENT);
+        frame.setCornerRadius(16 * d);
+        frame.setStroke(Math.round(3 * d), color);  // the main pill of the block: 3 dp
+        box.setBackground(frame);
+        box.setPadding(Math.round(12 * d), Math.round(7 * d), Math.round(12 * d), Math.round(8 * d));
+        box.addView(verdictLine(first, 15, true, 22));
+        if (first.click != null) {
+            box.setOnClickListener(first.click);
+            android.util.TypedValue fg = new android.util.TypedValue();
+            if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, fg, true)) {
+                box.setForeground(ContextCompat.getDrawable(this, fg.resourceId));
             }
-            if (!l.top.isEmpty()) {
-                sb.append("\n\n").append(getString(R.string.monitor_load_explain_cpu_top));
-                for (String t : l.top) sb.append("\n").append(t);
+        }
+        if (verdicts.size() > 1) {
+            View second = verdictLine(verdicts.get(1), 13, false, 16);
+            if (verdicts.get(1).click != null) second.setOnClickListener(verdicts.get(1).click);
+            box.addView(second);
+        }
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(2 * d);
+        lp.bottomMargin = Math.round(2 * d);
+        mHealth.addView(box, lp);
+    }
+
+    @NonNull
+    private View verdictLine(@NonNull Verdict v, float sp, boolean bold, int iconDp) {
+        float d = getResources().getDisplayMetrics().density;
+        int color = stateColor(v.state);
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(0, Math.round(2 * d), 0, Math.round(2 * d));
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(v.icon);
+        ic.setImageTintList(android.content.res.ColorStateList.valueOf(color));
+        row.addView(ic, new android.widget.LinearLayout.LayoutParams(Math.round(iconDp * d), Math.round(iconDp * d)));
+        androidx.appcompat.widget.AppCompatTextView tv = new androidx.appcompat.widget.AppCompatTextView(this);
+        tv.setText(v.click != null ? v.text + "  ›" : v.text);
+        tv.setTextColor(color);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
+        if (bold) tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        // +150 on the phone laid the first line out justified ("Busy: system_server ⟷ 42.0%").
+        if (android.os.Build.VERSION.SDK_INT >= 26) tv.setJustificationMode(0 /* NONE */);
+        if (android.os.Build.VERSION.SDK_INT >= 23) tv.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
+        android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart(Math.round(8 * d));
+        row.addView(tv, tlp);
+        return row;
+    }
+
+    private void addSectionLabel(int sec) {
+        float d = getResources().getDisplayMetrics().density;
+        int[] look = sectionLook(sec);
+        int icon = look[0], name = look[1];
+        int color = sectionColor(sec);
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(icon);
+        ic.setImageTintList(android.content.res.ColorStateList.valueOf(color));
+        row.addView(ic, new android.widget.LinearLayout.LayoutParams(Math.round(16 * d), Math.round(16 * d)));
+        androidx.appcompat.widget.AppCompatTextView tv = new androidx.appcompat.widget.AppCompatTextView(this);
+        tv.setText(name);
+        tv.setTextColor(color);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+        tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.setMarginStart(Math.round(6 * d));
+        row.addView(tv, tlp);
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(7 * d);
+        mHealth.addView(row, lp);
+    }
+
+    private void addTileRows(@NonNull List<HTile> shown, int perRow, boolean sectionMark) {
+        float d = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout row = null;
+        int inRow = 0;
+        for (HTile t : shown) {
+            if (row == null || inRow == perRow) {
+                row = new android.widget.LinearLayout(this);
+                row.setBaselineAligned(false);
+                android.widget.LinearLayout.LayoutParams rlp = new android.widget.LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rlp.topMargin = Math.round(5 * d);
+                mHealth.addView(row, rlp);
+                inRow = 0;
             }
-            showHealthExplainText(R.string.monitor_load_title_cpu, sb.toString());
-        });
-        // 2. CPU speed. Fork (白い熊, 2026-12-13): Huawei holds the small and middle cores below their
-        //    hardware maximum at all times, performance mode or not — that standing limit is shown
-        //    calmly; only a cap below it (heat throttling) is a warning.
-        if (l.capped != null) {
-            boolean throttled = l.speedThrottled();
-            String speed;
-            if (throttled && l.throttled != null) {
-                speed = getString(R.string.monitor_load_pill_throttled, ghz(l.throttled.maxKHz), ghz(l.throttled.standingKHz));
-            } else if (throttled) {
-                speed = getString(R.string.monitor_load_pill_throttled, ghz(l.capped.maxKHz), ghz(l.capped.hwMaxKHz));
-            } else if (l.speedCapped()) {
-                speed = getString(R.string.monitor_load_pill_standing, ghz(l.capped.maxKHz), ghz(l.capped.hwMaxKHz));
+            // WRAP_CONTENT, never MATCH_PARENT: in a wrap_content row every match_parent child measured
+            // 0 high and +150 showed the section labels with no tiles. Equal heights come from every
+            // tile having the same slots (label, value, note, gauge).
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (inRow > 0) lp.setMarginStart(Math.round(6 * d));
+            row.addView(tileView(t, sectionMark), lp);
+            inRow++;
+        }
+        while (row != null && inRow > 0 && inRow < perRow) {
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0, 1, 1f);
+            lp.setMarginStart(Math.round(6 * d));
+            row.addView(new View(this), lp);
+            inRow++;
+        }
+    }
+
+    @NonNull
+    private View tileView(@NonNull HTile t, boolean sectionMark) {
+        float d = getResources().getDisplayMetrics().density;
+        int color = stateColor(t.state);
+        int dim = io.github.muntashirakon.AppManager.fonts.ColorPrefs.getColor(this,
+                io.github.muntashirakon.AppManager.fonts.ColorPrefs.SETTINGS_DESCRIPTION);
+        android.widget.LinearLayout cell = new android.widget.LinearLayout(this);
+        cell.setOrientation(android.widget.LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable frame = new android.graphics.drawable.GradientDrawable();
+        frame.setColor(android.graphics.Color.TRANSPARENT);
+        frame.setCornerRadius(12 * d);
+        frame.setStroke(Math.max(1, Math.round(1.25f * d)), color);
+        cell.setBackground(frame);
+        cell.setPadding(Math.round(9 * d), Math.round(6 * d), Math.round(9 * d), Math.round(7 * d));
+
+        android.widget.LinearLayout top = new android.widget.LinearLayout(this);
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(t.icon);
+        ic.setImageTintList(android.content.res.ColorStateList.valueOf(color));
+        top.addView(ic, new android.widget.LinearLayout.LayoutParams(Math.round(18 * d), Math.round(18 * d)));
+        if (t.bolt) {
+            android.widget.ImageView bolt = new android.widget.ImageView(this);
+            bolt.setImageResource(R.drawable.ic_mon_bolt);
+            bolt.setImageTintList(android.content.res.ColorStateList.valueOf(stateColor(ST_WATCH)));
+            android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(
+                    Math.round(15 * d), Math.round(15 * d));
+            blp.setMarginStart(Math.round(2 * d));
+            top.addView(bolt, blp);
+        }
+        androidx.appcompat.widget.AppCompatTextView label = new androidx.appcompat.widget.AppCompatTextView(this);
+        label.setText(t.label);
+        label.setTextColor(dim);
+        label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        android.widget.LinearLayout.LayoutParams llp = new android.widget.LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        llp.setMarginStart(Math.round(5 * d));
+        top.addView(label, llp);
+        if (sectionMark) {
+            android.widget.ImageView mark = new android.widget.ImageView(this);
+            mark.setImageResource(sectionLook(t.section)[0]);
+            mark.setImageTintList(android.content.res.ColorStateList.valueOf(sectionColor(t.section)));
+            mark.setContentDescription(getString(sectionLook(t.section)[1]));
+            android.widget.LinearLayout.LayoutParams mk = new android.widget.LinearLayout.LayoutParams(
+                    Math.round(14 * d), Math.round(14 * d));
+            mk.setMarginStart(Math.round(4 * d));
+            top.addView(mark, mk);
+        }
+        cell.addView(top);
+
+        androidx.appcompat.widget.AppCompatTextView value = new androidx.appcompat.widget.AppCompatTextView(this);
+        value.setText(t.value);
+        value.setTextColor(color);
+        value.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 17);
+        value.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        value.setSingleLine(true);
+        value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        cell.addView(value);
+        {
+            androidx.appcompat.widget.AppCompatTextView note = new androidx.appcompat.widget.AppCompatTextView(this);
+            note.setText(t.note != null && !t.note.isEmpty() ? t.note : " ");
+            note.setTextColor(dim);
+            note.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+            note.setSingleLine(true);
+            note.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            cell.addView(note);
+        }
+        {
+            android.widget.LinearLayout.LayoutParams mlp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, Math.round(7 * d));
+            mlp.topMargin = Math.round(5 * d);
+            if (Float.isNaN(t.frac)) {
+                View gap = new View(this);  // keeps the tile as high as its gauged neighbours
+                gap.setVisibility(View.INVISIBLE);
+                cell.addView(gap, mlp);
             } else {
-                speed = getString(R.string.monitor_load_pill_full_speed);
-            }
-            addHealthPill(row, speed, throttled ? warn : yellow, false, v -> {
-                StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_speed));
-                sb.append("\n");
-                for (CpuLoad.Policy p : l.policies) {
-                    sb.append("\n").append(getString(R.string.monitor_load_explain_speed_cluster,
-                            p.cpus.isEmpty() ? p.name : p.cpus, ghz(p.maxKHz), ghz(p.hwMaxKHz), ghz(p.curKHz),
-                            ghz(p.standingKHz)));
-                }
-                showHealthExplainText(R.string.monitor_load_title_speed, sb.toString());
-            });
-        }
-        // 3. Storage.
-        if (l.storageTotal > 0) {
-            int used = (int) Math.round(100.0 * l.storageUsed / l.storageTotal);
-            addHealthPill(row, getString(R.string.monitor_load_pill_storage, used), l.storageFull() ? warn : yellow,
-                    false, v -> showHealthExplainText(R.string.monitor_load_title_storage,
-                            getString(R.string.monitor_load_explain_storage,
-                                    android.text.format.Formatter.formatShortFileSize(this, l.storageUsed),
-                                    android.text.format.Formatter.formatShortFileSize(this, l.storageTotal))));
-        }
-        // 4. The compositor and what drives it: shown when it is busy, or when a live wallpaper costs.
-        boolean wpCostly = l.wallpaperLabel != null && !Double.isNaN(l.wallpaperPct)
-                && l.wallpaperPct >= SystemHealth.WALLPAPER_WARN_PCT;
-        if (l.compositorShown() || wpCostly) {
-            android.widget.LinearLayout comp = addHealthRow();
-            View.OnClickListener explain = v -> {
-                StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_compositor));
-                sb.append("\n\n").append(getString(R.string.monitor_load_explain_compositor_figures,
-                        ProcessMonitorViewModel.pct(l.compositorPct)));
-                if (l.wallpaperLabel != null) {
-                    sb.append("\n").append(getString(R.string.monitor_load_pill_wallpaper,
-                            l.wallpaperLabel, ProcessMonitorViewModel.pct(l.wallpaperPct)));
-                }
-                for (String o : l.overlays) sb.append("\n").append(o);
-                showHealthExplainText(R.string.monitor_load_title_compositor, sb.toString());
-            };
-            if (!Double.isNaN(l.compositorPct)) {
-                addHealthPill(comp, getString(R.string.monitor_load_pill_compositor,
-                        ProcessMonitorViewModel.pct(l.compositorPct)), l.compositorBusy() ? warn : yellow, false, explain);
-            }
-            if (l.wallpaperLabel != null) {
-                addHealthPill(comp, getString(R.string.monitor_load_pill_wallpaper, l.wallpaperLabel,
-                        ProcessMonitorViewModel.pct(l.wallpaperPct)), wpCostly ? warn : yellow, false, explain);
-            }
-            for (int i = 0; i < l.overlays.size() && i < 3; i++) {
-                addHealthPill(comp, l.overlays.get(i), l.compositorBusy() ? warn : yellow, false, explain);
+                cell.addView(new PanelViews.Meter(this, t.frac, color), mlp);
             }
         }
+        if (t.click != null) {
+            cell.setOnClickListener(t.click);
+            android.util.TypedValue fg = new android.util.TypedValue();
+            if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, fg, true)) {
+                cell.setForeground(ContextCompat.getDrawable(this, fg.resourceId));
+            }
+        }
+        return cell;
+    }
+
+    private void explainCpu(@NonNull SystemHealth.Load l) {
+        java.util.Locale loc = java.util.Locale.getDefault();
+        StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_cpu));
+        if (!Double.isNaN(l.busyCores)) {
+            sb.append("\n\n").append(getString(R.string.monitor_load_explain_cpu_figures,
+                    String.format(loc, "%.2f", l.busyCores), l.cores,
+                    String.format(loc, "%.2f", Double.isNaN(l.selfCores) ? 0 : l.selfCores),
+                    Math.round(l.windowSec)));
+        }
+        if (!l.top.isEmpty()) {
+            sb.append("\n\n").append(getString(R.string.monitor_load_explain_cpu_top));
+            for (String t : l.top) sb.append("\n").append(t);
+        }
+        showHealthExplainText(R.string.monitor_load_title_cpu, sb.toString());
+    }
+
+    private void explainSpeed(@NonNull SystemHealth.Load l) {
+        StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_speed));
+        sb.append("\n");
+        for (CpuLoad.Policy p : l.policies) {
+            sb.append("\n").append(getString(R.string.monitor_load_explain_speed_cluster,
+                    p.cpus.isEmpty() ? p.name : p.cpus, ghz(p.maxKHz), ghz(p.hwMaxKHz), ghz(p.curKHz),
+                    p.standingConfirmed ? ghz(p.standingKHz) + " GHz"
+                            : getString(R.string.monitor_speed_not_learned), ghz(p.instantKHz)));
+        }
+        showHealthExplainText(R.string.monitor_load_title_speed, sb.toString());
+    }
+
+    private void explainCompositor(@NonNull SystemHealth.Load l) {
+        StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_compositor));
+        sb.append("\n\n").append(getString(R.string.monitor_load_explain_compositor_figures,
+                ProcessMonitorViewModel.pct(l.compositorPct)));
+        if (l.wallpaperLabel != null) {
+            sb.append("\n").append(getString(R.string.monitor_load_pill_wallpaper,
+                    l.wallpaperLabel, ProcessMonitorViewModel.pct(l.wallpaperPct)));
+        }
+        for (String o : l.overlays) sb.append("\n").append(o);
+        showHealthExplainText(R.string.monitor_load_title_compositor, sb.toString());
     }
 
     @NonNull
@@ -602,24 +1099,6 @@ public class ProcessMonitorActivity extends BaseActivity {
      * The process-start pill in the health header: the main pill (thick frame, bold, warning
      * colour) while starts fail, a warning-coloured pill after, an ordinary one otherwise.
      */
-    private void addForkLine(int warn, int yellow) {
-        ForkStartWatch.Snapshot f = mFork;
-        if (f == null) return;
-        View.OnClickListener open = v -> showForkPanel(null);
-        android.widget.LinearLayout row = addHealthRow();
-        if (f.status == ForkStartWatch.STATUS_FAILING) {
-            String text = f.failures5Min > 0 || f.lastProbe == null
-                    ? getString(R.string.monitor_fork_failing, f.failures5Min, hms(f.lastFailureMs))
-                    : getString(R.string.monitor_fork_failing_probe, hms(f.lastProbe.wallMs));
-            addHealthPill(row, text, warn, true, open);
-        } else if (f.status == ForkStartWatch.STATUS_RECENT) {
-            addHealthPill(row, getString(R.string.monitor_fork_recent, f.failures1Hour, hms(f.lastFailureMs)),
-                    warn, false, open);
-        } else {
-            addHealthPill(row, getString(R.string.monitor_fork_ok, size(f.slabUnreclaimBytes)), yellow, false, open);
-        }
-    }
-
     /**
      * The panel behind the header line: the state as a coloured line, the two test processes as
      * tiles, the failure counts, the figures, the apps that crashed, and the Probe and Fix actions.

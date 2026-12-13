@@ -189,3 +189,47 @@ Fork replacement for the legacy "Running apps" screen, now **deleted** (`Running
   (`dumpsys thermalservice`: “Current temperatures from HAL” + `hotThrottlingThresholds`): CPU
   clusters throttle from 55 °C, the casing (`shell_frame`) from 37 °C. `CpuLoad.cores()` is the
   online count of the last sample (the phone parks cores: `top` showed 800 %, not 1200 %).
+- **+150 — the header is tiles (白い熊 chose variant 3.2 with the fold, 2026-12-13).**
+  `ProcessMonitorActivity.bindHealth` builds `HTile`s (section, icon, bolt, label, value, note,
+  state, gauge fraction, click) and `Verdict`s, then draws: the verdict box (3 dp frame in the most
+  urgent state's colour, second line = the next verdict), per section a coloured label
+  (`ForkPalette.SECTION_FRAME/BASE/FLASH/WORDS`) and rows of `tileView`s (2/3/4 per row at
+  screenWidthDp < 470 / < 700 / ≥ 700), then the fold pill. **`mFineOpen`** (session) shows the
+  green tiles; folded by default. State colours are roles `ColorPrefs.MONITOR_STATE_OK/WATCH/ACT`
+  (green `#4CD07A`, yellow, orange), on the UI page's monitor colour rows. Icons are
+  `drawable/ic_mon_*.xml`, white, tinted in code. Thresholds: CPU others ≥ 1.5 act, ≥ 0.8 watch;
+  heat status ≥ 3 act, ≥ 1 (or a sensor at/over its first threshold) watch; memory < 10 % act,
+  < 20 % watch; storage ≥ 90 act, ≥ 80 watch; refaults ≥ 2000/s act, ≥ 500 watch. The compositor
+  verdict is suppressed while charging (自由作業盤's charging animation is expected). The Heat
+  tile's sensor comes from `CpuLoad.sensors(thermal)` (30 s while hot, 2 min otherwise) →
+  `CpuLoad.hottest` (highest temp ÷ first threshold). `Load.speedThrottled()` is now only "below the
+  learned standing limit" — +149's fallback called the standing 1.40 GHz throttled on a fresh
+  install. `addForkLine` is gone; the process-start state is a Kernel tile (tap → `showForkPanel`).
+- **+151/+152 fixes.** Tiles are WRAP_CONTENT high with every slot present (note " ", an invisible
+  gauge gap) — MATCH_PARENT tiles in a wrap_content row measured 0 high (+150 showed labels, no
+  tiles). Verdict lines: justification off, BREAK_STRATEGY_SIMPLE. Folded, the non-green tiles flow
+  in one run without section labels, each with its section icon in the corner (`sectionMark`);
+  the fold switch is `addFinePill` (tile-styled, `ic_mon_check`).
+- **+153.** `updateStanding` also keeps `seen_<policy>_<hwMax>` = highest cap at any status;
+  `standingKHz` = max(status-0 value, seen), `standingConfirmed` = the status-0 value covers it.
+  +152 showed a real 1.88 GHz throttle as "standing limit" because nothing was learned yet on a
+  phone warm since install. The CPU-speed tile says "limit · learning" until confirmed. Paging
+  shows "…"/measuring until the second sample.
+- **+154 — the cap is a 30 s median.** Measured 2026-12-13 (20:08, 0.5 s sampling, 20 s): policy1
+  `scaling_max_freq` read 2.05 GHz 70 % of the time, 2.18 GHz (touch boost) 10 %, and 335–778 MHz
+  (idle) the rest. Single readings are noise: +153's "highest cap seen" learned the boost and called
+  2.05 "throttled". Now `CpuLoad.mCapHistory` keeps every reading of `CAP_WINDOW_MS` per policy,
+  `Policy.maxKHz` = median (`instantKHz` = this reading, `capSamples`), `updateStanding` learns
+  `cap2_<policy>_<hwMax>` from the median only at status 0 with ≥ 5 readings, `mostThrottled` needs
+  `standingConfirmed` and a ratio < `THROTTLE_RATIO` (0.95). Pref key `median_v2` clears the old
+  single-reading keys once.
+- **+155.** `Load.animCores` = avg cores of `surfaceflinger` + rows of
+  `SystemHealth.CHARGING_ANIMATION_PKG` (自由作業盤); `otherPid/Label/Pct` = busiest row apart from
+  them. Charging (sticky `ACTION_BATTERY_CHANGED`, `EXTRA_PLUGGED`): the CPU state is judged on
+  `othersCores() - animCores`; calm rest → tile yellow, note "mostly the charging animation", no
+  verdict; busy rest → verdict names `otherLabel`.
+- **+157.** `mCpuBusySince` (activity, elapsed ms): the CPU state ST_ACT is held at ST_WATCH (note
+  "busy for N s — watching") until it has been ACT without a break for `CPU_BUSY_LASTING_MS` (30 s);
+  any non-ACT reading resets it. Measured 2026-12-13 20:25: system_server 17 % per-thread over 30 s,
+  after showing 40–65 % during five installs and a cable plug-in — a burst, not a fault. Huawei
+  has binder_calls_stats disabled (empty even with the global setting on).

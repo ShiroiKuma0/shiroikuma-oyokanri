@@ -141,6 +141,9 @@ public final class SystemHealth {
      * Fork (白い熊, 2026-12-13): the whole-phone figures that say "why is it slow" — see {@link CpuLoad}.
      * CPU figures are in cores (1.0 = one core fully busy), averaged over {@link CpuLoad#WINDOW_MS}.
      */
+    /** 自由作業盤 — while the phone charges it runs a live charging animation (expected load). */
+    public static final String CHARGING_ANIMATION_PKG = "shiroikuma.jiyusagyoban";
+
     public static final class Load {
         /** Busy cores over the window, everything included; NaN until two samples. */
         public final double busyCores;
@@ -170,12 +173,31 @@ public final class SystemHealth {
         /** The heaviest rows by 30-second average, excluding this screen: "label  12.3 %". */
         @NonNull
         public final List<String> top;
+        /** The heaviest process by 30-second average (this screen excluded): pid, label, per cent. */
+        public final int topPid;
+        @Nullable
+        public final String topLabel;
+        public final double topPct;
+        /**
+         * Fork (+155): cores used by 自由作業盤 and surfaceflinger — its charging animation and the
+         * compositor drawing it — and the busiest process apart from them. Set after construction.
+         */
+        public double animCores;
+        public int otherPid = -1;
+        @Nullable
+        public String otherLabel;
+        public double otherPct = Double.NaN;
+
+        /** The sensor nearest to its throttling threshold, or null. */
+        @Nullable
+        public final CpuLoad.Sensor hottest;
 
         Load(double busyCores, double selfCores, int cores, double windowSec, @Nullable CpuLoad.Policy capped,
              @Nullable CpuLoad.Policy throttled, int thermalStatus,
              @NonNull List<CpuLoad.Policy> policies, long storageUsed, long storageTotal, double compositorPct,
              @Nullable String wallpaperLabel, double wallpaperPct, @NonNull List<String> overlays,
-             @NonNull List<String> top) {
+             @NonNull List<String> top, int topPid, @Nullable String topLabel, double topPct,
+             @Nullable CpuLoad.Sensor hottest) {
             this.busyCores = busyCores;
             this.selfCores = selfCores;
             this.cores = cores;
@@ -191,6 +213,10 @@ public final class SystemHealth {
             this.wallpaperPct = wallpaperPct;
             this.overlays = overlays;
             this.top = top;
+            this.topPid = topPid;
+            this.topLabel = topLabel;
+            this.topPct = topPct;
+            this.hottest = hottest;
         }
 
         /** Busy cores not counting this screen. */
@@ -215,10 +241,10 @@ public final class SystemHealth {
          * standing limits are not yet learned, any cap with the thermal status above 0.
          */
         public boolean speedThrottled() {
-            if (throttled != null) return true;
-            boolean learned = false;
-            for (CpuLoad.Policy p : policies) if (p.standingKHz > 0) learned = true;
-            return !learned && thermalStatus > 0 && speedCapped();
+            // Fork (白い熊, 2026-12-13, +150): only a cap below the learned standing limit. Until the
+            // limit is learned nothing is called throttled — +149's fallback ("any cap while the
+            // status is above 0") called Huawei's standing 1.40 GHz "throttled" on a fresh install.
+            return throttled != null;
         }
 
         public boolean storageFull() {

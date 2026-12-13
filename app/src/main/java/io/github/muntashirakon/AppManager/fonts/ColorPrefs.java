@@ -119,6 +119,10 @@ public final class ColorPrefs {
     public static final String MONITOR_USER_PROTECTED = "monitor_user_protected"; // default ice blue
     public static final String MONITOR_SEPARATOR_H = "monitor_separator_h";   // default dark grey
     public static final String MONITOR_SEPARATOR_V = "monitor_separator_v";   // default dark grey
+    // Fork (白い熊, 2026-12-13): the health tiles' three states — fine, watch, act.
+    public static final String MONITOR_STATE_OK = "monitor_state_ok";         // default green
+    public static final String MONITOR_STATE_WATCH = "monitor_state_watch";   // default yellow
+    public static final String MONITOR_STATE_ACT = "monitor_state_act";       // default orange
 
     // ---- process detail page text colours ----
     public static final String MONITOR_DETAIL_LABEL = "monitor_detail_label";        // default yellow
@@ -275,6 +279,7 @@ public final class ColorPrefs {
             case SDK_CLEARTEXT:
             case STROKE_SYSTEM:
             case MONITOR_LEAK:
+            case MONITOR_STATE_ACT:
                 return ContextCompat.getColor(ctx, R.color.theme_bright_orange);
             case LABEL_USER:
             case PACKAGE_NORMAL:
@@ -287,6 +292,7 @@ public final class ColorPrefs {
             case SEPARATOR_V:
             case SELECTED_FRAME:
             case MONITOR_KILLABLE:
+            case MONITOR_STATE_WATCH:
             case MONITOR_DETAIL_LABEL:
             case MONITOR_DETAIL_SECTION:
             case MONITOR_DETAIL_ROW_VALUE:
@@ -305,6 +311,7 @@ public final class ColorPrefs {
             case OPLOG_SKIP:
                 return 0xFF8A8A8A;  // grey: said, and not worth acting on
             case OPLOG_OK:
+            case MONITOR_STATE_OK:
                 return 0xFF4CD07A;  // green — the only colour here that means "nothing to do"
             case OPLOG_FAIL:
                 // Fork (白い熊): the INK of a failure line, and deliberately not #FF0028.
