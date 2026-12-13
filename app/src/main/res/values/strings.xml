@@ -2285,7 +2285,55 @@
     <string name="monitor_resume">Resume</string>
     <string name="monitor_sort">Sort</string>
     <string name="monitor_sort_ram">Sorting by RAM</string>
-    <string name="monitor_sort_cpu">Sorting by CPU</string>
+    <string name="monitor_sort_cpu">Sorting by CPU, 30-second average</string>
+    <!-- Fork (白い熊, 2026-12-13): the load figures that answer "why is the phone slow?" (CpuLoad). -->
+    <string name="monitor_sort_cpu_long">Sorting by CPU since each process started</string>
+    <string name="monitor_cpu_avg_now">%1$s CPU · now %2$s</string>
+    <string name="monitor_cpu_avg">%s CPU</string>
+    <string name="monitor_cpu_long">%1$s CPU time · %2$s average</string>
+    <string name="monitor_cpu_dur_h">%1$d h %2$02d min</string>
+    <string name="monitor_cpu_dur_m">%1$d min %2$02d s</string>
+    <string name="monitor_cpu_dur_s">%d s</string>
+    <string name="monitor_note_wallpaper">Live wallpaper</string>
+    <plurals name="monitor_note_overlays">
+        <item quantity="one">%d overlay window</item>
+        <item quantity="other">%d overlay windows</item>
+    </plurals>
+    <plurals name="monitor_overlay_item">
+        <item quantity="one">%1$s: %2$d overlay</item>
+        <item quantity="other">%1$s: %2$d overlays</item>
+    </plurals>
+    <string name="monitor_load_pill_cpu_wait">CPU: measuring…</string>
+    <string name="monitor_load_pill_cpu">CPU %1$s of %2$d cores online (+%3$s this screen)</string>
+    <string name="monitor_load_title_cpu">CPU load</string>
+    <string name="monitor_load_explain_cpu">How many CPU cores are busy, averaged over the last 30 seconds, not counting this screen — its own measuring is shown separately after the plus. An idle phone uses well under one core; 1.5 or more for minutes, with nothing open that should work hard, means something is burning CPU in the background. The list is sorted by the same 30-second average, so that process is at the top. The sort button also offers long-term CPU — each process\'s CPU time divided by how long it has run — which shows what has been busy all along.</string>
+    <string name="monitor_load_explain_cpu_figures">Busy: %1$s of %2$d cores\nThis screen: %3$s cores\nAveraged over: %4$d s</string>
+    <string name="monitor_load_explain_cpu_top">Heaviest, 30-second average:</string>
+    <string name="monitor_load_pill_throttled">CPU throttled: %1$s of %2$s GHz</string>
+    <string name="monitor_load_pill_standing">CPU limit: %1$s of %2$s GHz</string>
+    <string name="monitor_load_pill_full_speed">CPU speed: full</string>
+    <string name="monitor_load_title_speed">CPU speed</string>
+    <string name="monitor_load_explain_speed">The highest speed each group of cores may run at right now, against what the hardware can do. Huawei holds some groups below their hardware maximum all the time, in performance mode too — that standing limit is learned while the phone is cool and is not a problem. Only a cap below it means the system is cooling the phone down (throttling), which by itself makes everything feel slow; then the pill turns to the warning colour. Throttling comes from heat — a busy process, charging, sun — so look at the CPU pill and the thermal pill.</string>
+    <string name="monitor_load_explain_speed_cluster">CPU %1$s: %2$s of %3$s GHz, standing limit %5$s (now %4$s)</string>
+    <string name="monitor_load_pill_storage">Storage %d%% full</string>
+    <string name="monitor_load_title_storage">Storage</string>
+    <string name="monitor_load_explain_storage">Used: %1$s of %2$s\n\nAbove about 90%% the flash storage has little room left to rearrange its blocks, so writes slow down, and the system spends more time clearing caches. Freeing space helps.</string>
+    <string name="monitor_load_pill_compositor">Compositor %s</string>
+    <string name="monitor_load_pill_wallpaper">Live wallpaper %1$s: %2$s</string>
+    <string name="monitor_load_title_compositor">Screen composition</string>
+    <string name="monitor_load_explain_compositor">surfaceflinger puts every visible window together into the picture on the screen. It works only when something on the screen changes, so when it uses a lot of CPU, something keeps redrawing — most often a live wallpaper that animates all the time, or an app holding many overlay windows drawn over everything. Its cost, and that of the graphics service vendor.huawei.hardware.graphics.hdm, is caused by those apps, so the fix is in them. surfaceflinger itself must never be killed.</string>
+    <string name="monitor_load_explain_compositor_figures">Compositor: %s of a core</string>
+    <string name="monitor_thermal_now">Overall: %s</string>
+    <string name="monitor_thermal_no_sensors">The sensors could not be read.</string>
+    <string name="monitor_thermal_sensors">Sensors now:</string>
+    <string name="monitor_thermal_sensor_line">%1$s (%2$s): %3$s °C — throttles from %4$s °C</string>
+    <string name="monitor_thermal_sensor_line_bare">%1$s (%2$s): %3$s °C</string>
+    <string name="monitor_thermal_sensor_level">level %d</string>
+    <string name="monitor_thermal_type_cpu">CPU</string>
+    <string name="monitor_thermal_type_gpu">GPU</string>
+    <string name="monitor_thermal_type_battery">battery</string>
+    <string name="monitor_thermal_type_skin">casing</string>
+    <string name="monitor_thermal_type_other">other</string>
     <string name="monitor_interval">Refresh interval</string>
     <!-- Fork: running/active app box (border width + user/system colours) -->
     <string name="pref_runbox_group">Running app box</string>

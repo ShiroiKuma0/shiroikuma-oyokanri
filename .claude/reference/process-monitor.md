@@ -149,4 +149,43 @@ Fork replacement for the legacy "Running apps" screen, now **deleted** (`Running
   loss, measured, not inferred. Page: second curves "Room + held" and "Held by processes", and the apps tile
   shows the held figure once a reading has it. Caveat: a child that inherited its parent's filter is counted
   with the same program again, so `fsum` can overcount shared programs. Toybox here has no `awk`.
-
+- **Load figures — "why is the phone slow?" (白い熊, 2026-12-13).** `processreaper/CpuLoad`. On
+  2026-12-13 (13.8 d up) the Matrix live wallpaper (~56 % of a core), 自由作業盤 (46–60 %, 11 overlay
+  windows) and `surfaceflinger` (~56 %) were busy all the time, thermal status 2 capped the fast
+  cores at 2.05 of 2.30 GHz — and the monitor showed it only as a list whose order changed every
+  2 s, with 応用管理 itself (`:am` 28.9 % + app 12.5 %) and `system_server` (78 %, its own dumpsys
+  calls) at the top. Now: (1) the `/proc/*/stat` shell batch carries `CpuLoad.SHELL_TAIL` —
+  `/proc/stat`, every cpufreq `policy*` (`scaling_max_freq`, `cpuinfo_max_freq`, `scaling_cur_freq`,
+  `related_cpus`) and the two `/proc/vmstat` counters, after the line `@@SYS@@` (the per-pid parser
+  stops there). **The app cannot read `/proc/vmstat` on this phone** — the refault pills had shown
+  “—/s” for ever; the shell copy fills in. (2) `CpuLoad` keeps the tick samples of the last 30 s
+  (`WINDOW_MS`); `Row.cpuFig` = `now` (last refresh), `avg` (window), `life` (ticks ÷ age),
+  `ticks`. (3) Sorts: `SORT_CPU` (avg; falls back to `now` until two samples), `SORT_CPU_LONG`
+  (life), `SORT_RAM`; the toolbar button cycles them. **`Row.isSelf`** (reason `self` or
+  `privilege`) sinks in both CPU sorts; its cost is the `+N this screen` of the CPU pill. (4)
+  `SystemHealth.Load` → `bindLoad`: busy cores (others ≥ 1.5 = warn), most-capped cluster (< 97 %
+  of hardware = warn), storage (≥ 90 %), and the compositor row when `surfaceflinger`’s average ≥
+  20 % or the live wallpaper’s ≥ 10 %. The wallpaper is `WallpaperManager.getWallpaperInfo()`
+  (fallback `dumpsys wallpaper`), cached 60 s; overlays are `dumpsys window windows` blocks with
+  `ty=APPLICATION_OVERLAY` and `mHasSurface=true`, read only while the compositor row is shown,
+  at most every 30 s (heavy for system_server). Those rows get `Row.note`. (5) `thermalHot()` from
+  2 (MODERATE). (6) Observer cost cut: `ACTIVE_TTL_MS` 5 → 15 s, `PSS_TTL_MS` 15 → 30 s. **The
+  load average stays out** — it is inflated by Huawei kernel threads in state D (see the health
+  header note).
+  **+148:** the first reading of +147 said “+0.7 this screen”. `ProcessParser.getRunningProcessList()`
+  and `grepOurRootPids()` now run every `ENUM_TTL_MS` (10 s) into `mEnumCache`/`mRootCache`; every
+  refresh filters the cache by the stat read (so a killed pid vanishes at once, a new one shows within
+  10 s); `mEnumMs = 0` beside each `mObjectsMs = 0` and in `loadFresh()` (refresh button). Overlay
+  pills are deduplicated by package (an app can have two rows). `Row.cpuShort` (ranking figure only)
+  is shown when a column is under 420 dp (`ProcessMonitorAdapter.narrowColumns`).
+  **+149 — the speed caps are standing, not throttling (measured 2026-12-13, 19:0x).** With thermal
+  status 0, every sensor cool (CPU 40–50 °C, casing 34 °C) and again with Huawei's **performance mode
+  on**, `scaling_max_freq` stayed at 1.40/1.55 GHz (cpu 0–3) and 2.05/2.18 GHz (cpu 4–9); cpu 10–11
+  run at 2.30/2.30. So +147's “CPU capped” warning was wrong. `CpuLoad.updateStanding` learns per
+  policy the highest cap seen while the thermal status is 0 (`shiroikuma_cpu_limits`, key
+  `standing_<policy>_<hwMax>`, in `SettingsBackupManager.EXCLUDED_PREFS`); `Load.speedThrottled()` =
+  a cap below it (or, before anything is learned, any cap with status > 0). The thermal status lags:
+  it read 1 with every sensor at status 0. The thermal pill's tap runs `CpuLoad.readSensors()`
+  (`dumpsys thermalservice`: “Current temperatures from HAL” + `hotThrottlingThresholds`): CPU
+  clusters throttle from 55 °C, the casing (`shell_frame`) from 37 °C. `CpuLoad.cores()` is the
+  online count of the last sample (the phone parks cores: `top` showed 800 %, not 1200 %).

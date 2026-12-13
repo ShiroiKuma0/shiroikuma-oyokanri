@@ -133,10 +133,118 @@ public final class SystemHealth {
     public final boolean objectsSampled;
     @NonNull
     public final List<Suspect> suspects;
+    /** Fork (白い熊, 2026-12-13): busy cores, speed cap, storage, compositor — null until sampled. */
+    @Nullable
+    public final Load load;
+
+    /**
+     * Fork (白い熊, 2026-12-13): the whole-phone figures that say "why is it slow" — see {@link CpuLoad}.
+     * CPU figures are in cores (1.0 = one core fully busy), averaged over {@link CpuLoad#WINDOW_MS}.
+     */
+    public static final class Load {
+        /** Busy cores over the window, everything included; NaN until two samples. */
+        public final double busyCores;
+        /** Of which this screen (our app, its privileged server and the shells it runs). */
+        public final double selfCores;
+        public final int cores;
+        public final double windowSec;
+        /** The cluster furthest below its hardware maximum, or null. */
+        @Nullable
+        public final CpuLoad.Policy capped;
+        /** The cluster furthest below its standing limit (heat throttling), or null. */
+        @Nullable
+        public final CpuLoad.Policy throttled;
+        public final int thermalStatus;
+        @NonNull
+        public final List<CpuLoad.Policy> policies;
+        public final long storageUsed;
+        public final long storageTotal;
+        /** surfaceflinger's 30-second average, per cent of one core; NaN when not seen. */
+        public final double compositorPct;
+        @Nullable
+        public final String wallpaperLabel;
+        public final double wallpaperPct;
+        /** "label: N" for the apps holding overlay windows, heaviest first. */
+        @NonNull
+        public final List<String> overlays;
+        /** The heaviest rows by 30-second average, excluding this screen: "label  12.3 %". */
+        @NonNull
+        public final List<String> top;
+
+        Load(double busyCores, double selfCores, int cores, double windowSec, @Nullable CpuLoad.Policy capped,
+             @Nullable CpuLoad.Policy throttled, int thermalStatus,
+             @NonNull List<CpuLoad.Policy> policies, long storageUsed, long storageTotal, double compositorPct,
+             @Nullable String wallpaperLabel, double wallpaperPct, @NonNull List<String> overlays,
+             @NonNull List<String> top) {
+            this.busyCores = busyCores;
+            this.selfCores = selfCores;
+            this.cores = cores;
+            this.windowSec = windowSec;
+            this.capped = capped;
+            this.throttled = throttled;
+            this.thermalStatus = thermalStatus;
+            this.policies = policies;
+            this.storageUsed = storageUsed;
+            this.storageTotal = storageTotal;
+            this.compositorPct = compositorPct;
+            this.wallpaperLabel = wallpaperLabel;
+            this.wallpaperPct = wallpaperPct;
+            this.overlays = overlays;
+            this.top = top;
+        }
+
+        /** Busy cores not counting this screen. */
+        public double othersCores() {
+            if (Double.isNaN(busyCores)) return Double.NaN;
+            return Math.max(0, busyCores - (Double.isNaN(selfCores) ? 0 : selfCores));
+        }
+
+        /** Sustained load an idle phone should not have: 1.5 cores or more, this screen excluded. */
+        public boolean cpuBusy() {
+            double o = othersCores();
+            return !Double.isNaN(o) && o >= CPU_BUSY_CORES;
+        }
+
+        /** Any cluster held below 97 % of its hardware maximum — a standing limit or throttling. */
+        public boolean speedCapped() {
+            return capped != null && capped.ratio() < 0.97;
+        }
+
+        /**
+         * Fork (白い熊, 2026-12-13): heat throttling — a cluster below its standing limit; while the
+         * standing limits are not yet learned, any cap with the thermal status above 0.
+         */
+        public boolean speedThrottled() {
+            if (throttled != null) return true;
+            boolean learned = false;
+            for (CpuLoad.Policy p : policies) if (p.standingKHz > 0) learned = true;
+            return !learned && thermalStatus > 0 && speedCapped();
+        }
+
+        public boolean storageFull() {
+            return storageTotal > 0 && storageUsed >= storageTotal * 0.9;
+        }
+
+        /** The compositor line is shown from 20 % of a core and warns from 35 %. */
+        public boolean compositorShown() {
+            return !Double.isNaN(compositorPct) && compositorPct >= COMPOSITOR_SHOWN_PCT;
+        }
+
+        public boolean compositorBusy() {
+            return !Double.isNaN(compositorPct) && compositorPct >= COMPOSITOR_WARN_PCT;
+        }
+    }
+
+    public static final double CPU_BUSY_CORES = 1.5;
+    public static final double COMPOSITOR_SHOWN_PCT = 20;
+    public static final double COMPOSITOR_WARN_PCT = 35;
+    /** A live wallpaper is flagged from 10 % of a core — a wallpaper should cost next to nothing. */
+    public static final double WALLPAPER_WARN_PCT = 10;
 
     SystemHealth(long uptimeMs, long memTotalBytes, long memAvailableBytes, double refaultsPerSec,
                  double majorFaultsPerSec, int thermalStatus, long allocatorBytes,
-                 long allocatorDeltaBytes, boolean objectsSampled, @NonNull List<Suspect> suspects) {
+                 long allocatorDeltaBytes, boolean objectsSampled, @NonNull List<Suspect> suspects,
+                 @Nullable Load load) {
         this.uptimeMs = uptimeMs;
         this.memTotalBytes = memTotalBytes;
         this.memAvailableBytes = memAvailableBytes;
@@ -147,12 +255,13 @@ public final class SystemHealth {
         this.allocatorDeltaBytes = allocatorDeltaBytes;
         this.objectsSampled = objectsSampled;
         this.suspects = suspects;
+        this.load = load;
     }
 
     @NonNull
     SystemHealth withSuspects(@NonNull List<Suspect> s) {
         return new SystemHealth(uptimeMs, memTotalBytes, memAvailableBytes, refaultsPerSec,
-                majorFaultsPerSec, thermalStatus, allocatorBytes, allocatorDeltaBytes, true, s);
+                majorFaultsPerSec, thermalStatus, allocatorBytes, allocatorDeltaBytes, true, s, load);
     }
 
     /** MemAvailable under a tenth of RAM — the point where the kernel starts dropping code pages. */
@@ -166,7 +275,9 @@ public final class SystemHealth {
     }
 
     public boolean thermalHot() {
-        return thermalStatus >= 3;  // THERMAL_STATUS_SEVERE
+        // Fork (白い熊, 2026-12-13): from MODERATE. On 2026-12-13 the phone was at 2 with its fast
+        // cores capped at 2.05 of 2.30 GHz, and the pill stayed calm yellow because it warned from 3.
+        return thermalStatus >= 2;  // THERMAL_STATUS_MODERATE
     }
 
     // ---- Readers ---------------------------------------------------------

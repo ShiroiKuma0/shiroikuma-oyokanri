@@ -17,6 +17,48 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## Unreleased
+
+### 白い熊 応用管理
+
+- **The Process monitor now shows why the phone is slow, without the list jumping around.** On
+  2026-12-13 a live wallpaper, 自由作業盤 and the screen compositor each used half a core all the
+  time and the CPU was capped by heat, but the monitor ranked by the last 2-second refresh only, so
+  the order changed with every refresh, and its own queries pushed 応用管理 and `system_server` to
+  the top.
+  - The list is ranked by each process’s **30-second average**; the row reads “48.2% CPU · now
+    50.5%”.
+  - The sort button cycles through three orders: CPU (30-second average), **long-term CPU** (CPU
+    time divided by the process’s age, the row reads “7 h 19 min CPU time · 2.1% average”) and RAM.
+  - **This screen’s own processes** — 応用管理, its privileged server and its shells — sink to the
+    bottom of both CPU orders.
+  - New header pills: **busy cores** (“CPU 1.8 of 8 cores online (+0.7 this screen)”, warning
+    colour from 1.5 cores; tap for the five heaviest processes), **CPU speed** and **storage**
+    (warning colour from 90 %).
+  - **CPU speed** tells a standing limit from heat throttling. Huawei holds the small and middle
+    cores below their hardware maximum all the time (1.40 of 1.55 and 2.05 of 2.18 GHz), in
+    performance mode too; the monitor learns that limit while the phone is cool and shows it calmly
+    (“CPU limit: 1.40 of 1.55 GHz”). Only a cap below it is throttling, in the warning colour
+    (“CPU throttled: …”). Tap for every cluster: its cap, hardware maximum, standing limit and
+    current speed.
+  - **Tapping the thermal pill lists every sensor** of the thermal service — CPU clusters, GPU,
+    battery, casing — with its temperature and the temperatures at which it throttles.
+  - When the compositor (`surfaceflinger`) uses 20 % of a core or more, or a live wallpaper uses
+    10 % or more, a row names the **compositor**, the **live wallpaper** and the apps holding
+    **overlay windows**; those apps’ rows say so in place of their process line.
+  - The thermal pill warns from “moderate”, not from “severe”.
+  - Refaults and major faults are measured again: the app cannot read `/proc/vmstat` on this phone,
+    so they come from the shell now.
+  - The monitor queries the system less often (foreground apps every 15 s instead of 5 s, memory
+    every 30 s instead of 15 s), which was the larger part of its own load.
+  - Its own cost was still 0.7 of a core: the full process list and the search for its own
+    server processes now run every 10 s instead of every refresh (a kill or the refresh button
+    reads them at once); the CPU counters are still read every 2 s.
+  - An app holding overlay windows is named once in the compositor row (自由作業盤 was listed
+    twice).
+  - In a column narrower than 420 dp a row shows only the figure the list is ranked by
+    (“35.0% CPU”), so names are no longer cut to “system_serv…”.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+146 — 2026-12-12
 
 ### 白い熊 応用管理

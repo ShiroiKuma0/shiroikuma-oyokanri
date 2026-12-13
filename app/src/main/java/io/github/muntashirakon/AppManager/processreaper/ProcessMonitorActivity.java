@@ -303,6 +303,9 @@ public class ProcessMonitorActivity extends BaseActivity {
         // Fork (白い熊, +065): every figure is its own tappable pill; the whole-line
         // text is gone. Tapping a pill opens a dismissable OK dialog explaining it.
         boolean memThermalWarn = h.memoryLow() || h.thermalHot();
+        // Fork (白い熊, 2026-12-13): the load row first — busy cores, speed cap, storage — and the
+        // compositor row when it is busy: the figures that answer "why is the phone slow?".
+        if (h.load != null) bindLoad(h.load, yellow, warn);
         android.widget.LinearLayout sys = addHealthRow();
         addHealthPill(sys, getString(R.string.monitor_health_pill_uptime, uptimeLabel(h.uptimeMs)),
                 yellow, R.string.monitor_health_title_uptime, R.string.monitor_health_explain_uptime);
@@ -311,9 +314,9 @@ public class ProcessMonitorActivity extends BaseActivity {
                         android.text.format.Formatter.formatShortFileSize(this, h.memTotalBytes)),
                 h.memoryLow() ? warn : yellow, R.string.monitor_health_title_memory,
                 R.string.monitor_health_explain_memory);
+        // Fork (白い熊, 2026-12-13): the tap reads every sensor through the shell and lists it.
         addHealthPill(sys, getString(R.string.monitor_health_pill_thermal, thermalLabel(h.thermalStatus)),
-                h.thermalHot() ? warn : yellow, R.string.monitor_health_title_thermal,
-                R.string.monitor_health_explain_thermal);
+                h.thermalHot() ? warn : yellow, false, v -> showThermalSensors(h.thermalStatus));
 
         int pagingColor = h.pagingHeavy() ? warn : yellow;
         android.widget.LinearLayout paging = addHealthRow();
@@ -357,6 +360,153 @@ public class ProcessMonitorActivity extends BaseActivity {
                         R.string.monitor_health_title_heavy, R.string.monitor_health_explain_heavy);
             }
         }
+    }
+
+    /** Fork (白い熊, 2026-12-13): the whole-phone load pills — see {@link CpuLoad}. */
+    private void bindLoad(@NonNull SystemHealth.Load l, int yellow, int warn) {
+        java.util.Locale loc = java.util.Locale.getDefault();
+        android.widget.LinearLayout row = addHealthRow();
+        // 1. Busy cores, this screen excluded, with its own cost beside it.
+        String cpuText;
+        if (Double.isNaN(l.busyCores)) {
+            cpuText = getString(R.string.monitor_load_pill_cpu_wait);
+        } else {
+            double self = Double.isNaN(l.selfCores) ? 0 : l.selfCores;
+            cpuText = getString(R.string.monitor_load_pill_cpu, String.format(loc, "%.1f", l.othersCores()),
+                    l.cores, String.format(loc, "%.1f", self));
+        }
+        addHealthPill(row, cpuText, l.cpuBusy() ? warn : yellow, false, v -> {
+            StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_cpu));
+            if (!Double.isNaN(l.busyCores)) {
+                sb.append("\n\n").append(getString(R.string.monitor_load_explain_cpu_figures,
+                        String.format(loc, "%.2f", l.busyCores), l.cores,
+                        String.format(loc, "%.2f", Double.isNaN(l.selfCores) ? 0 : l.selfCores),
+                        Math.round(l.windowSec)));
+            }
+            if (!l.top.isEmpty()) {
+                sb.append("\n\n").append(getString(R.string.monitor_load_explain_cpu_top));
+                for (String t : l.top) sb.append("\n").append(t);
+            }
+            showHealthExplainText(R.string.monitor_load_title_cpu, sb.toString());
+        });
+        // 2. CPU speed. Fork (白い熊, 2026-12-13): Huawei holds the small and middle cores below their
+        //    hardware maximum at all times, performance mode or not — that standing limit is shown
+        //    calmly; only a cap below it (heat throttling) is a warning.
+        if (l.capped != null) {
+            boolean throttled = l.speedThrottled();
+            String speed;
+            if (throttled && l.throttled != null) {
+                speed = getString(R.string.monitor_load_pill_throttled, ghz(l.throttled.maxKHz), ghz(l.throttled.standingKHz));
+            } else if (throttled) {
+                speed = getString(R.string.monitor_load_pill_throttled, ghz(l.capped.maxKHz), ghz(l.capped.hwMaxKHz));
+            } else if (l.speedCapped()) {
+                speed = getString(R.string.monitor_load_pill_standing, ghz(l.capped.maxKHz), ghz(l.capped.hwMaxKHz));
+            } else {
+                speed = getString(R.string.monitor_load_pill_full_speed);
+            }
+            addHealthPill(row, speed, throttled ? warn : yellow, false, v -> {
+                StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_speed));
+                sb.append("\n");
+                for (CpuLoad.Policy p : l.policies) {
+                    sb.append("\n").append(getString(R.string.monitor_load_explain_speed_cluster,
+                            p.cpus.isEmpty() ? p.name : p.cpus, ghz(p.maxKHz), ghz(p.hwMaxKHz), ghz(p.curKHz),
+                            ghz(p.standingKHz)));
+                }
+                showHealthExplainText(R.string.monitor_load_title_speed, sb.toString());
+            });
+        }
+        // 3. Storage.
+        if (l.storageTotal > 0) {
+            int used = (int) Math.round(100.0 * l.storageUsed / l.storageTotal);
+            addHealthPill(row, getString(R.string.monitor_load_pill_storage, used), l.storageFull() ? warn : yellow,
+                    false, v -> showHealthExplainText(R.string.monitor_load_title_storage,
+                            getString(R.string.monitor_load_explain_storage,
+                                    android.text.format.Formatter.formatShortFileSize(this, l.storageUsed),
+                                    android.text.format.Formatter.formatShortFileSize(this, l.storageTotal))));
+        }
+        // 4. The compositor and what drives it: shown when it is busy, or when a live wallpaper costs.
+        boolean wpCostly = l.wallpaperLabel != null && !Double.isNaN(l.wallpaperPct)
+                && l.wallpaperPct >= SystemHealth.WALLPAPER_WARN_PCT;
+        if (l.compositorShown() || wpCostly) {
+            android.widget.LinearLayout comp = addHealthRow();
+            View.OnClickListener explain = v -> {
+                StringBuilder sb = new StringBuilder(getString(R.string.monitor_load_explain_compositor));
+                sb.append("\n\n").append(getString(R.string.monitor_load_explain_compositor_figures,
+                        ProcessMonitorViewModel.pct(l.compositorPct)));
+                if (l.wallpaperLabel != null) {
+                    sb.append("\n").append(getString(R.string.monitor_load_pill_wallpaper,
+                            l.wallpaperLabel, ProcessMonitorViewModel.pct(l.wallpaperPct)));
+                }
+                for (String o : l.overlays) sb.append("\n").append(o);
+                showHealthExplainText(R.string.monitor_load_title_compositor, sb.toString());
+            };
+            if (!Double.isNaN(l.compositorPct)) {
+                addHealthPill(comp, getString(R.string.monitor_load_pill_compositor,
+                        ProcessMonitorViewModel.pct(l.compositorPct)), l.compositorBusy() ? warn : yellow, false, explain);
+            }
+            if (l.wallpaperLabel != null) {
+                addHealthPill(comp, getString(R.string.monitor_load_pill_wallpaper, l.wallpaperLabel,
+                        ProcessMonitorViewModel.pct(l.wallpaperPct)), wpCostly ? warn : yellow, false, explain);
+            }
+            for (int i = 0; i < l.overlays.size() && i < 3; i++) {
+                addHealthPill(comp, l.overlays.get(i), l.compositorBusy() ? warn : yellow, false, explain);
+            }
+        }
+    }
+
+    @NonNull
+    private static String ghz(long kHz) {
+        if (kHz <= 0) return "—";
+        return String.format(java.util.Locale.getDefault(), "%.2f", kHz / 1_000_000.0);
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-13): the thermal pill's tap — every thermal-HAL sensor with its temperature
+     * and the temperatures at which it throttles, read through the shell on a worker.
+     */
+    private void showThermalSensors(int status) {
+        io.github.muntashirakon.AppManager.utils.ThreadUtils.postOnBackgroundThread(() -> {
+            List<CpuLoad.Sensor> sensors = CpuLoad.readSensors();
+            StringBuilder sb = new StringBuilder(getString(R.string.monitor_health_explain_thermal));
+            sb.append("\n\n").append(getString(R.string.monitor_thermal_now, thermalLabel(status)));
+            if (sensors.isEmpty()) {
+                sb.append("\n\n").append(getString(R.string.monitor_thermal_no_sensors));
+            } else {
+                sb.append("\n\n").append(getString(R.string.monitor_thermal_sensors));
+                for (CpuLoad.Sensor se : sensors) {
+                    String temp = String.format(java.util.Locale.getDefault(), "%.1f", se.celsius);
+                    String line = se.thresholds != null && !se.thresholds.isEmpty()
+                            ? getString(R.string.monitor_thermal_sensor_line, se.name, sensorType(se.type), temp, se.thresholds)
+                            : getString(R.string.monitor_thermal_sensor_line_bare, se.name, sensorType(se.type), temp);
+                    if (se.status > 0) line += "  " + getString(R.string.monitor_thermal_sensor_level, se.status);
+                    sb.append("\n").append(line);
+                }
+            }
+            String text = sb.toString();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                showHealthExplainText(R.string.monitor_health_title_thermal, text);
+            });
+        });
+    }
+
+    @NonNull
+    private String sensorType(int type) {
+        switch (type) {
+            case 0: return getString(R.string.monitor_thermal_type_cpu);
+            case 1: return getString(R.string.monitor_thermal_type_gpu);
+            case 2: return getString(R.string.monitor_thermal_type_battery);
+            case 3: return getString(R.string.monitor_thermal_type_skin);
+            default: return getString(R.string.monitor_thermal_type_other);
+        }
+    }
+
+    private void showHealthExplainText(int titleRes, @NonNull String text) {
+        io.github.muntashirakon.AppManager.utils.ForkDialog.present(
+                io.github.muntashirakon.AppManager.utils.ForkDialog.builder(this)
+                        .setTitle(titleRes)
+                        .setMessage(PanelViews.pretty(this, text))
+                        .setPositiveButton(android.R.string.ok, null));
     }
 
     /** Fork (白い熊, +065): a horizontal, left-and-right scrollable row of health pills. */
@@ -1098,7 +1248,7 @@ public class ProcessMonitorActivity extends BaseActivity {
                     .setNegativeButton(R.string.cancel, null));
             return true;
         } else if (id == R.id.action_monitor_refresh) {
-            mViewModel.load();
+            mViewModel.loadFresh();
             return true;
         } else if (id == R.id.action_monitor_pause) {
             mPaused = !mPaused;
@@ -1109,11 +1259,15 @@ public class ProcessMonitorActivity extends BaseActivity {
             showFilterDialog();
             return true;
         } else if (id == R.id.action_monitor_sort) {
-            int next = mViewModel.getSort() == ProcessMonitorViewModel.SORT_RAM
-                    ? ProcessMonitorViewModel.SORT_CPU : ProcessMonitorViewModel.SORT_RAM;
+            // Fork (白い熊, 2026-12-13): three orders — CPU (30 s) → long-term CPU → RAM.
+            int cur = mViewModel.getSort();
+            int next = cur == ProcessMonitorViewModel.SORT_CPU ? ProcessMonitorViewModel.SORT_CPU_LONG
+                    : cur == ProcessMonitorViewModel.SORT_CPU_LONG ? ProcessMonitorViewModel.SORT_RAM
+                    : ProcessMonitorViewModel.SORT_CPU;
             mViewModel.setSort(next);
-            UIUtils.displayShortToast(next == ProcessMonitorViewModel.SORT_CPU
-                    ? R.string.monitor_sort_cpu : R.string.monitor_sort_ram);
+            UIUtils.displayShortToast(next == ProcessMonitorViewModel.SORT_CPU ? R.string.monitor_sort_cpu
+                    : next == ProcessMonitorViewModel.SORT_CPU_LONG ? R.string.monitor_sort_cpu_long
+                    : R.string.monitor_sort_ram);
             mViewModel.load();
             return true;
         } else if (id == R.id.action_monitor_columns) {

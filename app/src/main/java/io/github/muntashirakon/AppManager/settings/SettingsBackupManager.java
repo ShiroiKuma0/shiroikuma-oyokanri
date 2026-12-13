@@ -191,7 +191,9 @@ public final class SettingsBackupManager {
                     // remembered screen for an app another phone does not have is worse than none.
                     LastScreenPrefs.PREF_FILE, TrackerScan.PREF_FILE,
                     // Fork (+154): whether the migration offer has been made on THIS phone.
-                    io.github.muntashirakon.AppManager.appdata.self.MigrationKit.PREF_FILE));
+                    io.github.muntashirakon.AppManager.appdata.self.MigrationKit.PREF_FILE,
+                    // Fork (2026-12-13): the CPU speed limits learned on THIS phone.
+                    io.github.muntashirakon.AppManager.processreaper.CpuLoad.PREF_FILE));
 
     // Shared-prefs stores per category; anything unlisted falls into GENERAL
     // (the main "preferences" store, backup dirs/options, and any future

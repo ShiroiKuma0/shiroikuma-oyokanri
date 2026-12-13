@@ -111,6 +111,36 @@ public class ProcessMonitorAdapter extends RecyclerView.Adapter<ProcessMonitorAd
         mSelChange.onChange(mSelected.size());
     }
 
+    // Fork (白い熊, 2026-12-13): the list, to tell the column width at bind time.
+    @Nullable
+    private androidx.recyclerview.widget.RecyclerView mRecycler;
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull androidx.recyclerview.widget.RecyclerView rv) {
+        super.onAttachedToRecyclerView(rv);
+        mRecycler = rv;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull androidx.recyclerview.widget.RecyclerView rv) {
+        super.onDetachedFromRecyclerView(rv);
+        mRecycler = null;
+    }
+
+    /** A column narrower than 420 dp has no room for both CPU figures beside the name. */
+    private boolean narrowColumns() {
+        androidx.recyclerview.widget.RecyclerView rv = mRecycler;
+        if (rv == null) return false;
+        int width = rv.getWidth();
+        if (width <= 0) width = mCtx.getResources().getDisplayMetrics().widthPixels;
+        int span = 1;
+        if (rv.getLayoutManager() instanceof androidx.recyclerview.widget.GridLayoutManager) {
+            span = Math.max(1, ((androidx.recyclerview.widget.GridLayoutManager) rv.getLayoutManager()).getSpanCount());
+        }
+        float dp = width / (float) span / mCtx.getResources().getDisplayMetrics().density;
+        return dp < 420;
+    }
+
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -140,11 +170,16 @@ public class ProcessMonitorAdapter extends RecyclerView.Adapter<ProcessMonitorAd
         h.title.setText(row.title);
         h.title.setTextColor(stateColor);
         // Fork (白い熊, +062): a leak suspect shows its leak note in place of the process line.
-        h.subtitle.setText(suspect && row.leakNote != null ? row.leakNote : row.subtitle);
+        // Fork (白い熊, 2026-12-13): a row that drives the compositor (live wallpaper, overlay windows)
+        // says so in place of the process line.
+        h.subtitle.setText(suspect && row.leakNote != null ? row.leakNote
+                : (row.note != null ? row.note : row.subtitle));
         h.meta.setText(row.meta);
         h.ram.setText(row.ram);
         h.ram.setTextColor(stateColor);
-        h.cpu.setText(row.cpu);
+        // Fork (白い熊, 2026-12-13): a narrow column shows the ranking figure alone — the full
+        // "48.2% CPU · now 50.5%" squeezed the names to "system_serv…".
+        h.cpu.setText(narrowColumns() && row.cpuShort != null ? row.cpuShort : row.cpu);
         // Fork (白い熊, +076): the secondary row text is the settable dim-gold description role, not
         // grey — the black-yellow skill's "never grey" rule. The meta line keeps a tier below the
         // rest, as it did when it was a dimmer grey, by dropping the role's alpha.

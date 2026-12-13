@@ -45,6 +45,9 @@ import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 public class ProcessMonitorViewModel extends AndroidViewModel {
     public static final int SORT_RAM = 0;
     public static final int SORT_CPU = 1;
+    // Fork (白い熊, 2026-12-13): the long-term ranking — each process's CPU time divided by its age,
+    // the "busy all the time" view (the Matrix wallpaper: 439 min of CPU in 13.8 days).
+    public static final int SORT_CPU_LONG = 2;
 
     private static final long CLK_TCK = 100L;
 
@@ -64,8 +67,20 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         public final String meta;
         public final String ram;
         public final String cpu;
-        public final double cpuPercent;                 // for sorting
+        // Fork (白い熊, 2026-12-13): the narrow-column form — the ranking figure alone.
+        public String cpuShort;
+        public final double cpuPercent;                 // 30-second average, for sorting
         public final long memBytes;                     // for sorting
+        // Fork (白い熊, 2026-12-13): every CPU figure of the row (summed over its processes).
+        public final CpuFig cpuFig;
+        // Fork (白い熊, 2026-12-13): this screen's own cost — our app, its privileged server and the
+        // shells it runs. Sunk to the bottom of both CPU rankings: in a refresh the monitor's own
+        // dumpsys calls put it at the top and pushed the real culprits down.
+        public boolean isSelf;
+        // Fork (白い熊, 2026-12-13): why this row matters to the screen's work — "Live wallpaper",
+        // "11 overlay windows" — shown in place of the process line. Null otherwise.
+        @Nullable
+        public String note;
         // Fork (白い熊, +062): set after construction when this row's process matches a leak suspect
         // (the slow objects sampler). A suspect is pinned to the top, shown with its leak note, and
         // is killable + restartable even when the reaper would otherwise protect it.
@@ -80,7 +95,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
 
         Row(ProcessItem item, ProcessClassifier.Result cls, List<Integer> pids, int memberCount,
             boolean isLeak, String title, String subtitle, String meta, String ram, String cpu,
-            double cpuPercent, long memBytes) {
+            CpuFig cpuFig, long memBytes) {
             this.item = item;
             this.cls = cls;
             this.pids = pids;
@@ -91,8 +106,35 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
             this.meta = meta;
             this.ram = ram;
             this.cpu = cpu;
-            this.cpuPercent = cpuPercent;
+            this.cpuFig = cpuFig;
+            this.cpuPercent = cpuFig.avg;
             this.memBytes = memBytes;
+            this.isSelf = "self".equals(cls.reason) || "privilege".equals(cls.reason);
+        }
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-13): a row's CPU figures, per cent of one core. {@code now} is the last
+     * refresh (~2 s), {@code avg} the last {@link CpuLoad#WINDOW_MS}, {@code life} the process's CPU
+     * time over its age; {@code ticks} the CPU time itself (1/100 s). NaN where not yet known.
+     */
+    public static final class CpuFig {
+        public double now = Double.NaN;
+        public double avg = Double.NaN;
+        public double life = Double.NaN;
+        public long ticks;
+
+        void add(@NonNull CpuFig o) {
+            now = plus(now, o.now);
+            avg = plus(avg, o.avg);
+            life = plus(life, o.life);
+            ticks += o.ticks;
+        }
+
+        private static double plus(double a, double b) {
+            if (Double.isNaN(a)) return b;
+            if (Double.isNaN(b)) return a;
+            return a + b;
         }
     }
 
@@ -100,12 +142,12 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     private static final class Base {
         final ProcessItem item;
         final ProcessClassifier.Result cls;
-        final double cpuPct;
+        final CpuFig fig;
 
-        Base(ProcessItem item, ProcessClassifier.Result cls, double cpuPct) {
+        Base(ProcessItem item, ProcessClassifier.Result cls, CpuFig fig) {
             this.item = item;
             this.cls = cls;
-            this.cpuPct = cpuPct;
+            this.fig = fig;
         }
     }
 
@@ -145,7 +187,14 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     // background load thread.
     private Set<String> mActivePkgs = Collections.emptySet();
     private long mActivePkgsMs;
-    private static final long ACTIVE_TTL_MS = 5_000L;
+    // Fork (白い熊, 2026-12-13): 15 s, was 5 s — the two dumpsys calls are what made system_server
+    // spike to 78 % in the monitor's own ranking.
+    private static final long ACTIVE_TTL_MS = 15_000L;
+    // Fork (白い熊, 2026-12-13): see load() — the process list and our root pids are re-read this often.
+    private static final long ENUM_TTL_MS = 10_000L;
+    private volatile long mEnumMs;
+    private List<ProcessItem> mEnumCache = Collections.emptyList();
+    private Set<Integer> mRootCache = Collections.emptySet();
     // Per-pid PSS (proportional set size) — the *accurate* footprint, since RSS
     // double-counts shared pages. Killing a process frees roughly its PSS, so
     // it's the right number for a reaper to rank by. Non-root shell can't read
@@ -155,7 +204,10 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     // serialized background load thread; rows fall back to RSS when PSS is absent.
     private Map<Integer, Long> mPss = Collections.emptyMap();
     private long mPssMs;
-    private static final long PSS_TTL_MS = 15_000L;
+    // Fork (白い熊, 2026-12-13): 30 s, was 15 s — same reason as ACTIVE_TTL_MS; memory moves slowly.
+    private static final long PSS_TTL_MS = 30_000L;
+    // Fork (白い熊, 2026-12-13): the 30-second window and the whole-phone figures (load thread only).
+    private final CpuLoad mCpuLoad = new CpuLoad();
     // Fork: opens sorted by CPU — what a reaper is opened for is "what is burning
     // the CPU right now", and RAM is the standing state you can look up any time.
     // The very first load has no previous tick sample, so every cpuPercent is NaN
@@ -318,6 +370,12 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         mSort = sort;
     }
 
+    /** Fork (白い熊, 2026-12-13): the refresh button — enumerate anew instead of using the 10 s cache. */
+    public void loadFresh() {
+        mEnumMs = 0;
+        load();
+    }
+
     public void load() {
         if (!mBusy.compareAndSet(false, true)) {
             return;
@@ -343,7 +401,17 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
                 // so they'd masquerade as leaks. Dropping any pid absent from the
                 // (later) stat read removes those ghosts; the persistent server
                 // shell that survives is caught by ancestry below.
-                List<ProcessItem> procsRaw = ProcessParser.getRunningProcessList();
+                // Fork (白い熊, 2026-12-13): the full enumeration (every /proc entry read and parcelled
+                // by the server) and the root grep (every /proc/*/cmdline) run every ENUM_TTL_MS, not
+                // every refresh — they were most of the monitor's own 0.7 core. Between them the cached
+                // list is kept alive by the cheap stat read below; a new process shows within 10 s.
+                long enumNow = SystemClock.elapsedRealtime();
+                if (mEnumMs == 0 || enumNow - mEnumMs >= ENUM_TTL_MS || mEnumCache.isEmpty()) {
+                    mEnumCache = ProcessParser.getRunningProcessList();
+                    mRootCache = grepOurRootPids();
+                    mEnumMs = enumNow;
+                }
+                List<ProcessItem> procsRaw = mEnumCache;
                 Map<Integer, Long> ticks = sampleCpuTicks();  // also refreshes mPpid
                 long nowMs = SystemClock.elapsedRealtime();
                 Map<Integer, Long> prev = mPrevTicks;
@@ -362,14 +430,14 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
                 // 1. Classify every per-(pid, package) entry. Our own shell subtree
                 //    (the privileged server + the shells it runs commands through)
                 //    is protected by ancestry so the reaper can't sever its own kill.
-                Set<Integer> seedRoots = grepOurRootPids();
+                Set<Integer> seedRoots = mRootCache;
                 Set<Integer> ancestryProtected =
                         ProcessClassifier.ancestryProtectedPids(procs, mPpid, seedRoots, selfPkg);
                 List<Base> base = new ArrayList<>();
                 for (ProcessItem p : procs) {
                     ProcessClassifier.Result cls = ProcessClassifier.classify(
                             p, selfPkg, ime, root, userProtected, active, ancestryProtected, allowedOverride);
-                    base.add(new Base(p, cls, cpuPercentFor(p, prev, ticks, dtSec)));
+                    base.add(new Base(p, cls, cpuFigFor(p, prev, ticks, dtSec)));
                 }
                 mPrevTicks = ticks;
                 mPrevSampleMs = nowMs;
@@ -456,10 +524,12 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
                 }
 
                 markLeakSuspects(rows);
+                for (Row r : rows) r.cpuShort = cpuTextShort(ctx, r.cpuFig);
+                SystemHealth.Load load = buildLoad(ctx, rows);
                 sort(rows);
                 mAllRows = rows;
                 mRows.postValue(filterRows(rows));
-                publishHealth(ctx);
+                publishHealth(ctx, load);
                 // Only a successful stat batch says anything about the pool.
                 if (!ticks.isEmpty()) mForkStart.postValue(mForkWatch.tick(ctx, mUsapCount));
                 maybeSampleObjects(ctx);
@@ -487,7 +557,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         long mem = memBytesFor(p);
         return new Row(p, b.cls, Collections.singletonList(p.pid), 1, false,
                 title, subtitle, meta(p), Formatter.formatShortFileSize(ctx, mem),
-                cpuStr(b.cpuPct), b.cpuPct, mem);
+                cpuText(ctx, b.fig), b.fig, mem);
     }
 
     @NonNull
@@ -508,7 +578,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         long mem = memBytesFor(p);
         return new Row(p, rep.cls, Collections.singletonList(p.pid), grp.size(), false,
                 proc, subtitle, meta(p), Formatter.formatShortFileSize(ctx, mem),
-                cpuStr(rep.cpuPct), rep.cpuPct, mem);
+                cpuText(ctx, rep.fig), rep.fig, mem);
     }
 
     /** A real app process (uid ≥ 10000, has a package, not a shell pid) — groupable by package. */
@@ -522,13 +592,13 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     @NonNull
     private Row appRow(@NonNull Context ctx, @NonNull PackageManager pm, @NonNull List<Base> group) {
         long mem = 0;
-        double cpu = 0;
+        CpuFig cpu = new CpuFig();
         List<Integer> pids = new ArrayList<>(group.size());
         Base rep = group.get(0);
         for (Base b : group) {
             long m = memBytesFor(b.item);
             mem += m;
-            if (!Double.isNaN(b.cpuPct)) cpu += b.cpuPct;
+            cpu.add(b.fig);
             pids.add(b.item.pid);
             if (m > memBytesFor(rep.item)) rep = b;  // representative = heaviest (usually the main)
         }
@@ -537,17 +607,17 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         String subtitle = ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_n_processes, group.size());
         return new Row(rep.item, rep.cls, pids, group.size(), false,
                 title, subtitle, meta(rep.item), Formatter.formatShortFileSize(ctx, mem),
-                cpuStr(cpu), cpu, mem);
+                cpuText(ctx, cpu), cpu, mem);
     }
 
     @NonNull
     private Row leakRow(@NonNull Context ctx, @NonNull String comm, @NonNull List<Base> g) {
         long mem = 0;
-        double cpu = 0;
+        CpuFig cpu = new CpuFig();
         List<Integer> pids = new ArrayList<>(g.size());
         for (Base b : g) {
             mem += memBytesFor(b.item);
-            if (!Double.isNaN(b.cpuPct)) cpu += b.cpuPct;
+            cpu.add(b.fig);
             pids.add(b.item.pid);
         }
         ProcessItem rep = g.get(0).item;
@@ -556,7 +626,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         String meta = "uid " + rep.uid + "  ·  SIGKILL";
         return new Row(rep, g.get(0).cls, pids, g.size(), true,
                 title, subtitle, meta, Formatter.formatShortFileSize(ctx, mem),
-                cpuStr(cpu), cpu, mem);
+                cpuText(ctx, cpu), cpu, mem);
     }
 
     // Fork (白い熊, +062): mark the rows whose process is a current leak suspect, so they render as
@@ -603,7 +673,8 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     }
 
     private void sort(@NonNull List<Row> rows) {
-        final boolean byCpu = mSort == SORT_CPU;
+        final int sort = mSort;
+        final boolean byCpu = sort == SORT_CPU || sort == SORT_CPU_LONG;
         Collections.sort(rows, (a, b) -> {
             // Genuine leaks and leak clusters pinned to the top — the most actionable rows. A merely
             // heavy GPU app is NOT pinned (it already sorts high by its memory) — only marked.
@@ -611,8 +682,16 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
             boolean bp = b.isLeak || b.leakGenuine;
             if (ap != bp) return ap ? -1 : 1;
             if (byCpu) {
-                double ca = Double.isNaN(a.cpuPercent) ? -1 : a.cpuPercent;
-                double cb = Double.isNaN(b.cpuPercent) ? -1 : b.cpuPercent;
+                // Fork (白い熊, 2026-12-13): this screen's own processes sink — their cost is the
+                // measuring, not the phone's load (shown separately in the CPU pill).
+                if (a.isSelf != b.isSelf) return a.isSelf ? 1 : -1;
+                double va = sort == SORT_CPU_LONG ? a.cpuFig.life : a.cpuPercent;
+                double vb = sort == SORT_CPU_LONG ? b.cpuFig.life : b.cpuPercent;
+                // Until the window has two samples, fall back to the last refresh.
+                if (Double.isNaN(va)) va = a.cpuFig.now;
+                if (Double.isNaN(vb)) vb = b.cpuFig.now;
+                double ca = Double.isNaN(va) ? -1 : va;
+                double cb = Double.isNaN(vb) ? -1 : vb;
                 int c = Double.compare(cb, ca);
                 if (c != 0) return c;
             }
@@ -624,6 +703,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         ThreadUtils.postOnBackgroundThread(() -> {
             boolean ok = doKill(row);
             mObjectsMs = 0;  // a kill changes who leaks — re-sample the suspects at once
+            mEnumMs = 0;  // a kill changes the process list — enumerate anew
             mKillResult.postValue(new Pair<>(row, ok));
         });
     }
@@ -647,6 +727,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
                 if (ok) relaunch(pkg);
             }
             mObjectsMs = 0;  // force the suspect set to be recomputed on the next sample
+            mEnumMs = 0;  // a kill changes the process list — enumerate anew
             mRestartResult.postValue(new Pair<>(row, ok));
         });
     }
@@ -882,6 +963,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         ThreadUtils.postOnBackgroundThread(() -> {
             ForkFix.Outcome o = ForkFix.run(getApplication(), ForkFix.cachedTargets(), false, "panel");
             mObjectsMs = 0;
+            mEnumMs = 0;  // a kill changes the process list — enumerate anew
             mFixResult.postValue(new FixResult(FIX_STAGE_KILL, o.stopped,
                     o.before[0], o.after[0], o.before[1], o.after[1], o.probe));
         });
@@ -895,26 +977,76 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
             }
             ForkFix.Outcome o = ForkFix.run(getApplication(), targets, forceStop, "monitor");
             mObjectsMs = 0;
+            mEnumMs = 0;  // a kill changes the process list — enumerate anew
             mFixResult.postValue(new FixResult(forceStop ? FIX_STAGE_FORCE_STOP : FIX_STAGE_KILL, o.stopped,
                     o.before[0], o.after[0], o.before[1], o.after[1], o.probe));
         });
     }
 
-    private double cpuPercentFor(@NonNull ProcessItem p, @Nullable Map<Integer, Long> prev,
-                                 @NonNull Map<Integer, Long> ticks, double dtSec) {
-        if (prev == null || dtSec <= 0.05) return Double.NaN;
-        Long pv = prev.get(p.pid);
+    @NonNull
+    private CpuFig cpuFigFor(@NonNull ProcessItem p, @Nullable Map<Integer, Long> prev,
+                             @NonNull Map<Integer, Long> ticks, double dtSec) {
+        CpuFig f = new CpuFig();
         Long cur = ticks.get(p.pid);
-        if (pv == null || cur == null) return Double.NaN;
-        double d = cur - pv;
-        if (d < 0) d = 0;
-        return 100.0 * d / CLK_TCK / dtSec;
+        if (cur == null) return f;
+        f.ticks = cur;
+        if (prev != null && dtSec > 0.05) {
+            Long pv = prev.get(p.pid);
+            if (pv != null) f.now = 100.0 * Math.max(0, cur - pv) / CLK_TCK / dtSec;
+        }
+        f.avg = mCpuLoad.avgPercent(p.pid);
+        double age = ageSec(p.pid);
+        if (age >= 1) f.life = 100.0 * cur / CLK_TCK / age;
+        return f;
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-13): the row's CPU text. By CPU: the 30-second average and the last
+     * refresh ("48.2% CPU · now 50.5%"); by long-term CPU: CPU time and its average over the
+     * process's life; by RAM: the 30-second average alone.
+     */
+    @NonNull
+    private String cpuText(@NonNull Context ctx, @NonNull CpuFig f) {
+        if (mSort == SORT_CPU_LONG) {
+            if (f.ticks <= 0 && Double.isNaN(f.life)) return "—";
+            return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_long,
+                    duration(ctx, f.ticks / CLK_TCK), pct(f.life));
+        }
+        double avg = Double.isNaN(f.avg) ? f.now : f.avg;
+        if (Double.isNaN(avg)) return "—";
+        if (mSort == SORT_CPU && !Double.isNaN(f.now) && !Double.isNaN(f.avg)) {
+            return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_avg_now, pct(avg), pct(f.now));
+        }
+        return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_avg, pct(avg));
+    }
+
+    /** The narrow-column form: the figure the list is ranked by, alone. */
+    @NonNull
+    private String cpuTextShort(@NonNull Context ctx, @NonNull CpuFig f) {
+        if (mSort == SORT_CPU_LONG) {
+            if (Double.isNaN(f.life)) return "—";
+            return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_avg, pct(f.life));
+        }
+        double avg = Double.isNaN(f.avg) ? f.now : f.avg;
+        if (Double.isNaN(avg)) return "—";
+        return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_avg, pct(avg));
     }
 
     @NonNull
-    private static String cpuStr(double pct) {
-        return (Double.isNaN(pct) || Double.isInfinite(pct))
-                ? "—" : String.format(Locale.US, "%.1f%% cpu", pct);
+    static String pct(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return "—";
+        return String.format(Locale.US, "%.1f%%", v);
+    }
+
+    @NonNull
+    static String duration(@NonNull Context ctx, long sec) {
+        if (sec >= 3600) {
+            return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_dur_h, sec / 3600, (sec % 3600) / 60);
+        }
+        if (sec >= 60) {
+            return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_dur_m, sec / 60, sec % 60);
+        }
+        return ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_cpu_dur_s, sec);
     }
 
     @NonNull
@@ -929,14 +1061,20 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         Map<Integer, Integer> ppid = new HashMap<>(400);
         Map<Integer, Long> start = new HashMap<>(400);
         int usap = 0;
+        List<String> systemLines = Collections.emptyList();
         try {
-            Runner.Result r = Runner.runCommand("cat /proc/[0-9]*/stat 2>/dev/null");
-            if (r == null || !r.isSuccessful()) {
+            // Fork (白い熊, 2026-12-13): the whole-phone figures ride on the same shell call.
+            Runner.Result r = Runner.runCommand("cat /proc/[0-9]*/stat 2>/dev/null" + CpuLoad.SHELL_TAIL);
+            if (r == null) {
                 mPpid = ppid;
                 mStart = start;
                 return map;
             }
-            for (String line : r.getOutputAsList()) {
+            List<String> out = r.getOutputAsList();
+            int sys = out.indexOf(CpuLoad.SYSTEM_SECTION);
+            List<String> procLines = sys >= 0 ? out.subList(0, sys) : out;
+            if (sys >= 0) systemLines = out.subList(sys + 1, out.size());
+            for (String line : procLines) {
                 int open = line.indexOf('(');
                 int close = line.lastIndexOf(')');
                 if (open < 0 || close < 0 || close < open) continue;
@@ -964,6 +1102,7 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         mPpid = ppid;
         mStart = start;
         mUsapCount = usap;
+        if (!map.isEmpty()) mCpuLoad.addSample(map, systemLines);
         return map;
     }
 
@@ -1121,10 +1260,15 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
     }
 
     /** Fast half of the health header — cheap reads, every refresh, load thread only. */
-    private void publishHealth(@NonNull Context ctx) {
+    private void publishHealth(@NonNull Context ctx, @Nullable SystemHealth.Load load) {
         long now = SystemClock.elapsedRealtime();
         long[] mem = SystemHealth.readMeminfo();
         long[] vm = SystemHealth.readVmstat();
+        // Fork (白い熊, 2026-12-13): the app cannot read /proc/vmstat on this phone (the pills said
+        // "—/s" for ever) — take the shell's copy from the stat batch.
+        long[] shellVm = mCpuLoad.vmstat();
+        if (vm[0] < 0) vm[0] = shellVm[0];
+        if (vm[1] < 0) vm[1] = shellVm[1];
         double refault = Double.NaN, majflt = Double.NaN;
         if (mPrevVm != null && now > mPrevVmMs) {
             double dt = (now - mPrevVmMs) / 1000.0;
@@ -1138,9 +1282,71 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         SystemHealth h = new SystemHealth(now, mem[0] << 10, mem[1] << 10, refault, majflt,
                 SystemHealth.readThermalStatus(ctx), alloc,
                 alloc >= 0 && mAllocatorBaseline >= 0 ? alloc - mAllocatorBaseline : 0,
-                mObjectsSampled, mSuspects);
+                mObjectsSampled, mSuspects, load);
         mLastHealth = h;
         mHealth.postValue(h);
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-13): the whole-phone load for the header, and the notes on the rows that
+     * drive the compositor (the live wallpaper, apps holding overlay windows). Load thread only.
+     */
+    @NonNull
+    private SystemHealth.Load buildLoad(@NonNull Context ctx, @NonNull List<Row> rows) {
+        double self = Double.NaN;
+        double compositor = Double.NaN;
+        for (Row r : rows) {
+            if (r.isSelf && !Double.isNaN(r.cpuFig.avg)) self = (Double.isNaN(self) ? 0 : self) + r.cpuFig.avg / 100.0;
+            if ("surfaceflinger".equals(r.title) && !Double.isNaN(r.cpuFig.avg)) compositor = r.cpuFig.avg;
+        }
+        String wpPkg = mCpuLoad.wallpaperPackage(ctx);
+        String wpLabel = null;
+        double wpPct = Double.NaN;
+        boolean compositorShown = !Double.isNaN(compositor) && compositor >= SystemHealth.COMPOSITOR_SHOWN_PCT;
+        Map<String, Integer> overlays = mCpuLoad.overlays(compositorShown);
+        List<Pair<String, Integer>> overlayRows = new ArrayList<>();
+        Set<String> overlayPkgs = new HashSet<>();
+        for (Row r : rows) {
+            String pkg = (r.item instanceof AppProcessItem && r.cls.method != ProcessClassifier.METHOD_SIGKILL)
+                    ? ((AppProcessItem) r.item).packageInfo.packageName : null;
+            if (pkg == null) continue;
+            String note = null;
+            if (pkg.equals(wpPkg)) {
+                wpLabel = r.title;
+                wpPct = r.cpuFig.avg;
+                note = ctx.getString(io.github.muntashirakon.AppManager.R.string.monitor_note_wallpaper);
+            }
+            Integer n = compositorShown ? overlays.get(pkg) : null;
+            // An app can have more than one row (e.g. a process in another state) — list it once.
+            if (n != null && n > 0 && overlayPkgs.add(pkg)) {
+                String o = ctx.getResources().getQuantityString(
+                        io.github.muntashirakon.AppManager.R.plurals.monitor_note_overlays, n, n);
+                note = note == null ? o : note + " · " + o;
+                overlayRows.add(new Pair<>(r.title, n));
+            }
+            if (note != null) r.note = note;
+        }
+        Collections.sort(overlayRows, (a, b) -> Integer.compare(b.second, a.second));
+        List<String> overlayList = new ArrayList<>();
+        for (Pair<String, Integer> o : overlayRows) {
+            overlayList.add(ctx.getResources().getQuantityString(
+                    io.github.muntashirakon.AppManager.R.plurals.monitor_overlay_item, o.second, o.first, o.second));
+        }
+        // The five heaviest by the 30-second average, this screen excluded — the CPU pill's dialog.
+        List<Row> byAvg = new ArrayList<>();
+        for (Row r : rows) if (!r.isSelf && !Double.isNaN(r.cpuFig.avg)) byAvg.add(r);
+        Collections.sort(byAvg, (a, b) -> Double.compare(b.cpuFig.avg, a.cpuFig.avg));
+        List<String> top = new ArrayList<>();
+        for (int i = 0; i < byAvg.size() && i < 5; i++) {
+            Row r = byAvg.get(i);
+            top.add(r.title + ": " + pct(r.cpuFig.avg));
+        }
+        long[] storage = CpuLoad.storage();
+        int thermal = SystemHealth.readThermalStatus(ctx);
+        mCpuLoad.updateStanding(ctx, thermal);
+        return new SystemHealth.Load(mCpuLoad.busyCoresAvg(), self, mCpuLoad.cores(), mCpuLoad.windowSec(),
+                mCpuLoad.mostCapped(), mCpuLoad.mostThrottled(), thermal, mCpuLoad.policies(), storage[0], storage[1], compositor,
+                wpLabel, wpPct, overlayList, top);
     }
 
     /** Slow half — per-app Activity/window/GPU counts, once per OBJECTS_TTL_MS, own thread. */
