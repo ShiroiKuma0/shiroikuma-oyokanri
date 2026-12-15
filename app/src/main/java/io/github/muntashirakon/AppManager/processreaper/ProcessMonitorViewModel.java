@@ -335,6 +335,17 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         return ProcessClassifier.isOverridableDenylist(pkg);
     }
 
+    /** Fork (白い熊, 2026-12-15): every row before search and filters — the share bar's counts. */
+    @NonNull
+    public List<Row> getAllRows() {
+        return mAllRows;
+    }
+
+    /** Fork (白い熊, 2026-12-15): the type facet, for the share bar — every row is exactly one. */
+    public static int typeOfRow(@NonNull Row r) {
+        return typeOf(r);
+    }
+
     /** The row's type facet — one of {@code F_USER/F_SYSTEM/F_SHELL/F_LEAK}. */
     private static int typeOf(@NonNull Row r) {
         if (r.isLeak) return F_LEAK;

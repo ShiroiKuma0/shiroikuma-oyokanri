@@ -265,6 +265,9 @@ public final class ColorPrefs {
         if (isBase(key)) return baseDefault(key);
         Integer palette = io.github.muntashirakon.AppManager.utils.ForkPalette.defaultOf(key);
         if (palette != null) return palette;
+        // Fork (白い熊, 2026-12-15): the filter look's roles keep their defaults beside their keys.
+        Integer filter = io.github.muntashirakon.AppManager.filterlook.FilterStyle.defaultColor(key);
+        if (filter != null) return filter;
         switch (key) {
             case SETTINGS_DESCRIPTION:
                 // A literal, not the resource: ForkPalette lays the stored colour over the

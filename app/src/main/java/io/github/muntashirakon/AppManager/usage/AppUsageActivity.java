@@ -94,9 +94,12 @@ public class AppUsageActivity extends BaseActivity implements SwipeRefreshLayout
         mSwipeRefresh.setOnRefreshListener(this);
         mSwipeRefresh.setOnChildScrollUpCallback((parent, child) -> recyclerView.canScrollVertically(-1));
 
+        // Fork (白い熊, 2026-12-15): the filter look — search with count, 族, “Sort by”.
+        setupFilterHead();
         viewModel.getPackageUsageInfoList().observe(this, packageUsageInfoList -> {
             ProgressIndicatorCompat.setVisibility(progressIndicator, false);
-            mAppUsageAdapter.setDefaultList(packageUsageInfoList);
+            mAll = packageUsageInfoList;
+            applyFilters();
             // Focus on the first item
             recyclerView.post(() -> {
                 if (recyclerView.getChildCount() > 0) {
@@ -141,16 +144,123 @@ public class AppUsageActivity extends BaseActivity implements SwipeRefreshLayout
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.activity_app_usage_actions, menu);
+        // Fork (白い熊, 2026-12-15): the sort menu became the filter head's “Sort by”; this screen
+        // has no other action.
         return super.onCreateOptionsMenu(menu);
     }
 
-    @Override
-    public boolean onPrepareOptionsMenu(Menu menu) {
-        if (viewModel != null) {
-            menu.findItem(sSortMenuItemIdsMap[viewModel.getSortOrder()]).setChecked(true);
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @androidx.annotation.Nullable
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    @androidx.annotation.Nullable
+    private java.util.List<PackageUsageInfo> mAll;
+    private boolean mSister;
+    @androidx.annotation.Nullable
+    private java.util.Set<String> mSisterSet;
+    private String mQuery = "";
+    private int mFound = -1;
+    private static final int[] SORT_IDS = {SortOrder.SORT_BY_APP_LABEL, SortOrder.SORT_BY_PACKAGE_NAME,
+            SortOrder.SORT_BY_LAST_USED, SortOrder.SORT_BY_SCREEN_TIME, SortOrder.SORT_BY_TIMES_OPENED,
+            SortOrder.SORT_BY_MOBILE_DATA, SortOrder.SORT_BY_WIFI_DATA};
+    private static final int[] SORT_LABELS = {R.string.sort_by_app_label, R.string.sort_by_package_name,
+            R.string.sort_by_last_used, R.string.sort_by_screen_time, R.string.sort_by_times_opened,
+            R.string.sort_by_mobile_data, R.string.sort_by_wifi_data};
+
+    private void setupFilterHead() {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(this, "usage", recyclerView);
+        mFilterHead.useOwnField(R.string.search);
+        mFilterHead.attachScrolling(recyclerView);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+                mQuery = text.trim().toLowerCase(java.util.Locale.ROOT);
+                applyFilters();
+            }
+
+            @Override
+            public void onClearAll() {
+                mFilterHead.setQueryText("");
+                mQuery = "";
+                mSister = false;
+                if (viewModel.getSortOrder() != SortOrder.SORT_BY_APP_LABEL) setSortBy(SortOrder.SORT_BY_APP_LABEL);
+                applyFilters();
+            }
+
+            @Override
+            public void onSister(boolean on) {
+                mSister = on;
+                if (on && mSisterSet == null) {
+                    io.github.muntashirakon.AppManager.filterlook.SisterApps.load(AppUsageActivity.this, set -> {
+                        mSisterSet = set;
+                        applyFilters();
+                    });
+                }
+                applyFilters();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                setSortBy(Integer.parseInt(chip.id));
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                setSortBy(SortOrder.SORT_BY_APP_LABEL);
+                refreshFilterHead();
+            }
+        });
+        refreshFilterHead();
+    }
+
+    private void applyFilters() {
+        java.util.List<PackageUsageInfo> all = mAll;
+        if (all == null) {
+            refreshFilterHead();
+            return;
         }
-        return super.onPrepareOptionsMenu(menu);
+        java.util.List<PackageUsageInfo> out = new java.util.ArrayList<>(all.size());
+        for (PackageUsageInfo info : all) {
+            if (!mQuery.isEmpty()) {
+                boolean m = (info.appLabel != null && info.appLabel.toLowerCase(java.util.Locale.ROOT).contains(mQuery))
+                        || info.packageName.toLowerCase(java.util.Locale.ROOT).contains(mQuery);
+                if (!m) continue;
+            }
+            if (mSister && (mSisterSet == null || !mSisterSet.contains(info.packageName))) continue;
+            out.add(info);
+        }
+        mFound = out.size();
+        mAppUsageAdapter.setDefaultList(out);
+        refreshFilterHead();
+    }
+
+    private void refreshFilterHead() {
+        if (mFilterHead == null || viewModel == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        m.found = mFound;
+        m.total = mAll != null ? mAll.size() : -1;
+        m.queryOn = !mQuery.isEmpty();
+        m.sisterShown = true;
+        m.sisterOn = mSister;
+        int base = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this,
+                io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group sort =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("sort",
+                        getString(R.string.fl_group_sort), R.drawable.ic_sort, base);
+        sort.sort = true;
+        sort.defaultChip = String.valueOf(SortOrder.SORT_BY_APP_LABEL);
+        for (int i = 0; i < SORT_IDS.length; i++) {
+            sort.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(SORT_IDS[i]),
+                    getString(SORT_LABELS[i]), 0, base).on(viewModel.getSortOrder() == SORT_IDS[i]));
+        }
+        m.groups.add(sort);
+        m.defaultPins.add(io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.pin("sort",
+                String.valueOf(SortOrder.SORT_BY_SCREEN_TIME)));
+        mFilterHead.setModel(m);
     }
 
     @Override

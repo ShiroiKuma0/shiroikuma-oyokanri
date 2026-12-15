@@ -162,6 +162,9 @@ public class LogViewerActivity extends BaseActivity implements SearchView.OnSugg
                 new String[]{"suggestion"}, new int[]{android.R.id.text1},
                 CursorAdapter.FLAG_REGISTER_CONTENT_OBSERVER);
         mSearchView.setSuggestionsAdapter(mSearchSuggestionsAdapter);
+        // Fork (白い熊, 2026-12-15): the filter look — the search field leaves the action bar for the
+        // filter head, the log level is a line of the fold-under and the saved text filters another.
+        setupFilterHead();
 
         // Set removal of sensitive info
         LogLine.omitSensitiveInfo = Prefs.LogViewer.omitSensitiveInfo();
@@ -605,6 +608,116 @@ public class LogViewerActivity extends BaseActivity implements SearchView.OnSugg
         search(mSearchCriteria);
     }
 
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @Nullable
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    @NonNull
+    private java.util.List<String> mFlSaved = new java.util.ArrayList<>();
+
+    private void setupFilterHead() {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(this, "logs",
+                findViewById(R.id.main_layout));
+        if (mSearchView.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) mSearchView.getParent()).removeView(mSearchView);
+        }
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) actionBar.setDisplayShowCustomEnabled(false);
+        mSearchView.setBackground(null);
+        mFilterHead.setField(mSearchView);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+            }
+
+            @Override
+            public void onClearAll() {
+                mSearchView.setQuery("", false);
+                search(new SearchCriteria(""));
+                mViewModel.setLogLevel(android.util.Log.VERBOSE);
+                search(mSearchCriteria);
+                flRefresh();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                if ("level".equals(group.id)) {
+                    mViewModel.setLogLevel(Integer.parseInt(chip.id));
+                    search(mSearchCriteria);
+                } else if (chip.on != io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip.OFF) {
+                    setSearchQuery("");
+                } else {
+                    setSearchQuery(chip.id.substring(2));
+                }
+                flRefresh();
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                if ("level".equals(group.id)) {
+                    mViewModel.setLogLevel(android.util.Log.VERBOSE);
+                    search(mSearchCriteria);
+                } else {
+                    setSearchQuery("");
+                }
+                flRefresh();
+            }
+        });
+        mSearchView.setOnQueryTextFocusChangeListener((v, f) -> flRefresh());
+        mViewModel.observeLogLevelLiveData().observe(this, level -> flRefresh());
+        flLoadSaved();
+    }
+
+    private void flLoadSaved() {
+        ThreadUtils.postOnBackgroundThread(() -> {
+            java.util.List<String> names = new java.util.ArrayList<>();
+            try {
+                for (LogFilter f : AppsDb.getInstance().logFilterDao().getAll()) names.add(f.name);
+            } catch (Throwable ignore) {
+            }
+            ThreadUtils.postOnMainThread(() -> {
+                mFlSaved = names;
+                flRefresh();
+            });
+        });
+    }
+
+    private void flRefresh() {
+        if (mFilterHead == null || mViewModel == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        String q = mSearchCriteria != null ? mSearchCriteria.query : null;
+        m.queryOn = !TextUtils.isEmpty(q);
+        if (!mFlSaved.isEmpty()) {
+            int color = io.github.muntashirakon.AppManager.filterlook.FilterHead.groupColor(this, 0);
+            io.github.muntashirakon.AppManager.filterlook.FilterModel.Group saved =
+                    new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("saved",
+                            getString(R.string.saved_filters), R.drawable.ic_fl_bookmark, color);
+            for (String name : mFlSaved) {
+                saved.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip("t:" + name, name, 0, color)
+                        .on(name.equals(q)));
+            }
+            m.groups.add(saved);
+        }
+        int base = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this,
+                io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group level =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("level",
+                        getString(R.string.fl_logs_group_level), R.drawable.ic_fl_layers, base);
+        level.sort = true;
+        level.defaultChip = String.valueOf(android.util.Log.VERBOSE);
+        CharSequence[] labels = getResources().getStringArray(R.array.log_levels);
+        java.util.List<Integer> values = io.github.muntashirakon.AppManager.settings.LogViewerPreferences.LOG_LEVEL_VALUES;
+        for (int i = 0; i < values.size() && i < labels.length; i++) {
+            level.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(values.get(i)),
+                    labels[i].toString(), 0, base).on(mViewModel.getLogLevel() == values.get(i)));
+        }
+        m.groups.add(level);
+        mFilterHead.setModel(m);
+    }
+
     private void setSearchQuery(String text) {
         // Sets the search text without invoking autosuggestions, which are really only useful when typing
         mDynamicallyEnteringSearchQuery = true;
@@ -624,6 +737,7 @@ public class LogViewerActivity extends BaseActivity implements SearchView.OnSugg
             mSearchingInterface.onQuery(searchCriteria);
         }
         mSearchCriteria = searchCriteria;
+        flRefresh();
         if (mSearchCriteria == null || !TextUtils.isEmpty(mSearchCriteria.query)) {
             mDynamicallyEnteringSearchQuery = true;
         }

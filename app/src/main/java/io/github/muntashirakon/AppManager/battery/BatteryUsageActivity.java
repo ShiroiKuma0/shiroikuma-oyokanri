@@ -116,8 +116,12 @@ public class BatteryUsageActivity extends BaseActivity {
         mList.setAdapter(mAdapter);
 
         mViewModel = new ViewModelProvider(this).get(BatteryUsageViewModel.class);
+        // Fork (白い熊, 2026-12-15): the filter look — search with count and “Sort by”.
+        setupFilterHead();
         mViewModel.getRows().observe(this, rows -> {
             mAdapter.setRows(rows);
+            mFound = rows.size();
+            refreshFilterHead();
             mEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
         });
         mViewModel.getSummary().observe(this, this::renderSummary);
@@ -218,7 +222,12 @@ public class BatteryUsageActivity extends BaseActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.battery_actions, menu);
-        MenuItem searchItem = menu.findItem(R.id.action_battery_search);
+        // Fork (白い熊, 2026-12-15): search and sort live in the filter head over the list.
+        for (int hid : new int[]{R.id.action_battery_search, R.id.action_battery_sort}) {
+            MenuItem h = menu.findItem(hid);
+            if (h != null) h.setVisible(false);
+        }
+        MenuItem searchItem = null;
         if (searchItem != null && searchItem.getActionView() instanceof SearchView) {
             SearchView searchView = (SearchView) searchItem.getActionView();
             // Themed by hand: the yellow-on-black overlay does not reach into
@@ -334,6 +343,77 @@ public class BatteryUsageActivity extends BaseActivity {
                 })
                 .setNegativeButton(R.string.cancel, null);
         UIUtils.presentWithYellowBorder(this, builder);
+    }
+
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @androidx.annotation.Nullable
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    private int mFound = -1;
+
+    private void setupFilterHead() {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(this, "battery", mList);
+        mFilterHead.useOwnField(R.string.search);
+        mFilterHead.attachScrolling(mList);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+                mViewModel.setQuery(text);
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onClearAll() {
+                mFilterHead.setQueryText("");
+                mViewModel.setQuery(null);
+                if (mViewModel.getSort() != BatteryPrefs.SORT_IMPACT) mViewModel.setSort(BatteryPrefs.SORT_IMPACT);
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                mViewModel.setSort(Integer.parseInt(chip.id));
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                mViewModel.setSort(BatteryPrefs.SORT_IMPACT);
+                refreshFilterHead();
+            }
+        });
+    }
+
+    private void refreshFilterHead() {
+        if (mFilterHead == null || mViewModel == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        m.found = mFound;
+        m.total = mViewModel.getTotalCount();
+        m.queryOn = mFilterHead.getOwnField() != null && mFilterHead.getOwnField().length() > 0;
+        int base = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this,
+                io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group sort =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("sort",
+                        getString(R.string.fl_group_sort), R.drawable.ic_sort, base);
+        sort.sort = true;
+        sort.defaultChip = String.valueOf(BatteryPrefs.SORT_IMPACT);
+        int[] ids = {BatteryPrefs.SORT_IMPACT, BatteryPrefs.SORT_PACKETS, BatteryPrefs.SORT_BYTES,
+                BatteryPrefs.SORT_WAKELOCK, BatteryPrefs.SORT_CPU, BatteryPrefs.SORT_MAH};
+        int[] labels = {R.string.battery_sort_impact, R.string.battery_sort_packets, R.string.battery_sort_bytes,
+                R.string.battery_sort_wakelock, R.string.battery_sort_cpu, R.string.battery_sort_mah};
+        for (int i = 0; i < ids.length; i++) {
+            // Offered only where the device's power profile is real (as the sort dialog did).
+            if (ids[i] == BatteryPrefs.SORT_MAH && !mViewModel.isPowerModelUsable()) continue;
+            sort.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(ids[i]),
+                    getString(labels[i]), 0, base).on(mViewModel.getSort() == ids[i]));
+        }
+        m.groups.add(sort);
+        m.defaultPins.add(io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.pin("sort",
+                String.valueOf(BatteryPrefs.SORT_CPU)));
+        mFilterHead.setModel(m);
     }
 
     private void showSortPicker() {

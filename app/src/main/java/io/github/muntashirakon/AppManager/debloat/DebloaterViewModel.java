@@ -64,6 +64,17 @@ public class DebloaterViewModel extends AndroidViewModel {
         loadPackages();
     }
 
+    /** Fork (白い熊, 2026-12-15): every flag at once, for the filter head. */
+    public void setFilterFlags(int flags) {
+        mFilterFlags = flags;
+        AppPref.set(AppPref.PrefKey.PREF_DEBLOATER_FILTER_FLAGS_INT, mFilterFlags);
+        loadPackages();
+    }
+
+    public int getFilterFlags() {
+        return mFilterFlags;
+    }
+
     public void setQuery(String queryString, @AdvancedSearchView.SearchType int searchType) {
         mQueryString = queryString;
         mQueryType = searchType;

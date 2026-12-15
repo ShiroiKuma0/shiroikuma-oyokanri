@@ -107,6 +107,13 @@ public class ChangeLanguageFragment extends Fragment {
         });
         mAdapter.setSelectedIndex(localeIndex, false);
         mRecyclerView.setAdapter(mAdapter);
+        // Fork (白い熊, 2026-12-15): the filter look — the search field with its count, in a head.
+        SearchView searchView = view.findViewById(io.github.muntashirakon.ui.R.id.action_search);
+        if (searchView != null) {
+            final int total = languageNames.length;
+            io.github.muntashirakon.AppManager.filterlook.FilterHead.countOnly(requireActivity(), "language",
+                    mRecyclerView, searchView, () -> total, () -> searchView.setQuery("", true));
+        }
     }
 
     @Override

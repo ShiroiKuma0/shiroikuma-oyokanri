@@ -115,6 +115,9 @@ public class ProcessMonitorActivity extends BaseActivity {
         }
 
         mList = findViewById(R.id.monitor_list);
+        // Fork (白い熊, 2026-12-15): the filter look — search with count, the share bar of the
+        // four kinds (user / system / shell / leak: every row is exactly one), killability, sort.
+        setupFilterHead();
         applyListLayout();
         mSeparators = new MonitorSeparatorDecoration(this);
         mList.addItemDecoration(mSeparators);
@@ -156,6 +159,8 @@ public class ProcessMonitorActivity extends BaseActivity {
         mViewModel = new ViewModelProvider(this).get(ProcessMonitorViewModel.class);
         mViewModel.getRows().observe(this, rows -> {
             mAdapter.setRows(rows);
+            mFound = rows.size();
+            refreshFilterHead();
             mEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
             int pids = 0, killable = 0, leaks = 0;
             for (ProcessMonitorViewModel.Row r : rows) {
@@ -1437,6 +1442,142 @@ public class ProcessMonitorActivity extends BaseActivity {
         if (row.cls.killable) mViewModel.kill(row);
     }
 
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @Nullable
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    private int mFound = -1;
+    private static final String FL_KILL = "kill";
+    private static final String FL_SORT = "sort";
+
+    private void setupFilterHead() {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(this, "monitor", mList);
+        mFilterHead.useOwnField(R.string.search);
+        mFilterHead.attachScrolling(mList);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+                mViewModel.setQuery(text);
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onClearAll() {
+                mViewModel.setFilter(0, 0);
+                mFilterHead.setQueryText("");
+                mViewModel.setQuery("");
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onState(@Nullable String stateId) {
+                int type = stateId == null ? 0 : Integer.parseInt(stateId);
+                mViewModel.setFilter(mViewModel.getFilterKill(), type);
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                int bit = Integer.parseInt(chip.id);
+                if (FL_KILL.equals(group.id)) {
+                    mViewModel.setFilter(mViewModel.getFilterKill() ^ bit, mViewModel.getFilterType());
+                } else if (FL_SORT.equals(group.id)) {
+                    if (mViewModel.getSort() != bit) {
+                        mViewModel.setSort(bit);
+                        mViewModel.load();
+                    }
+                }
+                refreshFilterHead();
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                if (FL_SORT.equals(group.id)) {
+                    mViewModel.setSort(ProcessMonitorViewModel.SORT_CPU);
+                    mViewModel.load();
+                    refreshFilterHead();
+                } else {
+                    onChip(group, chip);
+                }
+            }
+        });
+        refreshFilterHead();
+    }
+
+    private void refreshFilterHead() {
+        if (mFilterHead == null || mViewModel == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        java.util.List<ProcessMonitorViewModel.Row> all = mViewModel.getAllRows();
+        int user = 0, system = 0, shell = 0, leak = 0;
+        for (ProcessMonitorViewModel.Row r : all) {
+            int t = ProcessMonitorViewModel.typeOfRow(r);
+            if (t == ProcessMonitorViewModel.F_USER) user++;
+            else if (t == ProcessMonitorViewModel.F_SYSTEM) system++;
+            else if (t == ProcessMonitorViewModel.F_SHELL) shell++;
+            else leak++;
+        }
+        m.found = mFound;
+        m.total = all.size();
+        m.queryOn = mFilterHead.getOwnField() != null && mFilterHead.getOwnField().length() > 0;
+        m.states.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.State(
+                String.valueOf(ProcessMonitorViewModel.F_USER), getString(R.string.fl_main_user),
+                R.drawable.ic_fl_person, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.GREEN), user));
+        m.states.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.State(
+                String.valueOf(ProcessMonitorViewModel.F_SYSTEM), getString(R.string.monitor_filter_system),
+                R.drawable.ic_android, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.BLUE), system));
+        m.states.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.State(
+                String.valueOf(ProcessMonitorViewModel.F_SHELL), getString(R.string.monitor_filter_shell),
+                R.drawable.ic_fl_terminal, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.VIOLET), shell));
+        m.states.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.State(
+                String.valueOf(ProcessMonitorViewModel.F_LEAK), getString(R.string.monitor_filter_leaks),
+                R.drawable.ic_mon_leak, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.ORANGE), leak));
+        int type = mViewModel.getFilterType();
+        if (Integer.bitCount(type) == 1) m.chosenState = String.valueOf(type);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group kill =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group(FL_KILL,
+                        getString(R.string.fl_monitor_group_kill), R.drawable.ic_mon_bolt,
+                        io.github.muntashirakon.AppManager.filterlook.FilterHead.groupColor(this, 0));
+        int fk = mViewModel.getFilterKill();
+        kill.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(
+                String.valueOf(ProcessMonitorViewModel.F_KILLABLE), getString(R.string.monitor_filter_killable),
+                R.drawable.ic_mon_bolt, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.RED))
+                .on((fk & ProcessMonitorViewModel.F_KILLABLE) != 0));
+        kill.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(
+                String.valueOf(ProcessMonitorViewModel.F_PROTECTED), getString(R.string.monitor_filter_protected),
+                R.drawable.ic_lock, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.LIGHT_BLUE))
+                .on((fk & ProcessMonitorViewModel.F_PROTECTED) != 0));
+        kill.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(
+                String.valueOf(ProcessMonitorViewModel.F_TOGGLABLE), getString(R.string.monitor_filter_togglable),
+                R.drawable.ic_unlock, flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.ORANGE))
+                .on((fk & ProcessMonitorViewModel.F_TOGGLABLE) != 0));
+        m.groups.add(kill);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group sort =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group(FL_SORT,
+                        getString(R.string.fl_group_sort), R.drawable.ic_sort,
+                        flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE));
+        sort.sort = true;
+        sort.defaultChip = String.valueOf(ProcessMonitorViewModel.SORT_CPU);
+        int cur = mViewModel.getSort();
+        int base = flColor(io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE);
+        int[] ids = {ProcessMonitorViewModel.SORT_CPU, ProcessMonitorViewModel.SORT_CPU_LONG, ProcessMonitorViewModel.SORT_RAM};
+        int[] labels = {R.string.fl_monitor_sort_cpu, R.string.fl_monitor_sort_cpu_long, R.string.fl_monitor_sort_ram};
+        for (int i = 0; i < ids.length; i++) {
+            sort.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(ids[i]),
+                    getString(labels[i]), 0, base).on(cur == ids[i]));
+        }
+        m.groups.add(sort);
+        m.defaultPins.add(io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.pin(FL_KILL,
+                String.valueOf(ProcessMonitorViewModel.F_KILLABLE)));
+        mFilterHead.setModel(m);
+    }
+
+    private int flColor(@NonNull String key) {
+        return io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this, key);
+    }
+
     /**
      * Faceted filter: two dimensions (killability × type), AND across them, OR
      * within. Nothing checked in a dimension leaves it unconstrained. Applies on
@@ -1483,6 +1624,11 @@ public class ProcessMonitorActivity extends BaseActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.monitor_actions, menu);
+        // Fork (白い熊, 2026-12-15): search, filter and sort live in the filter head over the list.
+        for (int hid : new int[]{R.id.action_monitor_search, R.id.action_monitor_filter, R.id.action_monitor_sort}) {
+            MenuItem h = menu.findItem(hid);
+            if (h != null) h.setVisible(false);
+        }
         mPauseItem = menu.findItem(R.id.action_monitor_pause);
         applyPauseItem();
         final int yellow = ContextCompat.getColor(this, R.color.theme_bright_yellow);
@@ -1699,10 +1845,10 @@ public class ProcessMonitorActivity extends BaseActivity {
         // In selection mode show only "Kill selected"; otherwise the live controls.
         boolean sel = mInSelection;
         toggle(menu, R.id.action_monitor_kill_selected, sel);
-        toggle(menu, R.id.action_monitor_search, !sel);
-        toggle(menu, R.id.action_monitor_filter, !sel);
+        toggle(menu, R.id.action_monitor_search, false);  // Fork (2026-12-15): in the filter head now
+        toggle(menu, R.id.action_monitor_filter, false);  // Fork (2026-12-15): in the filter head now
         toggle(menu, R.id.action_monitor_pause, !sel);
-        toggle(menu, R.id.action_monitor_sort, !sel);
+        toggle(menu, R.id.action_monitor_sort, false);  // Fork (2026-12-15): in the filter head now
         toggle(menu, R.id.action_monitor_columns, !sel);
         toggle(menu, R.id.action_monitor_refresh, !sel);
         toggle(menu, R.id.action_monitor_more, !sel);

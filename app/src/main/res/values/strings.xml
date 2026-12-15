@@ -387,7 +387,7 @@
     <string name="source_code">Source code</string>
     <string name="source_code_links" translatable="false"><a href="https://github.com/ShiroiKuma0/shiroikuma-oyokanri">github.com/ShiroiKuma0/shiroikuma-oyokanri</a>\n<a href="https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases">github.com/ShiroiKuma0/shiroikuma-oyokanri/releases</a></string>
     <string name="community">Community</string>
-    <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> •
+    <string name="community_links" translatable="false"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> •
         <a href="https://t.me/AppManagerChannel">Telegram</a> •
         <a href="https://x.com/AppManagerNews">Twitter/X</a> •
         <a href="https://floss.social/@appmanager">Mastodon</a></string>
@@ -3540,4 +3540,119 @@
     <string name="known_fix_refused">%1$s: the phone did not accept the change.</string>
     <!-- Fork (白い熊): app pane Save APK, after the directory picker. -->
     <string name="apk_saved_as">Saved %1$s</string>
+    <!-- Fork (白い熊, 2026-12-15): the filter look (filterlook/FilterHead) -->
+    <string name="fl_share_bar">Share of each state — tap a part to show only that state</string>
+    <string name="fl_clear_every_filter">Clear every filter</string>
+    <string name="fl_clear_text">Empty the search text</string>
+    <string name="fl_more_actions">More actions</string>
+    <string name="fl_sister_apps">Sister apps only</string>
+    <string name="fl_sister_help">Shows only the sister apps — the apps that keep the shared data contract of 白い熊\'s apps. Tap again to show every app.</string>
+    <string name="fl_fold_button">Show or hide the filters</string>
+    <string name="fl_fold_help">Opens the filters under this row, and folds them away again. The number is how many filters are on. They stay open until you fold them, also after the app is closed.</string>
+    <string name="fl_less">Less</string>
+    <string name="fl_all_size">All</string>
+    <string name="fl_help_line">Hold a chip and drag it: rearrange, or pin it up in the row.</string>
+    <string name="fl_clear">Clear</string>
+    <string name="fl_switch_off">Switch off: %1$s</string>
+    <string name="fl_nothing_on">No filter is on</string>
+    <string name="fl_all">All</string>
+    <string name="fl_all_help">Shows the items of every state.</string>
+    <string name="fl_group_state">State</string>
+    <string name="fl_group_fixed_help">“%1$s” keeps its place: “State” is always the first line and “Sort by” the last.</string>
+    <string name="fl_group_help">The filters of “%1$s”. Hold the heading and drag it up or down to move the whole line.</string>
+    <string name="fl_state_help">Shows only the items in the state “%1$s”. Every item is in exactly one state; the bar under the search field shows how they share out.</string>
+    <string name="fl_chip_help">Narrows the list to “%1$s”. Tap to switch it on; while it is on, it stands in the row above with a ✕, which switches it off. A chip that has an opposite (Frozen and Unfrozen, Running and Stopped) turns into it when tapped while on, here or in the row.</string>
+    <string name="fl_sort_help">Sorts the list by “%1$s”. Tap the chosen order again to reverse it.</string>
+    <string name="fl_drag_help">Hold a chip and carry it to move it within its line; carried up into the row it is pinned there, carried back down it is unpinned.</string>
+    <string name="fl_open_ui_page">UI settings</string>
+    <string name="fl_group_sort">Sort by</string>
+    <string name="fl_sort_reversed">%1$s ↓</string>
+    <string name="fl_sort_forward">%1$s ↑</string>
+    <!-- Fork (白い熊, 2026-12-15): the main list's filter look (MainFilterHead) -->
+    <string name="fl_main_user">User</string>
+    <string name="fl_main_system">System</string>
+    <string name="fl_main_group_condition">Condition</string>
+    <string name="fl_main_group_has">Has</string>
+    <string name="fl_main_group_view">View</string>
+    <string name="fl_main_group_saved">Saved</string>
+    <string name="fl_main_group_users">Users</string>
+    <string name="fl_main_frozen">Frozen</string>
+    <string name="fl_main_unfrozen">Unfrozen</string>
+    <string name="fl_main_running">Running</string>
+    <string name="fl_main_stopped">Stopped</string>
+    <string name="fl_main_installed">Installed</string>
+    <string name="fl_main_uninstalled">Uninstalled</string>
+    <string name="fl_main_with_backups">With backups</string>
+    <string name="fl_main_without_backups">Without backups</string>
+    <string name="fl_main_outdated_backups">Backup older than app</string>
+    <string name="fl_main_with_rules">With rules</string>
+    <string name="fl_main_with_notes">With notes</string>
+    <string name="fl_main_with_activities">With activities</string>
+    <string name="fl_main_with_splits">With splits</string>
+    <string name="fl_main_with_keystore">With KeyStore</string>
+    <string name="fl_main_with_saf">With SAF</string>
+    <string name="fl_main_with_ssaid">With SSAID</string>
+    <string name="fl_main_profile_help">Narrows the list by the profile “%1$s”. A tap cycles: in the profile (∈), not in it (∉), off.</string>
+    <string name="fl_main_lens_backups_help">Shows the list as the backups see it: the backed-up version beside the installed one, how many backups there are, their size and date — uninstalled apps with a backup included.</string>
+    <string name="fl_main_lens_snooping_help">Shows the list by what each app may do right now to watch you — the capabilities it is allowed.</string>
+    <string name="fl_main_saved_help">The saved view “%1$s”: a tap sets its filters, profiles, search text and sort at once; tapped while it is in force, it goes back to the plain list. Held and let go, it can be renamed, updated to the list as it is now, or removed.</string>
+    <string name="fl_main_save_help">Saves the list as it is now — its filters, profiles, search text and sort — as a view of its own under “Saved”.</string>
+    <!-- Fork (白い熊, 2026-12-15): the UI page's “Filters” section and Maintenance row -->
+    <string name="fl_ui_group">Filters</string>
+    <string name="fl_role_field_frame">Search field — frame</string>
+    <string name="fl_role_field_text">Search field — text and icons</string>
+    <string name="fl_role_field_hint">Search field — hint</string>
+    <string name="fl_role_count_found">Count — found</string>
+    <string name="fl_role_count_total">Count — total</string>
+    <string name="fl_role_clear_all">Clear-all ✕</string>
+    <string name="fl_role_base">Base: 族, “All”, sort, fold button</string>
+    <string name="fl_role_badge_ground">Fold button badge — ground</string>
+    <string name="fl_role_badge_text">Fold button badge — number</string>
+    <string name="fl_role_panel_frame">Fold-under — frame</string>
+    <string name="fl_role_panel_ground">Fold-under — ground</string>
+    <string name="fl_role_help">Help line and “No filter is on”</string>
+    <string name="fl_role_drop_mark">Where a carried chip lands</string>
+    <string name="fl_role_green">Allowed, user, running</string>
+    <string name="fl_role_red">Blocked, stopped</string>
+    <string name="fl_role_orange">Bypassed, backups</string>
+    <string name="fl_role_blue">Excluded, system</string>
+    <string name="fl_role_light_blue">Notes, frozen</string>
+    <string name="fl_role_rose">Rules, snooping</string>
+    <string name="fl_role_violet">Profiles, root-only</string>
+    <string name="fl_measure_frame_off">Frame of a chip that is off</string>
+    <string name="fl_measure_frame_on">Frame of a chip that is on</string>
+    <string name="fl_measure_glow">Glow of what is on — size</string>
+    <string name="fl_measure_glow_strength">Glow of what is on — strength</string>
+    <string name="fl_measure_chip_height">Chip height</string>
+    <string name="fl_measure_chip_text">Chip text size</string>
+    <string name="fl_measure_field_height">Search field height</string>
+    <string name="fl_measure_field_frame">Search field frame</string>
+    <string name="fl_measure_bar_height">Share bar — height</string>
+    <string name="fl_measure_bar_chosen">Share bar — chosen part\'s height</string>
+    <string name="fl_measure_bar_dim">Share bar — strength of the parts not chosen</string>
+    <string name="fl_measure_bar_min">Share bar — smallest part</string>
+    <string name="fl_measure_round_button">族 and fold button — size</string>
+    <string name="fl_measure_badge">Badge size</string>
+    <string name="fl_measure_panel_frame">Fold-under — frame</string>
+    <string name="fl_measure_panel_radius">Fold-under — corner roundness</string>
+    <string name="fl_measure_reset">Reset</string>
+    <string name="fl_reset_order">Reset filter order</string>
+    <string name="fl_reset_order_desc">Put the filter chips and lines of every screen back in their original order, and the pinned filters back to the defaults.</string>
+    <string name="fl_reset_order_done">Filter order reset</string>
+    <!-- Fork (白い熊, 2026-12-15): the process monitor's filter look -->
+    <string name="fl_monitor_group_kill">Killability</string>
+    <string name="fl_monitor_sort_cpu">CPU, 30-second average</string>
+    <string name="fl_monitor_sort_cpu_long">CPU since start</string>
+    <string name="fl_monitor_sort_ram">RAM</string>
+    <!-- Fork (白い熊, 2026-12-15): the app details tabs' filter look -->
+    <string name="fl_details_not_blocked">Not blocked</string>
+    <string name="fl_details_blocked">Blocked</string>
+    <string name="fl_details_allowed">Allowed</string>
+    <string name="fl_details_denied">Denied</string>
+    <string name="fl_details_granted">Granted</string>
+    <string name="fl_details_not_granted">Not granted</string>
+    <!-- Fork (白い熊, 2026-12-15): the file manager's filter look -->
+    <string name="fl_fm_group_show">Show</string>
+    <!-- Fork (白い熊, 2026-12-15): the log viewer's filter look -->
+    <string name="fl_logs_group_level">Lowest level</string>
 </resources>

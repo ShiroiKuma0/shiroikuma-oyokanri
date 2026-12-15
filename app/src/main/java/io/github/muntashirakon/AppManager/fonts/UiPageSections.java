@@ -65,6 +65,8 @@ final class UiPageSections {
             {"palette_group_dialogs", R.drawable.ic_information_circle, ForkPalette.SECTION_REACH},
             {"palette_group_switches", R.drawable.ic_tune, ForkPalette.SECTION_CONTROLS},
             {"palette_group_menus", R.drawable.ic_menu, ForkPalette.SECTION_REACH},
+            // Fork (白い熊, 2026-12-15): the filter look — controls you operate, so green.
+            {"fl_ui_group", R.drawable.ic_filter, ForkPalette.SECTION_CONTROLS},
             {"palette_group_theme", R.drawable.ic_code, ForkPalette.SECTION_BASE},
             {"palette_group_shapes", R.drawable.ic_view_agenda, ForkPalette.SECTION_FRAME},
             {"palette_group_icons", R.drawable.ic_brush, ForkPalette.SECTION_BASE},

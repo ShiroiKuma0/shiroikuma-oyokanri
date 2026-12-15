@@ -130,6 +130,9 @@ public abstract class AbsLogViewerFragment extends Fragment implements MenuProvi
     @CallSuper
     @Override
     public void onPrepareMenu(@NonNull Menu menu) {
+        // Fork (白い熊, 2026-12-15): the log level is a line of the filter head's fold-under.
+        MenuItem levelMenu = menu.findItem(R.id.action_change_log_level);
+        if (levelMenu != null) levelMenu.setVisible(false);
         MenuItem expandMenu = menu.findItem(R.id.action_expand_collapse);
         if (expandMenu != null) {
             if (mViewModel.isCollapsedMode()) {

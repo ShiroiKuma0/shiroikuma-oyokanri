@@ -5,6 +5,10 @@
     <item name="fork_pill_done" type="id" />
     <!-- Fork (+123): a UI-screen section's stable id (the entry name of its title string). -->
     <item name="fork_section_id" type="id" />
+    <!-- Fork (白い熊, 2026-12-15): tags of the filter look (FilterHead). -->
+    <item name="fl_tag_pin" type="id" />
+    <item name="fl_tag_chip" type="id" />
+    <item name="fl_tag_group" type="id" />
     <!-- Fork: the hint a view handed over to ForkTooltips, and the text size a label icon was drawn for. -->
     <item name="fork_tooltip_text" type="id" />
     <item name="fork_label_icon" type="id" />

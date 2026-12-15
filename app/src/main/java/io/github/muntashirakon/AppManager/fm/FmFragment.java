@@ -301,6 +301,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         BatchOpsHandler batchOpsHandler = new BatchOpsHandler(mMultiSelectionView);
         mMultiSelectionView.setOnSelectionChangeListener(batchOpsHandler);
         mActivity.addMenuProvider(this, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+        // Fork (白い熊, 2026-12-15): the filter look — a search over this directory with its
+        // count, and the list options' sort and switches as the fold-under.
+        setupFilterHead();
         // Set observer
         mModel.getLastUriLiveData().observe(getViewLifecycleOwner(), uri1 -> {
             // force disable empty view
@@ -329,6 +332,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 mSwipeRefresh.setRefreshing(false);
             }
             mAdapter.setFmList(fmItems);
+            mFlFound = fmItems.size();
+            flRefresh();
             if (fmItems.isEmpty()) {
                 handleEmptyView(R.drawable.ic_file, getString(R.string.empty_folder), null);
             }
@@ -471,6 +476,108 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     @Override
     public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         inflater.inflate(R.menu.activity_fm_actions, menu);
+    }
+
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @Nullable
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    private int mFlFound = -1;
+    private String mFlQuery = "";
+
+    private void setupFilterHead() {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(mActivity, "files", mRecyclerView);
+        mFilterHead.useOwnField(R.string.search);
+        mFilterHead.attachScrolling(mRecyclerView);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+                mFlQuery = text.trim();
+                mModel.setQueryString(mFlQuery.isEmpty() ? null : mFlQuery);
+                flRefresh();
+            }
+
+            @Override
+            public void onClearAll() {
+                mFilterHead.setQueryText("");
+                mFlQuery = "";
+                mModel.setQueryString(null);
+                mModel.setSortBy(FmListOptions.SORT_BY_NAME);
+                mModel.setReverseSort(false);
+                flRefresh();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                int id = Integer.parseInt(chip.id);
+                if ("sort".equals(group.id)) {
+                    if (mModel.getSortBy() == id) mModel.setReverseSort(!mModel.isReverseSort());
+                    else mModel.setSortBy(id);
+                } else {
+                    mModel.onOptionSelected(id, !mModel.isOptionSelected(id));
+                }
+                flRefresh();
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                if ("sort".equals(group.id)) {
+                    mModel.setSortBy(FmListOptions.SORT_BY_NAME);
+                    mModel.setReverseSort(false);
+                    flRefresh();
+                } else {
+                    onChip(group, chip);
+                }
+            }
+        });
+        flRefresh();
+    }
+
+    private void flRefresh() {
+        if (mFilterHead == null || mModel == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        m.found = mFlFound;
+        m.total = mModel.getTotalCount();
+        m.queryOn = !mFlQuery.isEmpty();
+        int show = io.github.muntashirakon.AppManager.filterlook.FilterHead.groupColor(mActivity, 0);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group opts =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("show",
+                        getString(R.string.fl_fm_group_show), R.drawable.ic_fl_toggle, show);
+        opts.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(
+                String.valueOf(FmListOptions.OPTIONS_DISPLAY_DOT_FILES), getString(R.string.option_display_dot_files),
+                0, show).on(mModel.isOptionSelected(FmListOptions.OPTIONS_DISPLAY_DOT_FILES)));
+        opts.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(
+                String.valueOf(FmListOptions.OPTIONS_FOLDERS_FIRST), getString(R.string.option_display_folders_on_top),
+                0, show).on(mModel.isOptionSelected(FmListOptions.OPTIONS_FOLDERS_FIRST)));
+        m.groups.add(opts);
+        int base = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(mActivity,
+                io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group sort =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("sort",
+                        getString(R.string.fl_group_sort), R.drawable.ic_sort, base);
+        sort.sort = true;
+        sort.defaultChip = String.valueOf(FmListOptions.SORT_BY_NAME);
+        sort.reversed = mModel.isReverseSort();
+        int[][] sorts = {{FmListOptions.SORT_BY_NAME, R.string.sort_by_filename},
+                {FmListOptions.SORT_BY_LAST_MODIFIED, R.string.sort_by_last_modified},
+                {FmListOptions.SORT_BY_SIZE, R.string.sort_by_file_size},
+                {FmListOptions.SORT_BY_TYPE, R.string.sort_by_file_type}};
+        for (int[] st : sorts) {
+            boolean on = mModel.getSortBy() == st[0];
+            String label = getString(st[1]);
+            io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip c =
+                    new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(st[0]),
+                            on ? getString(sort.reversed ? R.string.fl_sort_reversed : R.string.fl_sort_forward, label)
+                                    : label, 0, base).on(on);
+            sort.add(c);
+        }
+        m.groups.add(sort);
+        m.defaultPins.add(io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.pin("show",
+                String.valueOf(FmListOptions.OPTIONS_DISPLAY_DOT_FILES)));
+        mFilterHead.setModel(m);
     }
 
     @Override

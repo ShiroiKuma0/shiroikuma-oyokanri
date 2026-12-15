@@ -479,6 +479,24 @@ public class MainViewModel extends AndroidViewModel implements ListOptions.ListO
     }
 
     /**
+     * Fork (白い熊, 2026-12-15): replace the flags in one pass — the share bar swaps “User” for
+     * “System” with one tap, which through remove + add would run the pipeline twice.
+     */
+    public void setFilterFlags(@MainListOptions.Filter int flags) {
+        if (mFilterFlags == flags) return;
+        mFilterFlags = flags;
+        Prefs.MainPage.setFilters(mFilterFlags);
+        cancelIfRunning();
+        mFilterResult = executor.submit(this::filterItemsByFlags);
+    }
+
+    /** Fork (白い熊, 2026-12-15): the search type in force, for a saved view. */
+    @AdvancedSearchView.SearchType
+    public int getSearchType() {
+        return mSearchType;
+    }
+
+    /**
      * True if anything is narrowing the displayed list: a flag filter, a
      * profile filter (include or exclude), or a search query. Drives the
      * "filter active" state of the list-options toolbar icon.
@@ -808,8 +826,40 @@ public class MainViewModel extends AndroidViewModel implements ListOptions.ListO
      * conjunction, and sorts last, so a lens with no sort of its own leaves the list's ordering
      * exactly as it was.
      */
+    /**
+     * Fork (白い熊, 2026-12-15): the share bar's counts — how many apps of the whole list are user
+     * apps and how many system apps. Counted here, on the filter thread, once per pass: it is the
+     * one place every change of the list goes through, and the list is not touched elsewhere while
+     * it runs.
+     */
+    private volatile int mUserCount;
+    private volatile int mSystemCount;
+
+    public int getUserCount() {
+        return mUserCount;
+    }
+
+    public int getSystemCount() {
+        return mSystemCount;
+    }
+
+    private void countStates() {
+        int user = 0, system = 0;
+        try {
+            for (ApplicationItem item : new ArrayList<>(mApplicationItems)) {
+                if (item.isSystem) system++;
+                else user++;
+            }
+        } catch (RuntimeException ignore) {
+            return;
+        }
+        mUserCount = user;
+        mSystemCount = system;
+    }
+
     @WorkerThread
     private void publish(@NonNull List<ApplicationItem> items) {
+        countStates();
         // Fork (白い熊): every active lens narrows, in conjunction; at most one of them draws.
         //
         // A DISPLAY lens (保存, 盗み見) owns the right-hand column, so only one can be lit — there

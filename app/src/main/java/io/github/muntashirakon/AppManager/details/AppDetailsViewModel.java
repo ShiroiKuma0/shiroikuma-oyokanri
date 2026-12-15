@@ -378,6 +378,28 @@ public class AppDetailsViewModel extends AndroidViewModel {
         return mSearchQuery;
     }
 
+    /**
+     * Fork (白い熊, 2026-12-15): how many items the tab holds before the search narrows it — the
+     * filter head's total.
+     */
+    @AnyThread
+    public int getTotalCount(@AppDetailsFragment.Property int property) {
+        List<?> list;
+        switch (property) {
+            case AppDetailsFragment.ACTIVITIES: list = mActivityItems; break;
+            case AppDetailsFragment.SERVICES: list = mServiceItems; break;
+            case AppDetailsFragment.RECEIVERS: list = mReceiverItems; break;
+            case AppDetailsFragment.PROVIDERS: list = mProviderItems; break;
+            case AppDetailsFragment.APP_OPS: list = mAppOpItems; break;
+            case AppDetailsFragment.USES_PERMISSIONS: list = mUsesPermissionItems; break;
+            case AppDetailsFragment.PERMISSIONS: list = mPermissionItems; break;
+            default: return -1;
+        }
+        synchronized (list) {
+            return list.size();
+        }
+    }
+
     public void filterAndSortItems(@AppDetailsFragment.Property int property) {
         mExecutor.submit(() -> filterAndSortItemsInternal(property));
     }

@@ -188,6 +188,13 @@ public class BatteryUsageViewModel extends AndroidViewModel {
         return mSort;
     }
 
+    /** Fork (白い熊, 2026-12-15): how many rows there are before the search — the count's total. */
+    public int getTotalCount() {
+        synchronized (mAllRows) {
+            return mAllRows.size();
+        }
+    }
+
     public boolean isScreenOffOnly() {
         return BatteryPrefs.isScreenOffOnly(getApplication());
     }

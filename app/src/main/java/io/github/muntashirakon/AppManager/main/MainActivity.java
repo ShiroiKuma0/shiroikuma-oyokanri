@@ -290,6 +290,9 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     // Fork (白い熊, +118): the pill shelf under the toolbar.
     @Nullable
     private ShelfView mShelf;
+    /** Fork (白い熊, 2026-12-15): the filter look over the list. */
+    @Nullable
+    MainFilterHead mFilterHead;
     // Fork (白い熊, +118): the batch pane, replacing the legacy selection bar.
     @Nullable
     private LinearLayoutCompat mBatchPane;
@@ -367,61 +370,47 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         if (mPendingReopen != null) {
             viewModel.setLoadDeferred(true);
         }
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setDisplayShowCustomEnabled(true);
-            actionBar.setDisplayOptions(0, ActionBar.DISPLAY_SHOW_TITLE);
-            mSearchView = new AdvancedSearchView(actionBar.getThemedContext());
+        // Fork (白い熊, 2026-12-15): the filter look of the black-yellow skill. The search field,
+        // the count, the clear-all ✕, the kept icons and the ⋮ are one row of the FilterHead, which
+        // replaces the toolbar's custom search view, the bare icon row, the filter sheet, the sort
+        // dropdown and the pill shelf. The toolbar stays in the layout, hidden, only as the
+        // support action bar that upstream code still asks for.
+        {
+            mSearchView = new AdvancedSearchView(this);
             mSearchView.setId(R.id.action_search);
-            // Set layout params
-            ActionBar.LayoutParams layoutParams = new ActionBar.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            layoutParams.gravity = Gravity.CENTER;
-            actionBar.setCustomView(mSearchView, layoutParams);
-            // Fork: the toolbar lives in a HorizontalScrollView (see
-            // activity_main.xml), so when the bar is too wide for the screen it
-            // is measured UNSPECIFIED and MATCH_PARENT above means nothing —
-            // the search field would fall back to SearchView's 320dp preferred
-            // width and push the action icons off the visible part of the bar.
-            // Give it a narrower explicit width for that case only; when the
-            // bar does fit, fillViewport re-measures it EXACTLY and the field
-            // stretches as before.
-            mSearchView.setUnconstrainedWidth(
-                    getResources().getDimensionPixelSize(R.dimen.main_search_bar_scroll_width));
             mSearchView.setIconifiedByDefault(false);
-            // --- Custom theme: yellow-pill search bar with muted-yellow internals.
-            // See app/src/main/res/values/colors.xml for the palette.
-            final int themeYellow = ContextCompat.getColor(this, R.color.theme_bright_yellow);
-            final int themeMutedYellow = ContextCompat.getColor(this, R.color.theme_muted_yellow);
-            mSearchView.setBackground(ContextCompat.getDrawable(this, R.drawable.main_search_bar_bg));
-            // The parent Widget.AppTheme.SearchView style applies a
-            // ?attr/colorSurfaceVariant backgroundTint, which would otherwise
-            // tint our black-filled drawable to dark grey. Clear it so the
-            // search bar interior renders pure black, matching the cards.
+            final int themeYellow = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this,
+                    io.github.muntashirakon.AppManager.filterlook.FilterStyle.FIELD_TEXT);
+            final int themeMutedYellow = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this,
+                    io.github.muntashirakon.AppManager.filterlook.FilterStyle.FIELD_HINT);
+            // The field's frame is the head's; the search view itself is bare.
+            mSearchView.setBackground(null);
             mSearchView.setBackgroundTintList(null);
-            // Magnifier icon inside the search bar
             ImageView magIcon = mSearchView.findViewById(androidx.appcompat.R.id.search_mag_icon);
             if (magIcon != null) {
                 magIcon.setColorFilter(themeMutedYellow, PorterDuff.Mode.SRC_IN);
             }
-            // Close (X) button
             ImageView closeBtn = mSearchView.findViewById(androidx.appcompat.R.id.search_close_btn);
             if (closeBtn != null) {
                 closeBtn.setColorFilter(themeYellow, PorterDuff.Mode.SRC_IN);
             }
-            // Hint text + typed text
+            View plate = mSearchView.findViewById(androidx.appcompat.R.id.search_plate);
+            if (plate != null) plate.setBackground(null);
             TextView searchText = mSearchView.findViewById(androidx.appcompat.R.id.search_src_text);
             if (searchText != null) {
                 searchText.setHintTextColor(themeMutedYellow);
                 searchText.setTextColor(themeYellow);
             }
-            // The search-type selection button (filter-style icon at the left)
             mSearchView.setSearchTypeButtonTint(themeYellow);
-            // --- end custom theme
             mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
             mSearchDebouncer.bindAdvanced(mSearchView, (query, type) -> {
                 if (viewModel != null) viewModel.setSearchQuery(query, type);
+                if (mFilterHead != null) mFilterHead.refresh();
             });
+            mFilterHead = new MainFilterHead(this, viewModel, mSearchView);
+            ViewGroup slot = findViewById(R.id.filter_head_slot);
+            slot.addView(mFilterHead.head, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
             // Check for market://search/?q=<query>
             Uri marketUri = getIntent().getData();
             if (marketUri != null && "market".equals(marketUri.getScheme()) && "search".equals(marketUri.getHost())) {
@@ -450,6 +439,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         // SeparatorPrefs, colours in ColorPrefs).
         mSeparatorDecoration = new MainSeparatorDecoration(this);
         mRecyclerView.addItemDecoration(mSeparatorDecoration);
+        if (mFilterHead != null) mFilterHead.head.attachScrolling(mRecyclerView);
         // Refresh the per-row profile pills immediately after an app is added to
         // a profile via the "+" dialog (the dialog doesn't pause the activity,
         // so onResume wouldn't fire).
@@ -518,6 +508,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             if (mAdapter != null) {
                 mAdapter.setDefaultList(applicationItems);
             }
+            if (mFilterHead != null) mFilterHead.setFound(applicationItems.size());
             showProgressIndicator(false);
             // Keep the list-options icon's active state in sync with filters.
             invalidateOptionsMenu();
@@ -745,6 +736,15 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         return drawable;
     }
 
+    /** Fork (白い熊, 2026-12-15): whether the APK updater is there to be offered in the ⋮. */
+    boolean isApkUpdaterEnabled() {
+        try {
+            return getPackageManager().getApplicationInfo(PACKAGE_NAME_APK_UPDATER, 0).enabled;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     @SuppressLint("InflateParams")
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
@@ -789,6 +789,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 }
                 relightLensPill();
                 invalidateOptionsMenu();
+                if (mFilterHead != null) mFilterHead.refresh();
                 UIUtils.displayShortToast(R.string.filters_cleared);
             }
         } else if (id == R.id.action_refresh) {
@@ -1062,7 +1063,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
      * Fork: single-choice picker behind the 3x3 grid toolbar icon. Selecting
      * an entry persists it and swaps the layout manager immediately.
      */
-    private void showLayoutPicker() {
+    void showLayoutPicker() {
         // Entry index maps straight onto the column count from index 1 on
         // (1 = "1 column", 2 = "2 columns", …); index 0 is adaptive.
         String[] choices = new String[]{
@@ -1233,7 +1234,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     // ── The pill shelf (白い熊, +118) ────────────────────────────────────────
 
     private void setupShelf() {
-        mShelf = findViewById(R.id.shelf);
+        // Fork (白い熊, 2026-12-15): the shelf left the layout; its parts live in the filter head.
+        mShelf = null;
         if (mShelf == null) {
             return;
         }
@@ -1353,6 +1355,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     private void addShelfPill(@NonNull ShelfPrefs.Pill pill) {
         ShelfPrefs.add(this, pill);
         if (mShelf != null) mShelf.reload();
+                if (mFilterHead != null) mFilterHead.refresh();
     }
 
     /**
@@ -1363,7 +1366,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
      * other control in this app, so they are the same kind of control, and the destructive one
      * says so in the alarm red rather than by being third.
      */
-    private void showShelfPillMenu(@NonNull ShelfPrefs.Pill pill) {
+    void showShelfPillMenu(@NonNull ShelfPrefs.Pill pill) {
         int ink = ForkThemeUtils.getTextColor();
         int red = 0xFFFF0028;
         float d = getResources().getDisplayMetrics().density;
@@ -1381,6 +1384,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             promptShelfName(pill.name, name -> {
                 ShelfPrefs.rename(this, pill.id, name);
                 if (mShelf != null) mShelf.reload();
+                if (mFilterHead != null) mFilterHead.refresh();
             });
         });
         body.addView(rename);
@@ -1406,6 +1410,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 }
                 ShelfPrefs.save(this, pills);
                 if (mShelf != null) mShelf.reload();
+                if (mFilterHead != null) mFilterHead.refresh();
             });
             body.addView(update);
         }
@@ -1419,6 +1424,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 if (pill.id.equals(mShelf.getActiveId())) mShelf.setActiveId(null);
                 mShelf.reload();
             }
+            if (mFilterHead != null) mFilterHead.refresh();
         });
         body.addView(remove);
 
@@ -1428,7 +1434,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 .setNegativeButton(R.string.cancel, null));
     }
 
-    private void promptShelfName(@NonNull String initial, @NonNull androidx.core.util.Consumer<String> onName) {
+    void promptShelfName(@NonNull String initial, @NonNull androidx.core.util.Consumer<String> onName) {
         new TextInputDialogBuilder(this, R.string.shelf_name)
                 .setTitle(R.string.shelf_name)
                 .setInputText(initial)
@@ -1780,6 +1786,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             mShelf.reload();
             relightLensPill();
         }
+        // Fork (白い熊, 2026-12-15): profiles, users and saved views may have changed elsewhere.
+        if (mFilterHead != null) mFilterHead.reloadLists();
         rebuildBatchActions();
         updateBatchPane();
         refreshForkAppearanceIfChanged();

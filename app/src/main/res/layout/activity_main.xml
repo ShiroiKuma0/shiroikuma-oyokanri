@@ -29,11 +29,21 @@
              fit: the child is then re-measured EXACTLY at the viewport width
              and the MATCH_PARENT search field stretches across the free space
              as before. -->
+        <!-- Fork (白い熊, 2026-12-15): the filter look (MainFilterHead / FilterHead) — search field
+             with count, ✕ and ⋮, share bar, filter row, fold-under. Pinned like the bars below. -->
+        <FrameLayout
+            android:id="@+id/filter_head_slot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Fork (白い熊, 2026-12-15): hidden. The toolbar stays only as the support action bar
+             upstream code asks for; its search view and icons moved into the filter head. -->
         <HorizontalScrollView
             android:id="@+id/toolbar_scroller"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fillViewport="true"
+            android:visibility="gone"
             android:scrollbars="none">
 
             <!-- Fork (白い熊, +123): 40dp, pinned.
@@ -54,14 +64,8 @@
 
         </HorizontalScrollView>
 
-        <!-- Fork (白い熊, +118): the pill shelf. Saved views of this list and the sibling
-             screens, in whatever order they were dragged into. Pinned under the toolbar with
-             no scroll flags, like the privilege alarm below it: it is how you move between
-             views, so it must not be scrollable away. -->
-        <io.github.muntashirakon.AppManager.main.ShelfView
-            android:id="@+id/shelf"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+        <!-- Fork (白い熊, 2026-12-15): the pill shelf is gone (白い熊's choice 2.1): 族 is the filter
+             row's button, the lenses are the fold-under's “View”, saved views its “Saved”. -->
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress_linear"

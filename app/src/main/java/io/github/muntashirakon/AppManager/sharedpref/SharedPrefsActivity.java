@@ -53,6 +53,10 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
     private SharedPrefsListingAdapter mAdapter;
     private LinearProgressIndicator mProgressIndicator;
     private SearchViewDebouncer mSearchDebouncer;
+    // Fork (白い熊, 2026-12-15): the filter head's field and total.
+    @Nullable
+    private io.github.muntashirakon.widget.SearchView mFlSearch;
+    private int mFlTotal = -1;
     private SharedPrefsViewModel mViewModel;
     private boolean mWriteAndExit = false;
     private final OnBackPressedCallback mOnBackPressedCallback = new OnBackPressedCallback(false) {
@@ -100,11 +104,14 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
             actionBar.setSubtitle(mViewModel.getSharedPrefFilename());
             actionBar.setDisplayShowCustomEnabled(true);
             mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
-            mSearchDebouncer.bind(UIUtils.setupSearchView(actionBar), query -> {
+            mFlSearch = UIUtils.setupSearchView(actionBar);
+            mSearchDebouncer.bind(mFlSearch, query -> {
                 if (mAdapter != null) {
                     mAdapter.setFilterConstraint(query.toLowerCase(Locale.ROOT));
                 }
             });
+            // Fork (白い熊, 2026-12-15): the field moves into the filter head below (search with count).
+            actionBar.setDisplayShowCustomEnabled(false);
         }
         mProgressIndicator = findViewById(R.id.progress_linear);
         mProgressIndicator.setVisibilityAfterHide(View.GONE);
@@ -114,6 +121,10 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
         recyclerView.setEmptyView(findViewById(android.R.id.empty));
         mAdapter = new SharedPrefsListingAdapter(this);
         recyclerView.setAdapter(mAdapter);
+        if (mFlSearch != null) {
+            io.github.muntashirakon.AppManager.filterlook.FilterHead.countOnly(this, "prefs", recyclerView,
+                    mFlSearch, () -> mFlTotal, () -> mFlSearch.setQuery("", true));
+        }
         FloatingActionButton fab = findViewById(R.id.floatingActionButton);
         UiUtils.applyWindowInsetsAsMargin(fab);
         fab.setOnClickListener(v -> {
@@ -125,6 +136,7 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
         });
         mViewModel.getSharedPrefsMapLiveData().observe(this, sharedPrefsMap -> {
             mProgressIndicator.hide();
+            mFlTotal = sharedPrefsMap.size();
             mAdapter.setDefaultList(sharedPrefsMap);
         });
         mViewModel.getSharedPrefsSavedLiveData().observe(this, saved -> {

@@ -156,6 +156,8 @@ public class ListScreenActivity extends BaseActivity {
         mSwipeRefresh = findViewById(R.id.swipe_refresh);
         mSwipeRefresh.setOnRefreshListener(this::load);
         setupSelectionBar();
+        // Fork (白い熊, 2026-12-15): the filter look — search with count, 族, “Sort by”.
+        setupFilterHead();
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -221,7 +223,9 @@ public class ListScreenActivity extends BaseActivity {
                 if (isDestroyed()) return;
                 if (mProgress != null) mProgress.hide();
                 mSwipeRefresh.setRefreshing(false);
-                mAdapter.submit(finalRows);
+                // Fork (白い熊, 2026-12-15): through the filter head's search and 族 first.
+                mFlAll = finalRows;
+                flApply();
                 mEmptyView.setVisibility(finalRows.isEmpty() ? View.VISIBLE : View.GONE);
                 mEmptyView.setTextColor(ColorPrefs.getColor(this, ColorPrefs.PACKAGE_NORMAL));
                 ActionBar actionBar = getSupportActionBar();
@@ -292,6 +296,9 @@ public class ListScreenActivity extends BaseActivity {
         getMenuInflater().inflate(R.menu.activity_list_screen_actions, menu);
         // Fork (白い熊, +167): cleaning the backup directory moved with 保存一覧 — it is on the main
         // list's overflow while the Backups lens is on, and in Settings as it always was.
+        // Fork (白い熊, 2026-12-15): sorting is the filter head's “Sort by”.
+        MenuItem sortItem = menu.findItem(R.id.action_sort);
+        if (sortItem != null) sortItem.setVisible(false);
         MenuItem clean = menu.findItem(R.id.action_clean_backups);
         if (clean != null) {
             clean.setVisible(false);
@@ -319,6 +326,115 @@ public class ListScreenActivity extends BaseActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @Nullable
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    @Nullable
+    private List<ScreenRow> mFlAll;
+    private String mFlQuery = "";
+    private boolean mFlSister;
+    @Nullable
+    private java.util.Set<String> mFlSisterSet;
+    private int mFlFound = -1;
+
+    private void setupFilterHead() {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(this,
+                "screen", mRecyclerView);
+        mFilterHead.useOwnField(R.string.search);
+        mFilterHead.attachScrolling(mRecyclerView);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+                mFlQuery = text.trim().toLowerCase(java.util.Locale.ROOT);
+                flApply();
+            }
+
+            @Override
+            public void onClearAll() {
+                mFilterHead.setQueryText("");
+                mFlQuery = "";
+                mFlSister = false;
+                mSortMode = 0;
+                flApply();
+            }
+
+            @Override
+            public void onSister(boolean on) {
+                mFlSister = on;
+                if (on && mFlSisterSet == null) {
+                    io.github.muntashirakon.AppManager.filterlook.SisterApps.load(ListScreenActivity.this, set -> {
+                        mFlSisterSet = set;
+                        flApply();
+                    });
+                }
+                flApply();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                mSortMode = Integer.parseInt(chip.id);
+                flApply();
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                mSortMode = 0;
+                flApply();
+            }
+        });
+        flRefresh();
+    }
+
+    private void flApply() {
+        List<ScreenRow> all = mFlAll;
+        if (all == null) {
+            flRefresh();
+            return;
+        }
+        List<ScreenRow> out = new ArrayList<>(all.size());
+        for (ScreenRow r : all) {
+            if (!mFlQuery.isEmpty()) {
+                boolean m = r.label.toString().toLowerCase(java.util.Locale.ROOT).contains(mFlQuery)
+                        || r.packageName.toLowerCase(java.util.Locale.ROOT).contains(mFlQuery);
+                if (!m) continue;
+            }
+            if (mFlSister && (mFlSisterSet == null || !mFlSisterSet.contains(r.packageName))) continue;
+            out.add(r);
+        }
+        mSource.applySort(out, mSortMode);
+        mFlFound = out.size();
+        mAdapter.submit(out);
+        flRefresh();
+    }
+
+    private void flRefresh() {
+        if (mFilterHead == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        m.found = mFlFound;
+        m.total = mFlAll != null ? mFlAll.size() : -1;
+        m.queryOn = !mFlQuery.isEmpty();
+        m.sisterShown = true;
+        m.sisterOn = mFlSister;
+        int base = io.github.muntashirakon.AppManager.filterlook.FilterStyle.color(this,
+                io.github.muntashirakon.AppManager.filterlook.FilterStyle.BASE);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group sort =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group("sort",
+                        getString(R.string.fl_group_sort), R.drawable.ic_sort, base);
+        sort.sort = true;
+        sort.defaultChip = "0";
+        List<CharSequence> labels = mSource.sortLabels(this);
+        for (int i = 0; i < labels.size(); i++) {
+            sort.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(i),
+                    labels.get(i).toString(), 0, base).on(mSortMode == i));
+        }
+        m.groups.add(sort);
+        mFilterHead.setModel(m);
     }
 
     private void showSortPicker() {

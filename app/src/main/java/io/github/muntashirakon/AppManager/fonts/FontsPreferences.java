@@ -519,6 +519,8 @@ public class FontsPreferences extends Fragment {
                 ForkPalette.ICON_CONNECT, ForkPalette.ICON_MESSAGE, ForkPalette.ICON_CONTACT,
                 ForkPalette.ICON_SHARE, ForkPalette.ICON_VIEW, ForkPalette.ICON_BLOCK), at);
         addItemRoles(inflater, container);
+        // Fork (白い熊, 2026-12-15): the filter look's colours and measures.
+        container.addView(buildFilterGroup(inflater, container));
         container.addView(buildMaintenanceGroup(inflater, container));
         // Fork (白い熊, 2026-11-27): "App language" — the first section and the first chip. Its
         // place comes from the registry in UiPageSections, not from where it is built.
@@ -679,6 +681,93 @@ public class FontsPreferences extends Fragment {
 
     private static final String ACTION_TITLE_TAG = "fork_action_title";
 
+    /**
+     * Fork (白い熊, 2026-12-15): “Filters” — every colour and measure of the filter look
+     * ({@code filterlook/FilterStyle}): the field, the count, the badge, the panel, the meaning
+     * colours of states and chips, the frames, the glow and the share bar. A colour row per role,
+     * a slider per measure; a measure that was changed shows “Reset”.
+     */
+    @NonNull
+    private View buildFilterGroup(@NonNull LayoutInflater inflater, @NonNull ViewGroup container) {
+        View group = inflater.inflate(R.layout.view_font_group, container, false);
+        header(group, R.string.fl_ui_group);
+        LinearLayoutCompat content = group.findViewById(R.id.group_content);
+        final float density = getResources().getDisplayMetrics().density;
+        LinearLayoutCompat rows = new LinearLayoutCompat(requireContext());
+        rows.setOrientation(LinearLayoutCompat.VERTICAL);
+        rows.setPaddingRelative(Math.round(72 * density), Math.round(4 * density),
+                Math.round(16 * density), Math.round(4 * density));
+        String[] keys = io.github.muntashirakon.AppManager.filterlook.FilterStyle.COLOR_KEYS;
+        int[] labels = io.github.muntashirakon.AppManager.filterlook.FilterStyle.COLOR_LABELS;
+        for (int i = 0; i < keys.length; i++) {
+            addColorRow(rows, new ColorSpec(keys[i], labels[i]), () -> {});
+        }
+        for (io.github.muntashirakon.AppManager.filterlook.FilterStyle.Measure m
+                : io.github.muntashirakon.AppManager.filterlook.FilterStyle.MEASURES) {
+            rows.addView(buildFilterMeasureRow(m, density));
+        }
+        content.addView(rows);
+        return group;
+    }
+
+    @NonNull
+    private View buildFilterMeasureRow(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterStyle.Measure m,
+                                       float density) {
+        final Context ctx = requireContext();
+        LinearLayoutCompat box = new LinearLayoutCompat(ctx);
+        box.setOrientation(LinearLayoutCompat.VERTICAL);
+        box.setPadding(0, Math.round(6 * density), 0, Math.round(2 * density));
+        LinearLayoutCompat top = new LinearLayoutCompat(ctx);
+        top.setOrientation(LinearLayoutCompat.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        AppCompatTextView label = new AppCompatTextView(ctx);
+        label.setText(m.labelRes);
+        label.setTextColor(ColorPrefs.getColor(ctx, ColorPrefs.SETTINGS_DESCRIPTION));
+        top.addView(label, new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        AppCompatTextView value = new AppCompatTextView(ctx);
+        value.setPadding(Math.round(8 * density), 0, Math.round(8 * density), 0);
+        top.addView(value);
+        AppCompatTextView reset = new AppCompatTextView(ctx);
+        reset.setText(R.string.fl_measure_reset);
+        io.github.muntashirakon.AppManager.utils.Pills.plain(reset, false);
+        top.addView(reset);
+        box.addView(top);
+        AppCompatSeekBar seek = new AppCompatSeekBar(ctx);
+        int steps = Math.round((m.max - m.min) / m.step);
+        seek.setMax(steps);
+        box.addView(seek, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        final Runnable render = () -> {
+            float v = io.github.muntashirakon.AppManager.filterlook.FilterStyle.get(ctx, m);
+            value.setText(String.format(Locale.US, m.step < 1f ? "%.2f %s" : "%.0f %s", v, m.unit));
+            seek.setProgress(Math.round((v - m.min) / m.step));
+            reset.setVisibility(io.github.muntashirakon.AppManager.filterlook.FilterStyle.isSet(ctx, m)
+                    ? View.VISIBLE : View.GONE);
+        };
+        render.run();
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                io.github.muntashirakon.AppManager.filterlook.FilterStyle.set(ctx, m, m.min + progress * m.step);
+                render.run();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) {
+            }
+        });
+        reset.setOnClickListener(v -> {
+            io.github.muntashirakon.AppManager.filterlook.FilterStyle.reset(ctx, m);
+            render.run();
+        });
+        return box;
+    }
+
     /** Fork (+123): Maintenance — the page's own housekeeping. */
     @NonNull
     private View buildMaintenanceGroup(@NonNull LayoutInflater inflater, @NonNull ViewGroup container) {
@@ -692,6 +781,12 @@ public class FontsPreferences extends Fragment {
                 }));
         // Fork (白い熊, 2026-11-27): every colour of this page back to its default, after a
         // confirmation. A single colour is reset from its own picker ("Reset to default").
+        // Fork (白い熊, 2026-12-15): the filter look's drag order and pins, on every screen.
+        content.addView(actionRow(R.string.fl_reset_order,
+                pillSummary(getString(R.string.fl_reset_order_desc)), false, false, v -> {
+                    io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.resetOrder(requireContext());
+                    UIUtils.displayShortToast(R.string.fl_reset_order_done);
+                }));
         content.addView(actionRow(R.string.ui_reset_all_colours,
                 pillSummary(getString(R.string.ui_reset_all_colours_desc)), false, false, v ->
                         io.github.muntashirakon.AppManager.utils.ForkDialog.present(

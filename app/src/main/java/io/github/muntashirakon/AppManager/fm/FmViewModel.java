@@ -239,6 +239,13 @@ public class FmViewModel extends AndroidViewModel implements ListOptions.ListOpt
         ThreadUtils.postOnBackgroundThread(() -> filterAndSort());
     }
 
+    /** Fork (白い熊, 2026-12-15): how many entries the directory holds before the search. */
+    public int getTotalCount() {
+        synchronized (mFmItems) {
+            return mFmItems.size();
+        }
+    }
+
     public void setQueryString(@Nullable String queryString) {
         mQueryString = queryString;
         ThreadUtils.postOnBackgroundThread(() -> filterAndSort());

@@ -126,7 +126,9 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
             if (appDetailsItems != null && mAdapter != null && viewModel.isPackageExist()) {
                 mPackageName = viewModel.getPackageName();
                 mIsExternalApk = viewModel.isExternalApk();
-                mAdapter.setDefaultList(appDetailsItems);
+                // Fork (白い熊, 2026-12-15): through the share bar's state first.
+                mFlAll = appDetailsItems;
+                flReapply();
             } else ProgressIndicatorCompat.setVisibility(progressIndicator, false);
         });
         viewModel.getRuleApplicationStatus().observe(getViewLifecycleOwner(), status -> {
@@ -187,8 +189,66 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
         });
     }
 
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @Nullable
+    private List<AppDetailsItem<?>> mFlAll;
+    private static final String FL_OPEN = "open";
+    private static final String FL_BLOCKED = "blocked";
+
+    @Override
+    protected int flProperty() {
+        return mNeededProperty;
+    }
+
+    @NonNull
+    @Override
+    protected String[][] flStates() {
+        return new String[][]{{FL_OPEN, getString(R.string.fl_details_not_blocked)},
+                {FL_BLOCKED, getString(R.string.fl_details_blocked)}};
+    }
+
+    @NonNull
+    @Override
+    protected int[] flStateCounts() {
+        int open = 0, blocked = 0;
+        if (mFlAll != null) {
+            for (AppDetailsItem<?> item : mFlAll) {
+                if (((AppDetailsComponentItem) item).isBlocked()) blocked++;
+                else open++;
+            }
+        }
+        return new int[]{open, blocked};
+    }
+
+    @NonNull
+    @Override
+    protected int[][] flSorts() {
+        return new int[][]{{SORT_BY_NAME, R.string.sort_by_component_name},
+                {SORT_BY_BLOCKED, R.string.sort_by_blocked_components},
+                {SORT_BY_TRACKERS, R.string.sort_by_tracker_components}};
+    }
+
+    @Override
+    protected void flReapply() {
+        if (mFlAll == null || mAdapter == null) return;
+        List<AppDetailsItem<?>> out = new ArrayList<>(mFlAll.size());
+        for (AppDetailsItem<?> item : mFlAll) {
+            boolean blocked = ((AppDetailsComponentItem) item).isBlocked();
+            if (FL_OPEN.equals(flState) && blocked) continue;
+            if (FL_BLOCKED.equals(flState) && !blocked) continue;
+            out.add(item);
+        }
+        flFound = out.size();
+        // The total is the tab's whole list: the search narrows it in the view model.
+        flTotal = viewModel != null ? viewModel.getTotalCount(mNeededProperty) : mFlAll.size();
+        mAdapter.setDefaultList(out);
+        refreshFilterHead();
+    }
+
     @Override
     public void onPrepareMenu(@NonNull Menu menu) {
+        flHideSortMenu(menu);
         if (viewModel == null || viewModel.isExternalApk()) {
             return;
         }

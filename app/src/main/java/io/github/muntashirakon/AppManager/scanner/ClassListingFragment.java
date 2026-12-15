@@ -85,6 +85,19 @@ public class ClassListingFragment extends Fragment implements MenuProvider {
         mClassListingAdapter = new ClassListingAdapter(mActivity, mViewModel);
         listView.setLayoutManager(UIUtils.getGridLayoutAt450Dp(mActivity));
         listView.setAdapter(mClassListingAdapter);
+        // Fork (白い熊, 2026-12-15): the search moves from the toolbar into a filter head with the
+        // count over the list.
+        AdvancedSearchView flSearch = io.github.muntashirakon.AppManager.filterlook.FilterSearch.create(mActivity);
+        flSearch.setQueryHint(getString(R.string.search));
+        mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
+        mSearchDebouncer.bindAdvanced(flSearch, (query, type) -> {
+            if (mClassListingAdapter != null) {
+                mClassListingAdapter.filter(query, type);
+            }
+        });
+        io.github.muntashirakon.AppManager.filterlook.FilterHead.countOnly(mActivity, "classes", listView, flSearch,
+                () -> mTrackerClassesOnly ? (mAllClasses != null ? mAllClasses.size() : -1) : mTrackerClasses.size(),
+                () -> flSearch.setQuery("", true));
         mActivity.addMenuProvider(this, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         showProgress(true);
         setAdapterList();
@@ -113,13 +126,8 @@ public class ClassListingFragment extends Fragment implements MenuProvider {
     @Override
     public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         inflater.inflate(R.menu.fragment_class_lister_actions, menu);
-        AdvancedSearchView searchView = (AdvancedSearchView) menu.findItem(R.id.action_search).getActionView();
-        mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
-        mSearchDebouncer.bindAdvanced(Objects.requireNonNull(searchView), (query, type) -> {
-            if (mClassListingAdapter != null) {
-                mClassListingAdapter.filter(query, type);
-            }
-        });
+        // Fork (白い熊, 2026-12-15): the search is in the filter head over the list.
+        menu.findItem(R.id.action_search).setVisible(false);
     }
 
     @Override

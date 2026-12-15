@@ -205,7 +205,9 @@ public final class SettingsBackupManager {
             // Fork (+118): column count per geometry for the sibling screens.
             "shiroikuma_screen_layout",
             // Fork (+116): how the batch operation log is drawn.
-            OpLogPrefs.PREF_FILE));
+            OpLogPrefs.PREF_FILE,
+            // Fork (白い熊, 2026-12-15): the filter look — measures, drag order, pins, fold state.
+            io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.PREF_FILE));
     private static final Set<String> MONITOR_PREFS = new HashSet<>(Arrays.asList(
             "shiroikuma_monitor", "shiroikuma_monitor_sep", "shiroikuma_reaper",
             // Fork: battery-history *decisions* (sample or not, how often, how

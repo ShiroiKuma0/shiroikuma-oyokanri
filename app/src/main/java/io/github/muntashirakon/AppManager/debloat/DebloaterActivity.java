@@ -77,14 +77,9 @@ public class DebloaterActivity extends BaseActivity implements MultiSelectionVie
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true);
-            actionBar.setDisplayShowCustomEnabled(true);
-            mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
-            mSearchDebouncer.bindAdvanced(UIUtils.setupAdvancedSearchView(actionBar), (query, type) -> {
-                if (viewModel != null) {
-                    viewModel.setQuery(query, type);
-                }
-            });
         }
+        // Fork (白い熊, 2026-12-15): the search moved from the action bar into the filter head.
+        mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
         viewModel = new ViewModelProvider(this).get(DebloaterViewModel.class);
 
         mProgressIndicator = findViewById(R.id.progress_linear);
@@ -101,9 +96,13 @@ public class DebloaterActivity extends BaseActivity implements MultiSelectionVie
         mMultiSelectionView.setOnSelectionModeChangeListener(this);
         mMultiSelectionView.setOnSelectionChangeListener(this);
 
+        // Fork (白い熊, 2026-12-15): the filter look — search with count, 族, and the options sheet
+        // as the fold-under.
+        setupFilterHead(recyclerView);
         viewModel.getDebloatObjectListLiveData().observe(this, debloatObjects -> {
             mProgressIndicator.hide();
-            mAdapter.setDefaultList(debloatObjects);
+            mFlShown = debloatObjects;
+            flApply();
         });
         viewModel.loadPackages();
     }
@@ -131,8 +130,181 @@ public class DebloaterActivity extends BaseActivity implements MultiSelectionVie
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.activity_debloater_actions, menu);
+        // Fork (白い熊, 2026-12-15): the list options are the filter head's fold-under now.
         return super.onCreateOptionsMenu(menu);
+    }
+
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    private io.github.muntashirakon.AppManager.filterlook.FilterHead mFilterHead;
+    private io.github.muntashirakon.AppManager.misc.AdvancedSearchView mFlSearch;
+    @Nullable
+    private java.util.List<DebloatObject> mFlShown;
+    private boolean mFlSister;
+    @Nullable
+    private java.util.Set<String> mFlSisterSet;
+    private int mFlFound = -1;
+    private static final int FL_LIST_ALL = DebloaterListOptions.FILTER_LIST_AOSP | DebloaterListOptions.FILTER_LIST_OEM
+            | DebloaterListOptions.FILTER_LIST_CARRIER | DebloaterListOptions.FILTER_LIST_GOOGLE
+            | DebloaterListOptions.FILTER_LIST_MISC;
+    private static final int FL_REMOVAL_ALL = DebloaterListOptions.FILTER_REMOVAL_SAFE
+            | DebloaterListOptions.FILTER_REMOVAL_REPLACE | DebloaterListOptions.FILTER_REMOVAL_CAUTION
+            | DebloaterListOptions.FILTER_REMOVAL_UNSAFE;
+    private static final int[][] FL_LIST = {
+            {DebloaterListOptions.FILTER_LIST_AOSP, R.string.debloat_list_aosp},
+            {DebloaterListOptions.FILTER_LIST_OEM, R.string.debloat_list_oem},
+            {DebloaterListOptions.FILTER_LIST_CARRIER, R.string.debloat_list_carrier},
+            {DebloaterListOptions.FILTER_LIST_GOOGLE, R.string.debloat_list_google},
+            {DebloaterListOptions.FILTER_LIST_MISC, R.string.debloat_list_misc}};
+    private static final int[][] FL_REMOVAL = {
+            {DebloaterListOptions.FILTER_REMOVAL_SAFE, R.string.debloat_removal_safe},
+            {DebloaterListOptions.FILTER_REMOVAL_REPLACE, R.string.debloat_removal_replace},
+            {DebloaterListOptions.FILTER_REMOVAL_CAUTION, R.string.debloat_removal_caution},
+            {DebloaterListOptions.FILTER_REMOVAL_UNSAFE, R.string.debloat_removal_unsafe}};
+    private static final int[][] FL_APPS = {
+            {DebloaterListOptions.FILTER_USER_APPS, R.string.filter_user_apps},
+            {DebloaterListOptions.FILTER_SYSTEM_APPS, R.string.filter_system_apps},
+            {DebloaterListOptions.FILTER_INSTALLED_APPS, R.string.installed_apps},
+            {DebloaterListOptions.FILTER_UNINSTALLED_APPS, R.string.uninstalled_apps},
+            {DebloaterListOptions.FILTER_FROZEN_APPS, R.string.filter_frozen_apps},
+            {DebloaterListOptions.FILTER_UNFROZEN_APPS, R.string.filter_unfrozen_apps}};
+
+    private void setupFilterHead(@NonNull RecyclerView recyclerView) {
+        mFilterHead = io.github.muntashirakon.AppManager.filterlook.FilterHead.install(this, "debloater", recyclerView);
+        mFlSearch = io.github.muntashirakon.AppManager.filterlook.FilterSearch.create(this);
+        mFlSearch.setQueryHint(getString(R.string.search));
+        mFilterHead.setField(mFlSearch);
+        mSearchDebouncer.bindAdvanced(mFlSearch, (query, type) -> {
+            if (viewModel != null) viewModel.setQuery(query, type);
+        });
+        mFilterHead.attachScrolling(recyclerView);
+        mFilterHead.setListener(new io.github.muntashirakon.AppManager.filterlook.FilterHead.Listener() {
+            @Override
+            public void onQuery(@NonNull String text) {
+            }
+
+            @Override
+            public void onClearAll() {
+                mFlSister = false;
+                mFlSearch.setQuery("", false);
+                // Every list and every removal type, nothing narrowed — an empty flag set would
+                // show nothing at all here.
+                viewModel.setFilterFlags(FL_LIST_ALL | FL_REMOVAL_ALL);
+            }
+
+            @Override
+            public void onSister(boolean on) {
+                mFlSister = on;
+                if (on && mFlSisterSet == null) {
+                    io.github.muntashirakon.AppManager.filterlook.SisterApps.load(DebloaterActivity.this, set -> {
+                        mFlSisterSet = set;
+                        flApply();
+                    });
+                }
+                flApply();
+            }
+
+            @Override
+            public void onChip(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                               @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                int bit = Integer.parseInt(chip.id);
+                int flags = viewModel.getFilterFlags();
+                int all = "list".equals(group.id) ? FL_LIST_ALL : "removal".equals(group.id) ? FL_REMOVAL_ALL : 0;
+                if (all != 0) {
+                    // These two groups say what is let in. All of them in is “no filter”; a chip
+                    // tapped then narrows to it alone, and the last one taken away lets all in again.
+                    if ((flags & all) == all) flags = (flags & ~all) | bit;
+                    else flags ^= bit;
+                    if ((flags & all) == 0) flags |= all;
+                } else if ((flags & bit) != 0 && flCounterpart(bit) != 0) {
+                    // Fork (白い熊, 2026-12-15): a lit chip of a pair turns into its counterpart.
+                    flags = (flags & ~bit) | flCounterpart(bit);
+                } else {
+                    flags ^= bit;
+                }
+                viewModel.setFilterFlags(flags);
+            }
+
+            @Override
+            public boolean onTokenTapped(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                         @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                int bit = Integer.parseInt(chip.id);
+                if (!"apps".equals(group.id) || flCounterpart(bit) == 0) return false;
+                viewModel.setFilterFlags((viewModel.getFilterFlags() & ~bit) | flCounterpart(bit));
+                return true;
+            }
+
+            @Override
+            public void onTokenRemoved(@NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Group group,
+                                       @NonNull io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip chip) {
+                if ("apps".equals(group.id)) {
+                    viewModel.setFilterFlags(viewModel.getFilterFlags() & ~Integer.parseInt(chip.id));
+                } else {
+                    onChip(group, chip);
+                }
+            }
+        });
+        flRefresh();
+    }
+
+    /** The other half of a pair of the “Filter” group, or 0. */
+    private static int flCounterpart(int bit) {
+        switch (bit) {
+            case DebloaterListOptions.FILTER_USER_APPS: return DebloaterListOptions.FILTER_SYSTEM_APPS;
+            case DebloaterListOptions.FILTER_SYSTEM_APPS: return DebloaterListOptions.FILTER_USER_APPS;
+            case DebloaterListOptions.FILTER_INSTALLED_APPS: return DebloaterListOptions.FILTER_UNINSTALLED_APPS;
+            case DebloaterListOptions.FILTER_UNINSTALLED_APPS: return DebloaterListOptions.FILTER_INSTALLED_APPS;
+            case DebloaterListOptions.FILTER_FROZEN_APPS: return DebloaterListOptions.FILTER_UNFROZEN_APPS;
+            case DebloaterListOptions.FILTER_UNFROZEN_APPS: return DebloaterListOptions.FILTER_FROZEN_APPS;
+            default: return 0;
+        }
+    }
+
+    private void flApply() {
+        java.util.List<DebloatObject> shown = mFlShown;
+        if (shown == null) return;
+        java.util.List<DebloatObject> out;
+        if (mFlSister) {
+            out = new java.util.ArrayList<>(shown.size());
+            for (DebloatObject o : shown) {
+                if (mFlSisterSet != null && mFlSisterSet.contains(o.packageName)) out.add(o);
+            }
+        } else out = shown;
+        mFlFound = out.size();
+        mAdapter.setDefaultList(out);
+        flRefresh();
+    }
+
+    private void flRefresh() {
+        if (mFilterHead == null || viewModel == null) return;
+        io.github.muntashirakon.AppManager.filterlook.FilterModel m =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel();
+        m.found = mFlFound;
+        m.total = viewModel.getTotalItemCount() > 0 ? viewModel.getTotalItemCount() : -1;
+        m.queryOn = mFlSearch != null && mFlSearch.getQuery() != null && mFlSearch.getQuery().length() > 0;
+        m.sisterShown = true;
+        m.sisterOn = mFlSister;
+        int flags = viewModel.getFilterFlags();
+        m.groups.add(flGroup("list", R.string.debloat_list_type, R.drawable.ic_fl_layers, 0, FL_LIST, flags, FL_LIST_ALL));
+        m.groups.add(flGroup("removal", R.string.debloat_removal_type, R.drawable.ic_trash_can, 1, FL_REMOVAL, flags, FL_REMOVAL_ALL));
+        m.groups.add(flGroup("apps", R.string.filter, R.drawable.ic_filter, 2, FL_APPS, flags, 0));
+        m.defaultPins.add(io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.pin("apps",
+                String.valueOf(DebloaterListOptions.FILTER_INSTALLED_APPS)));
+        mFilterHead.setModel(m);
+    }
+
+    @NonNull
+    private io.github.muntashirakon.AppManager.filterlook.FilterModel.Group flGroup(
+            @NonNull String id, int label, int icon, int colorIndex, @NonNull int[][] chips, int flags, int all) {
+        int color = io.github.muntashirakon.AppManager.filterlook.FilterHead.groupColor(this, colorIndex);
+        io.github.muntashirakon.AppManager.filterlook.FilterModel.Group g =
+                new io.github.muntashirakon.AppManager.filterlook.FilterModel.Group(id, getString(label), icon, color);
+        boolean everything = all != 0 && (flags & all) == all;
+        for (int[] c : chips) {
+            g.add(new io.github.muntashirakon.AppManager.filterlook.FilterModel.Chip(String.valueOf(c[0]),
+                    getString(c[1]), 0, color).on(!everything && (flags & c[0]) != 0));
+        }
+        return g;
     }
 
     @Override

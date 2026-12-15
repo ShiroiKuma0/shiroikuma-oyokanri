@@ -147,7 +147,9 @@ public class AppDetailsPermissionsFragment extends AppDetailsFragment {
             if (appDetailsItems != null && mAdapter != null && viewModel.isPackageExist()) {
                 mPackageName = viewModel.getPackageName();
                 mIsExternalApk = viewModel.isExternalApk();
-                mAdapter.setDefaultList(appDetailsItems);
+                // Fork (白い熊, 2026-12-15): through the share bar's state first.
+                mFlAll = appDetailsItems;
+                flReapply();
             } else ProgressIndicatorCompat.setVisibility(progressIndicator, false);
         });
         viewModel.getRuleApplicationStatus().observe(getViewLifecycleOwner(), status -> {
@@ -183,8 +185,93 @@ public class AppDetailsPermissionsFragment extends AppDetailsFragment {
         }
     }
 
+    // ---------------------------------------------------------------- Fork (白い熊, 2026-12-15): filters
+
+    @Nullable
+    private List<AppDetailsItem<?>> mFlAll;
+    private static final String FL_YES = "yes";
+    private static final String FL_NO = "no";
+
+    @Override
+    protected int flProperty() {
+        return mNeededProperty;
+    }
+
+    /** Whether the row is allowed (app op) or granted (permission); null when it has no such state. */
+    @Nullable
+    private Boolean flYes(@NonNull AppDetailsItem<?> item) {
+        if (item instanceof AppDetailsAppOpItem) return ((AppDetailsAppOpItem) item).isAllowed();
+        if (item instanceof AppDetailsPermissionItem) return ((AppDetailsPermissionItem) item).isGranted();
+        return null;
+    }
+
+    @NonNull
+    @Override
+    protected String[][] flStates() {
+        switch (mNeededProperty) {
+            case APP_OPS:
+                return new String[][]{{FL_YES, getString(R.string.fl_details_allowed)},
+                        {FL_NO, getString(R.string.fl_details_denied)}};
+            case USES_PERMISSIONS:
+                return new String[][]{{FL_YES, getString(R.string.fl_details_granted)},
+                        {FL_NO, getString(R.string.fl_details_not_granted)}};
+            default:
+                // The permissions an app declares have no state of their own.
+                return new String[0][];
+        }
+    }
+
+    @NonNull
+    @Override
+    protected int[] flStateCounts() {
+        int yes = 0, no = 0;
+        if (mFlAll != null) {
+            for (AppDetailsItem<?> item : mFlAll) {
+                Boolean b = flYes(item);
+                if (b == null) continue;
+                if (b) yes++;
+                else no++;
+            }
+        }
+        return new int[]{yes, no};
+    }
+
+    @NonNull
+    @Override
+    protected int[][] flSorts() {
+        switch (mNeededProperty) {
+            case APP_OPS:
+                return new int[][]{{SORT_BY_NAME, R.string.sort_by_app_ops_names},
+                        {SORT_BY_APP_OP_VALUES, R.string.sort_by_app_ops_values},
+                        {SORT_BY_DENIED_APP_OPS, R.string.sort_by_denied_app_ops}};
+            case USES_PERMISSIONS:
+                return new int[][]{{SORT_BY_NAME, R.string.sort_by_permission_names},
+                        {SORT_BY_DANGEROUS_PERMS, R.string.sort_by_dangerous_permissions},
+                        {SORT_BY_DENIED_PERMS, R.string.sort_by_denied_permissions}};
+            default:
+                return new int[][]{{SORT_BY_NAME, R.string.sort_by_permission_names}};
+        }
+    }
+
+    @Override
+    protected void flReapply() {
+        if (mFlAll == null || mAdapter == null) return;
+        List<AppDetailsItem<?>> out = new ArrayList<>(mFlAll.size());
+        for (AppDetailsItem<?> item : mFlAll) {
+            Boolean b = flYes(item);
+            if (b != null && FL_YES.equals(flState) && !b) continue;
+            if (b != null && FL_NO.equals(flState) && b) continue;
+            out.add(item);
+        }
+        flFound = out.size();
+        flTotal = viewModel != null ? viewModel.getTotalCount(mNeededProperty) : mFlAll.size();
+        mAdapter.setDefaultList(out);
+        refreshFilterHead();
+    }
+
     @Override
     public void onPrepareMenu(@NonNull Menu menu) {
+        flHideSortMenu(menu);
         if (viewModel == null || viewModel.isExternalApk()) {
             return;
         }
