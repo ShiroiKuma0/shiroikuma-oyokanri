@@ -17,6 +17,40 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+159 — 2026-12-15
+
+### 白い熊 応用管理
+
+- **One filter look for every list that is narrowed.** Each list has a head over it: the search
+  field with the count “found / total”, a ✕ that clears every filter, the share bar of the
+  list’s exclusive states, one row with 族 (sister apps), the filters that are on as tokens with
+  ✕, and the fold button with the number of things on. The fold-under opens in place — one line
+  per group, “State” first and “Sort by” last — and stays open until folded. Chips are dragged
+  to rearrange them and to pin them into the row; holding one explains it.
+  - **Main list** — share bar User / System; Condition, Has, Profiles (∈ / ∉), View, Saved,
+    Users and Sort by. The shelf and the bare icon row are gone: 族 is the row’s button, the
+    Backups and 盗み見 views are the group “View”, saved views the group “Saved”. The monitor,
+    battery, usage and column icons stay at the right of the field; the rest is behind ⋮.
+  - **Process monitor** — share bar User / System / Shell / Leak; Killability; Sort by.
+  - **Battery history**, **app usage** (with 族), **the tracker screen** (with 族) — search with
+    count and Sort by.
+  - **App details** — components, app ops and permissions: share bar not blocked / blocked,
+    allowed / denied, granted / not granted, and Sort by.
+  - **Debloater** — its options sheet is the fold-under, with 族. **File manager** — search
+    over the directory, hidden files and directories first, Sort by. **Log viewer** — saved
+    text filters and the lowest level in the fold-under.
+  - **Shared-prefs editor, class listing, language picker** — search with count.
+  - **A lit chip of a pair flips on tap** — Frozen ↔ Unfrozen, Running ↔ Stopped, Installed ↔
+    Uninstalled, With ↔ Without backups (and User ↔ System in the debloater), in the fold-under
+    or as a token in the row; a profile token flips ∈ ↔ ∉. Only the ✕ switches it off.
+  - Holding a chip or a group heading gives one short vibration when it is ready to move.
+  - Every colour and measure of the look is a role on the UI page, section “Filters”; the
+    arrangement can be reset under Maintenance.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+157 — 2026-12-13
 
 ### 白い熊 応用管理

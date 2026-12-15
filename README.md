@@ -25,7 +25,7 @@ actions**, readable **per-app backups**, a **remote-triggerable settings export*
 **battery-exemption toggle** and an **EMUI startup-manager hand-off** to the automation sister app,
 and the **AM Debug** toolset unlocked in a normal release build.
 
-**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+157`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
+**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+159`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
 
 <sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **121**.</sub>
 
@@ -430,25 +430,30 @@ over several seconds.
 
 ---
 
-## 🗂️ A pill shelf, and lenses instead of separate pages
+## 🔎 One filter look on every list, and lenses instead of separate pages
 
-Under the toolbar sits a configurable, drag-reorderable strip of pills. A pill is either a **saved
-view** — filters, sort, profile membership and search captured together, because they only mean
-anything together — or a **lens**.
+Every list that can be narrowed — the app list, the process monitor, battery history, app usage,
+the app-details tabs, the debloater, the file manager, the log viewer and the smaller pickers —
+carries **the same head**: the search field with **“found / total”** and a ✕ that clears every
+filter at once, a **share bar** showing how the list splits into its exclusive states (User /
+System, User / System / Shell / Leak, allowed / denied…), one row with **族** (sister apps only)
+and the filters that are on as tokens, and a fold button that opens **every filter in place**, one
+line per group, with “Sort by” last. It stays open until you fold it.
 
-A lens is not a page. It is **the app list itself, re-dressed**: it changes what some row elements
-show and which apps are on the page, and nothing else. The filters, the search, the profile filters,
-the selection, the batch operations, the unrolling pane, the frames and the per-geometry column count
-all stay exactly as they were — which is the whole point, because as separate screens these had none
-of them. Tapping the lit pill again returns to the plain list, so one pill is both the way in and the
-way out.
+Chips are dragged to rearrange a line, and dragged up into the row to pin them there; the phone
+ticks once when a held chip is ready to move. A lit chip of a pair flips on tap — Frozen ↔
+Unfrozen, Running ↔ Stopped, profile ∈ ↔ ∉ — and only its ✕ switches it off. Every colour and
+size of the look is a role on the UI page.
+
+A **lens** is not a page either. It is **the app list itself, re-dressed**: it changes what some
+row elements show and which apps are on the page, and nothing else — the filters, the search, the
+selection, the batch operations and the unrolling pane stay. The lenses sit in the filter line
+“View”, saved views in the line “Saved” (a tap applies the whole view):
 
 - **保存一覧** — every package that has backups, *including ones no longer installed*, with what is
   inside each, how stale it is, and how much disk it holds.
 - **盗み見一覧** — every app ranked by what it is allowed to do right now, through the same resolver
   the per-app page uses, so the two can never disagree, with its tracker count beside it.
-- **仲間** — the sister apps, read from their manifests, so nothing is woken and frozen ones still
-  appear.
 
 **Battery** and **Process** remain real screens, because their rows are not apps at all — one is
 per-uid with its own history chart, the other per-pid with process grouping and leak clusters.
