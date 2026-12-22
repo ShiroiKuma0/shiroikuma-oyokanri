@@ -3458,6 +3458,9 @@
     <string name="vt_sister_upload_title">Upload sister apps</string>
     <string name="vt_sister_upload_desc">Off: the file of a 白い熊 sister app never leaves the phone.</string>
     <string name="vt_sister_switched_off">A sister app — looking up sister apps on VirusTotal is switched off (白い熊 応用管理 UI → VirusTotal).</string>
+    <!-- Fork (白い熊, +161): a sister app held off VirusTotal is a good state, not an open question -->
+    <string name="vt_state_sister">No virus scan needed</string>
+    <string name="vt_state_sister_hint">A 白い熊 sister app, built by you — nothing about it is sent to VirusTotal. To have sister apps checked as well: 白い熊 応用管理 UI → VirusTotal.</string>
     <string name="vt_sister_not_known_upload_off">A sister app — VirusTotal does not know this file, and uploading sister apps is switched off (白い熊 応用管理 UI → VirusTotal).</string>
 
     <!-- Fork (+123): the UI screen — settings pill, maintenance, and the theme's colour roles.

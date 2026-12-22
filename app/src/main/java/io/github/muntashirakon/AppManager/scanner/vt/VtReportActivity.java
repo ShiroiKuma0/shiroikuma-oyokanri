@@ -273,7 +273,8 @@ public class VtReportActivity extends BaseActivity {
             return;
         }
         sb.append(a.id).append(':').append(a.status).append(':').append(a.nextAttemptAt)
-                .append(':').append(a.analysisId != null).append(':').append(a.errorMessage).append('|');
+                .append(':').append(a.analysisId != null).append(':').append(a.errorCode)
+                .append(':').append(a.errorMessage).append('|');
     }
 
     private void render(@Nullable VtReportViewModel.State state) {
@@ -382,7 +383,14 @@ public class VtReportActivity extends BaseActivity {
             VtScanAttempt last = state.last;
             boolean failed = last != null && VtScanAttempt.STATUS_FAILED.equals(last.status);
             boolean cancelled = last != null && VtScanAttempt.STATUS_CANCELLED.equals(last.status);
-            if (failed && VtScanService.CODE_SWITCHED_OFF.equals(last.errorCode)) {
+            // Fork (白い熊, +161): a sister app that is kept off VirusTotal is no open question —
+            // it was built here and needs no scan. A green check, and no Retry: with the
+            // switches as they are it would end in this same state.
+            boolean sister = failed && VtScanService.CODE_SISTER_APP.equals(last.errorCode);
+            if (sister) {
+                addStateHero(safe(), "✓", getString(R.string.vt_state_sister),
+                        getString(R.string.vt_state_sister_hint));
+            } else if (failed && VtScanService.CODE_SWITCHED_OFF.equals(last.errorCode)) {
                 // Fork (白い熊, +123): a switch on the UI screen kept this file off VirusTotal. That
                 // is the setting doing its work — a quiet state with its reason, never the red "!".
                 addStateHero(dim(), "?", getString(R.string.vt_state_not_checked),
@@ -404,7 +412,7 @@ public class VtReportActivity extends BaseActivity {
                         getString(R.string.vt_state_not_scanned_hint));
             }
             setActions(getString(R.string.cancel), v -> finish(),
-                    action(getString(failed || cancelled ? R.string.vt_retry : R.string.vt_scan_now),
+                    sister ? null : action(getString(failed || cancelled ? R.string.vt_retry : R.string.vt_scan_now),
                             v -> mViewModel.rescan()), install);
             addFileHeader(state);
             addLocalAnalysis(file);
@@ -1910,10 +1918,33 @@ public class VtReportActivity extends BaseActivity {
                 return 0;
             }
             VtScanAttempt attempt = mRepository.createInitialAttempt(observed, Prefs.VirusTotal.promptBeforeUpload());
-            if (attempt != null && VtScanAttempt.STATUS_QUEUED.equals(attempt.status)) {
+            if (attempt != null && mayRun(attempt)) {
                 VtScanService.start(getApplication());
             }
             return observed.file.id;
+        }
+
+        /**
+         * Fork (白い熊, +161): whether a freshly queued attempt is to be handed to the service. When
+         * the switches keep the file off VirusTotal altogether (a sister app, or look-up and
+         * upload both off) the attempt is ended here with that reason and the service is not
+         * started — the dialog opens on the final state, with no "Queued — Starting…" before it.
+         */
+        @WorkerThread
+        private boolean mayRun(@NonNull VtScanAttempt attempt) {
+            if (!VtScanAttempt.STATUS_QUEUED.equals(attempt.status)) return false;
+            Path source = null;
+            try {
+                source = mRepository.resolveSource(attempt.fileId);
+            } catch (Throwable ignored) {
+                // Unreadable: nothing proves a sister app.
+            }
+            String[] held = VtScanService.heldBack(getApplication(), source,
+                    VtScanAttempt.TYPE_RESCAN.equals(attempt.type));
+            if (held == null) return true;
+            mRepository.failAttempt(attempt.id, held[0], held[1]);
+            mRepository.markAttemptRead(attempt.id);
+            return false;
         }
 
         @WorkerThread
@@ -2087,7 +2118,7 @@ public class VtReportActivity extends BaseActivity {
                     VtScanAttempt attempt = part.latestReportJson != null
                             ? mRepository.createRescanAttempt(part.id)
                             : mRepository.retryAttempt(part.id, VtScanAttempt.TYPE_LOOKUP);
-                    if (VtScanAttempt.STATUS_QUEUED.equals(attempt.status)) started = true;
+                    if (mayRun(attempt)) started = true;
                 }
                 if (started) VtScanService.start(getApplication());
                 loadOnce();
@@ -2111,7 +2142,7 @@ public class VtReportActivity extends BaseActivity {
                 VtScanAttempt attempt = file.latestReportJson != null
                         ? mRepository.createRescanAttempt(mFileId)
                         : mRepository.retryAttempt(mFileId, VtScanAttempt.TYPE_LOOKUP);
-                if (VtScanAttempt.STATUS_QUEUED.equals(attempt.status)) {
+                if (mayRun(attempt)) {
                     VtScanService.start(getApplication());
                 }
                 loadOnce();

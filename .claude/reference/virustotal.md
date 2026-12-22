@@ -210,3 +210,19 @@ be renamed on one side** — they live in `scanner/vt/VtContract.java`.
   (a `content://` source, a parse failure) reads as not-a-sister. A file whose package is **not
   installed** has nothing to be held against and is believed. The answer is cached per file id for
   the life of the service (`mSisterByFile`), and the file is opened only while a twin is off.
+- **+161 — the switches are asked BEFORE an attempt is queued, and a sister app is a good state
+  (白い熊, 2026-12-22).** The service reached its switched-off verdict only after it had started and
+  `VtSisterFile.isSister` had opened the archive — about a second in which the report dialog drew
+  “Queued — Starting…” with the whole ladder for a scan that was never going to run.
+  `VtScanService.heldBack(context, source, rescan)` (static) gives the same verdict up front;
+  `VtReportViewModel.mayRun(attempt)` — used by `beginScan`, `rescan` and `rescanBundle` — ends a
+  held-back attempt itself (`failAttempt` + `markAttemptRead`) and does **not** start the service,
+  so the dialog opens on the final state. The service keeps its own gates (history retries,
+  `VtBundle.scan`, the scanner card still go through it) — **the two must agree; change them
+  together.** New error code **`CODE_SISTER_APP` (“SisterApp”)** for “held back because it is a
+  sister app” (look-up general on, twin off, sister); `CODE_SWITCHED_OFF` stays for the general
+  switches and for the upload-only case (`vt_sister_not_known_upload_off`). `VtReportActivity`
+  shows `CODE_SISTER_APP` as a green ✓ hero, “No virus scan needed” (`vt_state_sister` +
+  `vt_state_sister_hint`, not the stored message) with **no Retry** (it would end in the same
+  state; reopening the file makes a fresh attempt after a switch change). `appendAttempt` puts the
+  error code into the render signature.

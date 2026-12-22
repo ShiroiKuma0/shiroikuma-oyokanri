@@ -14,6 +14,7 @@ import android.os.IBinder;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.PendingIntentCompat;
@@ -303,8 +304,7 @@ public class VtScanService extends Service {
                 // With uploading on, the file goes the way of an unknown one (asked about first
                 // when uploads are not automatic); with both off nothing contacts VirusTotal.
                 if (!uploadOn(file)) {
-                    throw new VtSwitchedOffException(getString(sisterHeldBack(file, true)
-                            ? R.string.vt_sister_switched_off : R.string.vt_switched_off));
+                    throw lookupSwitchedOff(file);
                 }
                 if (Prefs.VirusTotal.promptBeforeUpload()) {
                     repository.parkAttempt(attempt.id, VtScanAttempt.STATUS_PENDING_CONSENT, 0);
@@ -386,7 +386,7 @@ public class VtScanService extends Service {
         } catch (VtSwitchedOffException e) {
             // Fork (+123): a switch on the UI screen forbids this request. CODE_SWITCHED_OFF lets
             // the report dialog show it as a setting, not as a failure.
-            fail(attempt.id, CODE_SWITCHED_OFF, e.getMessage(), progress);
+            fail(attempt.id, e.code, e.getMessage(), progress);
         } catch (VtTooLargeException e) {
             // Item 9: too large for VirusTotal — local analysis only, no upload.
             fail(attempt.id, "TooLarge", getString(R.string.vt_too_large), progress);
@@ -543,11 +543,48 @@ public class VtScanService extends Service {
         return sister;
     }
 
+    @NonNull
+    private VtSwitchedOffException lookupSwitchedOff(@NonNull VtFile file) {
+        return sisterHeldBack(file, true)
+                ? new VtSwitchedOffException(CODE_SISTER_APP, getString(R.string.vt_sister_switched_off))
+                : new VtSwitchedOffException(getString(R.string.vt_switched_off));
+    }
+
+    /**
+     * Fork (白い熊, +161): the switches' verdict BEFORE an attempt is handed to the service. The
+     * service reaches the same verdict, but only after it has started and opened the archive —
+     * about a second in which the report dialog announced a scan ("Queued — Starting…") that was
+     * never going to run. A caller that gets a verdict here ends the attempt itself with it and
+     * does not start the service.
+     *
+     * @param source the file being vetted; {@code null} (unreadable) reads as not a sister app
+     * @param rescan a rescan request, which only ever looks up
+     * @return {@code null} when something may contact VirusTotal, else {error code, message}
+     */
+    @WorkerThread
+    @Nullable
+    static String[] heldBack(@NonNull Context context, @Nullable Path source, boolean rescan) {
+        boolean lookupGeneral = Prefs.VirusTotal.lookupEnabled();
+        boolean uploadGeneral = Prefs.VirusTotal.uploadEnabled();
+        boolean lookupTwin = Prefs.VirusTotal.sisterLookupEnabled();
+        boolean uploadTwin = Prefs.VirusTotal.sisterUploadEnabled();
+        boolean sister = false;
+        // As in the service: the file is opened only while a twin that matters is off.
+        if (source != null && ((lookupGeneral && !lookupTwin) || (!rescan && uploadGeneral && !uploadTwin))) {
+            sister = VtSisterFile.isSister(context, source);
+        }
+        boolean lookup = lookupGeneral && (lookupTwin || !sister);
+        boolean upload = uploadGeneral && (uploadTwin || !sister);
+        if (lookup || (!rescan && upload)) return null;
+        boolean bySister = lookupGeneral && !lookupTwin && sister;
+        return new String[]{bySister ? CODE_SISTER_APP : CODE_SWITCHED_OFF,
+                context.getString(bySister ? R.string.vt_sister_switched_off : R.string.vt_switched_off)};
+    }
+
     /** Fork (白い熊, +123): a look-up (or a rescan request) may go out now, or says why not. */
     private void requireLookupAllowed(@NonNull VtFile file) throws IOException {
         if (!lookupOn(file)) {
-            throw new VtSwitchedOffException(getString(sisterHeldBack(file, true)
-                    ? R.string.vt_sister_switched_off : R.string.vt_switched_off));
+            throw lookupSwitchedOff(file);
         }
         if (!Prefs.VirusTotal.lookupWhileRoaming() && isRoaming()) {
             throw new VtDeferException(getString(R.string.vt_waiting_roaming_lookup),
@@ -690,9 +727,24 @@ public class VtScanService extends Service {
     /** Fork (+123): the attempt ended because a switch on the UI screen forbids the request. */
     public static final String CODE_SWITCHED_OFF = "SwitchedOff";
 
+    /**
+     * Fork (白い熊, +161): the same, and the reason is that the file is a sister app — nothing is
+     * asked about it and nothing of it is sent. The report dialog shows this as a good state (a
+     * green check, "No virus scan needed"), not as the quiet "Not checked".
+     */
+    public static final String CODE_SISTER_APP = "SisterApp";
+
     private static class VtSwitchedOffException extends IOException {
+        @NonNull
+        final String code;
+
         VtSwitchedOffException(@NonNull String message) {
+            this(CODE_SWITCHED_OFF, message);
+        }
+
+        VtSwitchedOffException(@NonNull String code, @NonNull String message) {
             super(message);
+            this.code = code;
         }
     }
 
