@@ -25,7 +25,7 @@ actions**, readable **per-app backups**, a **remote-triggerable settings export*
 **battery-exemption toggle** and an **EMUI startup-manager hand-off** to the automation sister app,
 and the **AM Debug** toolset unlocked in a normal release build.
 
-**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+159`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
+**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+160`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
 
 <sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **121**.</sub>
 
@@ -584,6 +584,10 @@ same question twice, and still stops for a signature mismatch or a data-losing d
 Four switches decide what may leave the phone: look up on VirusTotal, look up while roaming, upload
 to VirusTotal, upload while roaming — the two roaming ones off by default. A request a switch
 forbids is shown as *Not checked* with its reason, and a roaming one waits and retries.
+
+A 白い熊 sister app stays off VirusTotal altogether: by default it is neither looked up nor
+uploaded, with a switch for each. A file that only claims to be an installed sister app — signed
+with another certificate — is checked like any other.
 
 ## 🏪 Per-app install source — restore a banking app that refuses to run
 

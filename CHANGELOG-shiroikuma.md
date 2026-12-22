@@ -17,6 +17,21 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+160 — 2026-12-22
+
+### 白い熊 応用管理
+
+- **Sister apps stay off VirusTotal.** A 白い熊 sister app is no longer looked up on VirusTotal
+  nor uploaded to it when it is vetted before an install: the report says “Not checked” with the
+  reason, and the install button stays. Two switches on the 白い熊 応用管理 UI page, section
+  “VirusTotal” — “Look up sister apps” and “Upload sister apps” — turn either back on; both are
+  off by default. A file that claims to be an installed sister app but is signed with another
+  certificate is not believed and is checked like any other.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+159 — 2026-12-15
 
 ### 白い熊 応用管理
