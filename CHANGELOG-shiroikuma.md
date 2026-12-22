@@ -17,6 +17,23 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+161 — 2026-12-22
+
+### 白い熊 応用管理
+
+- **A sister app needs no virus scan — and the report says so.** Vetting a 白い熊 sister app now
+  ends in a green check, “No virus scan needed”, with the reason and where to change it, instead
+  of the grey question mark “Not checked” that read like a problem. The pointless “Retry” is gone
+  from that state; the install button stays.
+- **No more “Queued — Starting…” for a scan that will not run.** When the switches keep a file
+  off VirusTotal altogether — a sister app, or look-up and upload both switched off — the report
+  opens on its final state at once. Before, it showed the scan progress for about a second and
+  then dropped to “Not checked”.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+160 — 2026-12-22
 
 ### 白い熊 応用管理
