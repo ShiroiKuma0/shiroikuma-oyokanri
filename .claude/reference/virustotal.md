@@ -195,3 +195,18 @@ be renamed on one side** — they live in `scanner/vt/VtContract.java`.
   it returns without showing. **A prompt the user asks for always opens** — the *Set up VirusTotal* pill, the
   history's retry and Settings go through `prompt(...)`, which has no box and ignores the flag — and saving a key
   clears the flag. The scan attempt still parks `pending_key`; only the pop-up is silenced.
+- **Sister apps stay off VirusTotal by default (白い熊, 2026-12-22).** Two more switches in the UI
+  screen's VirusTotal section, both **off**: *Look up sister apps* and *Upload sister apps*
+  (`Prefs.VirusTotal.sisterLookupEnabled/sisterUploadEnabled`). They **narrow** the general ones:
+  `VtScanService.lookupOn(file)`/`uploadOn(file)` = general switch AND (twin on OR not a sister
+  app) — every gate of +123 goes through these two, never `Prefs` directly. Held back by a twin,
+  the attempt ends `CODE_SWITCHED_OFF` with `vt_sister_switched_off`/`vt_sister_not_known_upload_off`
+  (the quiet *Not checked* state; Install stays). **What a sister app is: `VtSisterFile.isSister`** —
+  the archive's package is in `AppDataContract.everSisterPackages`, or the archive's own manifest
+  declares the contract (the not-yet-installed case). **LANDMINE — the exemption must not become a
+  way round the check:** name and meta-data can be claimed by anybody, so when the package is
+  installed the file must carry the installed app's signing certificate
+  (`PackageUtils.isSignatureDifferent`), else it is a stranger and is checked; anything unreadable
+  (a `content://` source, a parse failure) reads as not-a-sister. A file whose package is **not
+  installed** has nothing to be held against and is believed. The answer is cached per file id for
+  the life of the service (`mSisterByFile`), and the file is opened only while a twin is off.

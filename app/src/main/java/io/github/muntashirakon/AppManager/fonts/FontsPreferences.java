@@ -487,6 +487,13 @@ public class FontsPreferences extends Fragment {
         vtContent.addView(uploadRoaming);
         vtContent.addView(autoUpload);
         vtContent.addView(wifiOnly);
+        // Fork (白い熊, 2026-12-22): sister apps — neither looked up nor uploaded unless asked for.
+        vtContent.addView(buildVtSwitchRow(R.string.vt_sister_lookup_title, R.string.vt_sister_lookup_desc,
+                io.github.muntashirakon.AppManager.settings.Prefs.VirusTotal.sisterLookupEnabled(),
+                io.github.muntashirakon.AppManager.settings.Prefs.VirusTotal::setSisterLookupEnabled));
+        vtContent.addView(buildVtSwitchRow(R.string.vt_sister_upload_title, R.string.vt_sister_upload_desc,
+                io.github.muntashirakon.AppManager.settings.Prefs.VirusTotal.sisterUploadEnabled(),
+                io.github.muntashirakon.AppManager.settings.Prefs.VirusTotal::setSisterUploadEnabled));
         setRowEnabled(lookupRoaming, io.github.muntashirakon.AppManager.settings.Prefs.VirusTotal.lookupEnabled());
         boolean uploads = io.github.muntashirakon.AppManager.settings.Prefs.VirusTotal.uploadEnabled();
         setRowEnabled(uploadRoaming, uploads);

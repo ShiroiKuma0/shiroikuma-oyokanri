@@ -3452,6 +3452,13 @@
     <string name="vt_switched_off">Looking up on VirusTotal is switched off (白い熊 応用管理 UI → VirusTotal).</string>
     <string name="vt_not_known_upload_off">VirusTotal does not know this file, and uploading is switched off (白い熊 応用管理 UI → VirusTotal).</string>
     <string name="vt_state_not_checked">Not checked</string>
+    <!-- Fork (2026-12-22): sister apps stay off VirusTotal unless asked for -->
+    <string name="vt_sister_lookup_title">Look up sister apps</string>
+    <string name="vt_sister_lookup_desc">Off: a 白い熊 sister app is not asked about on VirusTotal, not even by its hash.</string>
+    <string name="vt_sister_upload_title">Upload sister apps</string>
+    <string name="vt_sister_upload_desc">Off: the file of a 白い熊 sister app never leaves the phone.</string>
+    <string name="vt_sister_switched_off">A sister app — looking up sister apps on VirusTotal is switched off (白い熊 応用管理 UI → VirusTotal).</string>
+    <string name="vt_sister_not_known_upload_off">A sister app — VirusTotal does not know this file, and uploading sister apps is switched off (白い熊 応用管理 UI → VirusTotal).</string>
 
     <!-- Fork (+123): the UI screen — settings pill, maintenance, and the theme's colour roles.
          NEVER rename a *_group string: its name is the section's stored id. -->

@@ -285,7 +285,7 @@ public class VtScanService extends Service {
             if (VtScanAttempt.STATUS_ANALYSING.equals(attempt.status) && analysisId != null) {
                 report = pollAnalysis(virusTotal, file.sha256, analysisId, attempt.id, progress);
             } else if (VtScanAttempt.TYPE_RESCAN.equals(attempt.type)) {
-                requireLookupAllowed();
+                requireLookupAllowed(file);
                 repository.setAttemptStatus(attempt.id, VtScanAttempt.STATUS_ANALYSING);
                 progress.update(getString(R.string.vt_checking));
                 VirusTotal.ResponseV3<String> response = virusTotal.requestRescan(file.sha256);
@@ -298,12 +298,13 @@ public class VtScanService extends Service {
                 uploaded = true;
                 VtScanAttempt updated = repository.getAttempt(attempt.id);
                 analysisId = updated == null ? null : updated.analysisId;
-            } else if (VtScanAttempt.TYPE_LOOKUP.equals(attempt.type) && !Prefs.VirusTotal.lookupEnabled()) {
+            } else if (VtScanAttempt.TYPE_LOOKUP.equals(attempt.type) && !lookupOn(file)) {
                 // Fork (白い熊, +123): "Look up on VirusTotal" is off — the hash is not asked about.
                 // With uploading on, the file goes the way of an unknown one (asked about first
                 // when uploads are not automatic); with both off nothing contacts VirusTotal.
-                if (!Prefs.VirusTotal.uploadEnabled()) {
-                    throw new VtSwitchedOffException(getString(R.string.vt_switched_off));
+                if (!uploadOn(file)) {
+                    throw new VtSwitchedOffException(getString(sisterHeldBack(file, true)
+                            ? R.string.vt_sister_switched_off : R.string.vt_switched_off));
                 }
                 if (Prefs.VirusTotal.promptBeforeUpload()) {
                     repository.parkAttempt(attempt.id, VtScanAttempt.STATUS_PENDING_CONSENT, 0);
@@ -315,7 +316,7 @@ public class VtScanService extends Service {
                 VtScanAttempt updated = repository.getAttempt(attempt.id);
                 analysisId = updated == null ? null : updated.analysisId;
             } else {
-                requireLookupAllowed();
+                requireLookupAllowed(file);
                 repository.setAttemptStatus(attempt.id, VtScanAttempt.STATUS_LOOKING_UP);
                 progress.update(getString(R.string.vt_checking));
                 VirusTotal.ResponseV3<VtFileReport> response = virusTotal.fetchFileReport(file.sha256);
@@ -330,10 +331,11 @@ public class VtScanService extends Service {
                     report = pollReport(virusTotal, file.sha256, attempt.id, progress, MAX_ANALYSIS_POLLS, false);
                 } else if (VtScanAttempt.TYPE_LOOKUP.equals(attempt.type)
                         && response.error != null && "NotFoundError".equals(response.error.code)
-                        && !Prefs.VirusTotal.uploadEnabled()) {
+                        && !uploadOn(file)) {
                     // Fork (白い熊, +123): unknown to VirusTotal and "Upload to VirusTotal" is off —
                     // the file stays on the phone and nobody is asked. Said plainly, not as a fault.
-                    throw new VtSwitchedOffException(getString(R.string.vt_not_known_upload_off));
+                    throw new VtSwitchedOffException(getString(sisterHeldBack(file, false)
+                            ? R.string.vt_sister_not_known_upload_off : R.string.vt_not_known_upload_off));
                 } else if (VtScanAttempt.TYPE_LOOKUP.equals(attempt.type)
                         && response.error != null && "NotFoundError".equals(response.error.code)
                         && Prefs.VirusTotal.promptBeforeUpload()) {
@@ -417,8 +419,10 @@ public class VtScanService extends Service {
             throw new VtTooLargeException("File is larger than 650 MB.");
         }
         // Fork (白い熊, +123): "Upload to VirusTotal" off stops every upload, an approved one too.
-        if (!Prefs.VirusTotal.uploadEnabled()) {
-            throw new VtSwitchedOffException(getString(R.string.vt_not_known_upload_off));
+        // Fork (2026-12-22): and a sister app's file leaves the phone only when asked for.
+        if (!uploadOn(file)) {
+            throw new VtSwitchedOffException(getString(sisterHeldBack(file, false)
+                    ? R.string.vt_sister_not_known_upload_off : R.string.vt_not_known_upload_off));
         }
         if (!Prefs.VirusTotal.uploadWhileRoaming() && isRoaming()) {
             throw new VtDeferException(getString(R.string.vt_waiting_roaming_upload),
@@ -503,10 +507,47 @@ public class VtScanService extends Service {
         throw new IOException(getString(R.string.vt_error_analysis_timeout));
     }
 
+    // Fork (白い熊, 2026-12-22): sister apps have switches of their own, off by default. A sister
+    // app is asked about / uploaded only when the general switch AND its sister twin are on.
+    // The file is opened to find out only while one of the twins is off (the default).
+    private final Map<Long, Boolean> mSisterByFile = new ConcurrentHashMap<>();
+
+    private boolean lookupOn(@NonNull VtFile file) {
+        return Prefs.VirusTotal.lookupEnabled()
+                && (Prefs.VirusTotal.sisterLookupEnabled() || !isSister(file));
+    }
+
+    private boolean uploadOn(@NonNull VtFile file) {
+        return Prefs.VirusTotal.uploadEnabled()
+                && (Prefs.VirusTotal.sisterUploadEnabled() || !isSister(file));
+    }
+
+    /** Whether it is the sister switches, not the general ones, that keep this file back. */
+    private boolean sisterHeldBack(@NonNull VtFile file, boolean lookup) {
+        boolean general = lookup ? Prefs.VirusTotal.lookupEnabled() : Prefs.VirusTotal.uploadEnabled();
+        boolean twin = lookup ? Prefs.VirusTotal.sisterLookupEnabled() : Prefs.VirusTotal.sisterUploadEnabled();
+        return general && !twin && isSister(file);
+    }
+
+    private boolean isSister(@NonNull VtFile file) {
+        Boolean known = mSisterByFile.get(file.id);
+        if (known != null) return known;
+        boolean sister;
+        try {
+            sister = VtSisterFile.isSister(this, requireRepository().resolveSource(file.id));
+        } catch (Throwable t) {
+            // No readable source: nothing proves a sister app, so the file is checked.
+            sister = false;
+        }
+        mSisterByFile.put(file.id, sister);
+        return sister;
+    }
+
     /** Fork (白い熊, +123): a look-up (or a rescan request) may go out now, or says why not. */
-    private void requireLookupAllowed() throws IOException {
-        if (!Prefs.VirusTotal.lookupEnabled()) {
-            throw new VtSwitchedOffException(getString(R.string.vt_switched_off));
+    private void requireLookupAllowed(@NonNull VtFile file) throws IOException {
+        if (!lookupOn(file)) {
+            throw new VtSwitchedOffException(getString(sisterHeldBack(file, true)
+                    ? R.string.vt_sister_switched_off : R.string.vt_switched_off));
         }
         if (!Prefs.VirusTotal.lookupWhileRoaming() && isRoaming()) {
             throw new VtDeferException(getString(R.string.vt_waiting_roaming_lookup),

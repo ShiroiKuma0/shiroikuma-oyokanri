@@ -1110,6 +1110,25 @@ public final class Prefs {
             AppPref.set(AppPref.PrefKey.PREF_VIRUS_TOTAL_UPLOAD_ROAMING_BOOL, enabled);
         }
 
+        // Fork (白い熊, 2026-12-22): the same two questions for a sister app, both off by default.
+        // They narrow the general switches: a sister app is contacted about only when both the
+        // general switch and its sister twin are on.
+        public static boolean sisterLookupEnabled() {
+            return AppPref.getBoolean(AppPref.PrefKey.PREF_VIRUS_TOTAL_SISTER_LOOKUP_BOOL);
+        }
+
+        public static void setSisterLookupEnabled(boolean enabled) {
+            AppPref.set(AppPref.PrefKey.PREF_VIRUS_TOTAL_SISTER_LOOKUP_BOOL, enabled);
+        }
+
+        public static boolean sisterUploadEnabled() {
+            return AppPref.getBoolean(AppPref.PrefKey.PREF_VIRUS_TOTAL_SISTER_UPLOAD_BOOL);
+        }
+
+        public static void setSisterUploadEnabled(boolean enabled) {
+            AppPref.set(AppPref.PrefKey.PREF_VIRUS_TOTAL_SISTER_UPLOAD_BOOL, enabled);
+        }
+
         // Fork (白い熊, +136): a phone that is meant to stay without a key stops being asked.
         public static boolean keyPromptSuppressed() {
             return AppPref.getBoolean(AppPref.PrefKey.PREF_VIRUS_TOTAL_KEY_PROMPT_SUPPRESSED_BOOL);

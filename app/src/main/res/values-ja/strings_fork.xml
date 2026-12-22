@@ -1491,6 +1491,12 @@
     <string name="vt_switched_off">VirusTotal での照会はオフになっています（白い熊 応用管理 UI → VirusTotal）。</string>
     <string name="vt_not_known_upload_off">VirusTotal はこのファイルを知らず、アップロードはオフになっています（白い熊 応用管理 UI → VirusTotal）。</string>
     <string name="vt_state_not_checked">未確認</string>
+    <string name="vt_sister_lookup_title">仲間のアプリを照会</string>
+    <string name="vt_sister_lookup_desc">オフ: 白い熊の仲間のアプリについては、ハッシュ値でも VirusTotal に問い合わせません。</string>
+    <string name="vt_sister_upload_title">仲間のアプリをアップロード</string>
+    <string name="vt_sister_upload_desc">オフ: 白い熊の仲間のアプリのファイルが端末の外に出ることはありません。</string>
+    <string name="vt_sister_switched_off">仲間のアプリです — 仲間のアプリの VirusTotal での照会はオフになっています（白い熊 応用管理 UI → VirusTotal）。</string>
+    <string name="vt_sister_not_known_upload_off">仲間のアプリです — VirusTotal はこのファイルを知らず、仲間のアプリのアップロードはオフになっています（白い熊 応用管理 UI → VirusTotal）。</string>
     <string name="ui_app_settings">アプリの設定</string>
     <string name="ui_app_settings_desc">見た目以外のすべて: 動作モード、バックアップ、規則、インストーラー、プライバシー。</string>
     <string name="ui_maintenance_group">保守</string>
