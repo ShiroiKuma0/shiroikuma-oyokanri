@@ -17,6 +17,22 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+163 — 2026-12-23
+
+### 白い熊 応用管理
+
+- **Every installed 白い熊 app counts as a sister app when it is updated.** Vetting recognised only
+  the apps that support the data export/import; an update of one that does not — 白い熊 文字 —
+  was looked up on VirusTotal and offered for upload. An update of any installed `shiroikuma.*`
+  app signed with the same certificate now needs no scan. A first install of an app without that
+  support is still checked.
+- **The vetting dialog no longer stays empty after a fresh start of 応用管理.** The sister-app
+  question waited for the app-list scan to finish, and until then the dialog showed only its frame.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+161 — 2026-12-22
 
 ### 白い熊 応用管理
