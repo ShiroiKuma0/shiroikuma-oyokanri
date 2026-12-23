@@ -226,3 +226,19 @@ be renamed on one side** — they live in `scanner/vt/VtContract.java`.
   `vt_state_sister_hint`, not the stored message) with **no Retry** (it would end in the same
   state; reopening the file makes a fresh attempt after a switch change). `appendAttempt` puts the
   error code into the render signature.
+- **+162 — a sister app without the data contract counts too (白い熊, 2026-12-23).** 白い熊 文字
+  0.1.1+000 was looked up and offered for upload: it declares no `shiroikuma.automation.*`
+  meta-data, which was the only thing `VtSisterFile.isSister` went by. A package named
+  `shiroikuma.*` now counts as well, **only when it is installed and the certificate matches** —
+  a first install of a contract-less sister app is still checked, because the name alone can be
+  claimed by anybody and the sister apps have separate signing keys (no common certificate to
+  hold it against). `AppDataContract.everSisterPackages` is unchanged: it answers for backups
+  and the Sister apps lens, where the contract is the right question.
+- **+163 — the report dialog stood empty right after an app start (白い熊, 2026-12-23).** Since +161
+  `mayRun` asks `VtSisterFile.isSister` BEFORE the first state is published, and for an archive
+  without contract meta-data that called `AppDataContract.everSisterPackages` →
+  `AppDb.getAllBackups()` → `sLock`, which the first-load `updateApplications` holds while it
+  measures every app. Seen 20 s after +162 was installed (an update restarts the app, so vetting
+  the next APK straight away always meets it). `isSister` now asks the package manager about the
+  one package and, only when it is not installed, `getAllBackupsNoLock(pkg)`. **Nothing on the
+  path to the dialog's first state may take `sLock`.** Diagnosed from the code, not from a trace.
