@@ -242,3 +242,16 @@ be renamed on one side** — they live in `scanner/vt/VtContract.java`.
   the next APK straight away always meets it). `isSister` now asks the package manager about the
   one package and, only when it is not installed, `getAllBackupsNoLock(pkg)`. **Nothing on the
   path to the dialog's first state may take `sLock`.** Diagnosed from the code, not from a trace.
+- **+164 — the dialog says “Reading the file…” before it hashes (白い熊, 2026-12-23).** A 210 MB APK
+  (白い熊 走査) stood as an empty frame for about five seconds: `resolve()` published nothing until
+  `observePath` had hashed the file (five digests, three of them stored), `isSister` had read the
+  signing certificates (the platform verifies the signature — a second pass over the file) and
+  `resolveSourceFacts` had parsed the archive again. Now: `beginScan` calls `publishReading`
+  first (a `State` with `reading = true` and a stand-in `VtFile` that has **no id and no hash** —
+  anything that renders a state must return early on `reading`), then parses the archive ONCE
+  through `VtSisterFile.archiveOf` (a one-entry cache keyed by path, length and modification
+  time; signing certificates only when `VtScanService.sisterCheckWanted`) and republishes with
+  the app card; `observePath` computes MD5, SHA-1 and SHA-256 only
+  (`DigestUtils.getDigests(path, algorithms…)`). A failure while reading is shown in the dialog
+  (`State.readError`) instead of a toast over an empty frame. Diagnosed from the code; the
+  timings were not measured on the phone.

@@ -154,10 +154,21 @@ public class DigestUtils {
     @WorkerThread
     @NonNull
     public static Pair<String, String>[] getDigests(@NonNull Path file) throws IOException {
+        return getDigests(file, MD5, SHA_1, SHA_256, SHA_384, SHA_512);
+    }
+
+    /**
+     * Fork (白い熊, +164): the named digests only, in the order given, in one pass over the file.
+     * VirusTotal identifies a file by MD5, SHA-1 and SHA-256; computing SHA-384 and SHA-512 beside
+     * them doubled the time a 210 MB APK took before its report dialog showed anything.
+     */
+    @WorkerThread
+    @NonNull
+    public static Pair<String, String>[] getDigests(@NonNull Path file, @NonNull @Algorithm String... algorithms)
+            throws IOException {
         if (!file.isFile()) {
             throw new IOException(file + " is not a file.");
         }
-        @Algorithm String[] algorithms = new String[]{MD5, SHA_1, SHA_256, SHA_384, SHA_512};
         MessageDigest[] messageDigests = new MessageDigest[algorithms.length];
         @SuppressWarnings("unchecked")
         Pair<String, String>[] digests = new Pair[algorithms.length];

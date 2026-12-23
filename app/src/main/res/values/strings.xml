@@ -3460,6 +3460,9 @@
     <string name="vt_sister_switched_off">A sister app — looking up sister apps on VirusTotal is switched off (白い熊 応用管理 UI → VirusTotal).</string>
     <!-- Fork (白い熊, +161): a sister app held off VirusTotal is a good state, not an open question -->
     <string name="vt_state_sister">No virus scan needed</string>
+    <!-- Fork (+164): shown while the file's checksums are computed, before anything else is known. -->
+    <string name="vt_state_reading">Reading the file…</string>
+    <string name="vt_state_reading_hint">Its checksums are being computed. A large file takes a few seconds.</string>
     <string name="vt_state_sister_hint">A 白い熊 sister app, built by you — nothing about it is sent to VirusTotal. To have sister apps checked as well: 白い熊 応用管理 UI → VirusTotal.</string>
     <string name="vt_sister_not_known_upload_off">A sister app — VirusTotal does not know this file, and uploading sister apps is switched off (白い熊 応用管理 UI → VirusTotal).</string>
 

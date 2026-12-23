@@ -551,6 +551,16 @@ public class VtScanService extends Service {
     }
 
     /**
+     * Fork (白い熊, +164): whether {@link #heldBack} will ask if the file is a sister app — so that
+     * the report dialog can read the signing certificates in its one parse of the archive, and
+     * leave them out (they cost a pass over the whole file) when nobody will ask.
+     */
+    static boolean sisterCheckWanted(boolean rescan) {
+        return (Prefs.VirusTotal.lookupEnabled() && !Prefs.VirusTotal.sisterLookupEnabled())
+                || (!rescan && Prefs.VirusTotal.uploadEnabled() && !Prefs.VirusTotal.sisterUploadEnabled());
+    }
+
+    /**
      * Fork (白い熊, +161): the switches' verdict BEFORE an attempt is handed to the service. The
      * service reaches the same verdict, but only after it has started and opened the archive —
      * about a second in which the report dialog announced a scan ("Queued — Starting…") that was
@@ -570,7 +580,7 @@ public class VtScanService extends Service {
         boolean uploadTwin = Prefs.VirusTotal.sisterUploadEnabled();
         boolean sister = false;
         // As in the service: the file is opened only while a twin that matters is off.
-        if (source != null && ((lookupGeneral && !lookupTwin) || (!rescan && uploadGeneral && !uploadTwin))) {
+        if (source != null && sisterCheckWanted(rescan)) {
             sister = VtSisterFile.isSister(context, source);
         }
         boolean lookup = lookupGeneral && (lookupTwin || !sister);

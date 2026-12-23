@@ -252,7 +252,8 @@ public class VtReportActivity extends BaseActivity {
                 .append(f.localAnalysisJson == null ? 0 : f.localAnalysisJson.length()).append('|')
                 .append(f.displayName).append('|').append(s.realPathString).append('|')
                 .append(s.packageName).append('|').append(mShowAllEngines).append('|').append(mPage).append('|')
-                .append(s.app == null ? "-" : s.app.kind + ":" + s.app.installedVersionName).append('|');
+                .append(s.app == null ? "-" : s.app.kind + ":" + s.app.installedVersionName).append('|')
+                .append(s.reading).append('|').append(s.readError).append('|');
         appendAttempt(sb, s.active);
         appendAttempt(sb, s.last);
         if (s.bundle) {
@@ -295,6 +296,19 @@ public class VtReportActivity extends BaseActivity {
         mContent.removeAllViews();
 
         mActions.removeAllViews();
+        if (state.reading) {
+            // Fork (白い熊, +164): the checksums of a large file take seconds (a 210 MB APK stood
+            // as an empty frame for five). What the file is can be said at once.
+            addAppCard(state);
+            if (state.readError != null) {
+                addStateHero(danger(), "!", getString(R.string.vt_state_failed), state.readError);
+            } else {
+                addStateHero(accent(), "…", getString(R.string.vt_state_reading),
+                        getString(R.string.vt_state_reading_hint));
+            }
+            setActions(getString(R.string.cancel), v -> finish());
+            return;
+        }
         VtScanAttempt active = state.active;
         boolean running = isRunning(active);
         // What the file IS comes first, in every state: whether this is an update, the version
@@ -1773,6 +1787,15 @@ public class VtReportActivity extends BaseActivity {
             public String versionName;
             @Nullable
             public AppFacts app;
+            /**
+             * Fork (白い熊, +164): the file is still being read — {@link #file} is a stand-in
+             * holding only its name and size, with no id and no hash. Published before the
+             * checksums are computed, so the dialog is never an empty frame.
+             */
+            public boolean reading;
+            /** Set with {@link #reading}: reading the file failed, and why. */
+            @Nullable
+            public String readError;
             // Item 3: bundle container view.
             public boolean bundle;
             public boolean bundleScanning;
@@ -1831,6 +1854,9 @@ public class VtReportActivity extends BaseActivity {
         private volatile String mVersionName;
         @Nullable
         private volatile AppFacts mApp;
+        /** Fork (+164): the "still reading" state on show, if any — see {@link #publishReading}. */
+        @Nullable
+        private volatile State mReading;
 
         public VtReportViewModel(@NonNull Application application) {
             super(application);
@@ -1858,6 +1884,7 @@ public class VtReportActivity extends BaseActivity {
         @WorkerThread
         private void resolve(long fileId, long attemptId, @Nullable String sha, @Nullable String action,
                              @Nullable Uri dataUri, @Nullable String realPath, @Nullable String type) {
+            mReading = null;
             try {
                 long resolvedId = fileId;
                 if (attemptId > 0) {
@@ -1876,7 +1903,7 @@ public class VtReportActivity extends BaseActivity {
                     resolvedId = beginScan(dataUri, realPath, type);
                 }
                 if (resolvedId == 0) {
-                    mErrorLiveData.postValue(getApplication().getString(R.string.vt_report_unavailable));
+                    readFailed(getApplication().getString(R.string.vt_report_unavailable));
                     return;
                 }
                 mFileId = resolvedId;
@@ -1886,8 +1913,46 @@ public class VtReportActivity extends BaseActivity {
                 loadOnce();
             } catch (Throwable e) {
                 e.printStackTrace();
-                mErrorLiveData.postValue(e.getMessage());
+                readFailed(e.getMessage());
             }
+        }
+
+        /**
+         * Fork (白い熊, +164): the first thing the dialog shows for a file that has to be read —
+         * its name, and its app card once the archive is parsed — while the checksums are still
+         * being computed. Nothing polls yet, so this state stands until the real one replaces it.
+         */
+        @WorkerThread
+        private void publishReading(@Nullable String displayName, long sizeBytes, @Nullable AppFacts app) {
+            // A second request in the same dialog: the poll of the previous file must not
+            // paint over this state while the new file is being read.
+            mFileId = 0;
+            VtFile standIn = new VtFile();
+            standIn.displayName = displayName != null ? displayName : "";
+            standIn.sizeBytes = sizeBytes;
+            State state = new State();
+            state.file = standIn;
+            state.app = app;
+            state.reading = true;
+            mReading = state;
+            mStateLiveData.postValue(state);
+        }
+
+        /** The failure is said in the dialog when it already shows the file, else as a toast. */
+        @WorkerThread
+        private void readFailed(@Nullable String message) {
+            State reading = mReading;
+            if (reading == null) {
+                mErrorLiveData.postValue(message);
+                return;
+            }
+            State state = new State();
+            state.file = reading.file;
+            state.app = reading.app;
+            state.reading = true;
+            state.readError = message != null && !message.trim().isEmpty() ? message
+                    : getApplication().getString(R.string.vt_state_failed_no_reason);
+            mStateLiveData.postValue(state);
         }
 
         @WorkerThread
@@ -1904,9 +1969,27 @@ public class VtReportActivity extends BaseActivity {
                     displayName = candidate.getName();
                 }
             }
+            // Fork (白い熊, +164): say what is being read before reading it.
+            if (path != null) {
+                publishReading(displayName, path.length(), null);
+            } else if (dataUri != null) {
+                publishReading(null, 0, null);
+            }
             // Item 3: a .apks/.xapk/.apkm bundle is unpacked and its code-bearing parts scanned.
             if (path != null && VtBundle.isBundle(displayName, type)) {
                 return VtBundle.scan(getApplication(), mRepository, path, displayName, type);
+            }
+            if (path != null) {
+                // The one parse of the archive: with the signing certificates only when the
+                // sister check below will ask for them. The app card is shown from it at once.
+                try {
+                    String apk = absolutePathOf(path);
+                    PackageInfo info = apk == null ? null : VtSisterFile.archiveOf(getApplication(), apk,
+                            VtScanService.sisterCheckWanted(false));
+                    if (info != null) publishReading(displayName, path.length(), readAppFacts(info, apk));
+                } catch (Throwable ignored) {
+                    // Not an APK, or unreadable: the name alone stands.
+                }
             }
             VtScanRepository.ObservedFile observed;
             if (path != null) {
@@ -1953,9 +2036,10 @@ public class VtReportActivity extends BaseActivity {
                 Path path = mRepository.resolveSource(mFileId);
                 mRealPath = path;
                 mRealPathString = absolutePathOf(path);
-                PackageInfo info = getApplication().getPackageManager()
-                        .getPackageArchiveInfo(mRealPathString != null ? mRealPathString
-                                : path.getUri().getPath(), 0);
+                // Fork (+164): the parse the sister check or the first frame already made.
+                String apk = mRealPathString != null ? mRealPathString : path.getUri().getPath();
+                PackageInfo info = apk == null ? null
+                        : VtSisterFile.archiveOf(getApplication(), apk, false);
                 if (info != null) {
                     mPackageName = info.packageName;
                     mVersionName = info.versionName;

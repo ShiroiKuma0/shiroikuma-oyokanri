@@ -8,7 +8,10 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
+
+import java.io.File;
 
 import io.github.muntashirakon.AppManager.appdata.AppDataContract;
 import io.github.muntashirakon.AppManager.db.entity.Backup;
@@ -43,6 +46,47 @@ final class VtSisterFile {
     private VtSisterFile() {
     }
 
+    // Fork (白い熊, +164): the last archive parsed, so that the sister check, the report dialog's
+    // app card and the scan service read one file once. Reading the signing certificates makes
+    // the platform verify the signature, which is a pass over the whole file — on a 210 MB APK
+    // that was done once for the check and the archive parsed again for the card.
+    @Nullable
+    private static String sParsedApk;
+    private static long sParsedLength;
+    private static long sParsedModified;
+    private static boolean sParsedSigners;
+    @Nullable
+    private static PackageInfo sParsed;
+
+    /**
+     * The archive's {@link PackageInfo} with its meta-data, and with its signing certificates
+     * when {@code withSigners} — from the last parse when that was this very file (path, length
+     * and modification time) and holds what is asked for. {@code null} when it cannot be parsed;
+     * a failure is not remembered.
+     */
+    @WorkerThread
+    @Nullable
+    static synchronized PackageInfo archiveOf(@NonNull Context context, @NonNull String apk,
+                                              boolean withSigners) {
+        File file = new File(apk);
+        long length = file.length();
+        long modified = file.lastModified();
+        if (sParsed != null && apk.equals(sParsedApk) && length == sParsedLength
+                && modified == sParsedModified && (sParsedSigners || !withSigners)) {
+            return sParsed;
+        }
+        PackageInfo info = context.getPackageManager().getPackageArchiveInfo(apk,
+                PackageManager.GET_META_DATA | (withSigners ? PackageManager.GET_SIGNATURES
+                        | PackageManager.GET_SIGNING_CERTIFICATES : 0));
+        if (info == null) return null;
+        sParsedApk = apk;
+        sParsedLength = length;
+        sParsedModified = modified;
+        sParsedSigners = withSigners;
+        sParsed = info;
+        return info;
+    }
+
     @WorkerThread
     static boolean isSister(@NonNull Context context, @NonNull Path path) {
         try {
@@ -50,8 +94,7 @@ final class VtSisterFile {
             if (!"file".equals(uri.getScheme()) || uri.getPath() == null) return false;
             String apk = uri.getPath();
             PackageManager pm = context.getPackageManager();
-            PackageInfo archive = pm.getPackageArchiveInfo(apk, PackageManager.GET_META_DATA
-                    | PackageManager.GET_SIGNATURES | PackageManager.GET_SIGNING_CERTIFICATES);
+            PackageInfo archive = archiveOf(context, apk, true);
             if (archive == null || archive.packageName == null || archive.applicationInfo == null) {
                 return false;
             }

@@ -145,7 +145,8 @@ public class VtScanRepository implements Closeable {
             throw new IOException("Not a readable file: " + path);
         }
         Pair<String, String>[] digests = precomputedDigests != null
-                ? precomputedDigests : DigestUtils.getDigests(path);
+                ? precomputedDigests
+                : DigestUtils.getDigests(path, DigestUtils.MD5, DigestUtils.SHA_1, DigestUtils.SHA_256);
         long now = System.currentTimeMillis();
         VtFile observedFile = new VtFile();
         observedFile.md5 = digests[0].second;
