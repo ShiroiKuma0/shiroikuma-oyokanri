@@ -17,6 +17,26 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+164 — 2026-12-23
+
+### 白い熊 応用管理
+
+- **The vetting dialog says what it is reading instead of standing empty.** A large APK — the
+  210 MB of 白い熊 走査 — left the dialog an empty frame for about five seconds while the file
+  was read. It now opens at once on “Reading the file…” with the file name, and shows the app’s
+  card — icon, version, update or new install — as soon as the archive is parsed.
+- **A large file is read faster before its verdict.** Only the three checksums VirusTotal
+  identifies a file by (MD5, SHA-1, SHA-256) are computed, where five were; and the archive is
+  parsed once for the sister-app question, the app card and the scan together, where it was
+  parsed up to three times. The signing certificates are read only when the sister-app question
+  is asked at all.
+- **A file that cannot be read says so in the dialog.** The reason stands in the dialog, where
+  there used to be a toast over an empty frame.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+163 — 2026-12-23
 
 ### 白い熊 応用管理
