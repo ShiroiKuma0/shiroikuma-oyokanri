@@ -62,6 +62,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -618,8 +619,129 @@ public final class PackageUtils {
                 .getString("com.android.stamp.source"));
     }
 
+    // Fork (白い熊, +165): an installed package may have the platform answer with a certificate it
+    // is NOT signed with. microG "-hw" does on the Mate XT: it declares a service for the action
+    // below, EMUI asks that service per caller, and an ordinary app is then handed Google's
+    // certificate for com.google.android.gms and com.android.vending (the shell uid is handed
+    // the real one). An update of microG over itself therefore read as "signed with a different
+    // signature", and "Yes" in that dialog uninstalls microG with its data. The platform's
+    // answer cannot be trusted for such a package under any uid we do not control, so the
+    // certificate is read from the installed base APK instead -- the file the platform itself
+    // verified at install time.
+    private static final String ACTION_HUAWEI_SIGNATURE_DIFF = "com.huawei.signature.diff";
+    // The same idea on a ROM with the microG signature-spoofing patch.
+    private static final String PERMISSION_FAKE_PACKAGE_SIGNATURE = "android.permission.FAKE_PACKAGE_SIGNATURE";
+    private static final String META_DATA_FAKE_SIGNATURE = "fake-signature";
+    private static final long SPOOFERS_TTL_MILLIS = 30_000;
+    @Nullable
+    private static volatile Set<String> sSpoofers;
+    private static volatile long sSpoofersReadAt;
+    // Verifying an APK reads all of it (about 95 MB for microG), so one answer per file state.
+    private static final Map<String, SignerInfo> sInstalledFileSigners = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Fork: whether the platform may answer for this installed package with a certificate other
+     * than the one it is signed with. Cheap: one cached service query, plus what the given
+     * {@link PackageInfo} happens to carry.
+     */
+    public static boolean maySpoofSignature(@NonNull PackageInfo packageInfo) {
+        if (packageInfo.packageName == null) {
+            return false;
+        }
+        if (packageInfo.requestedPermissions != null) {
+            for (String permission : packageInfo.requestedPermissions) {
+                if (PERMISSION_FAKE_PACKAGE_SIGNATURE.equals(permission)) {
+                    return true;
+                }
+            }
+        }
+        ApplicationInfo applicationInfo = packageInfo.applicationInfo;
+        if (applicationInfo != null && applicationInfo.metaData != null
+                && applicationInfo.metaData.containsKey(META_DATA_FAKE_SIGNATURE)) {
+            return true;
+        }
+        return getSignatureSpoofers().contains(packageInfo.packageName);
+    }
+
+    @NonNull
+    private static Set<String> getSignatureSpoofers() {
+        Set<String> spoofers = sSpoofers;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (spoofers != null && now - sSpoofersReadAt < SPOOFERS_TTL_MILLIS) {
+            return spoofers;
+        }
+        Set<String> found = new HashSet<>();
+        try {
+            // The flags of rule 5: a frozen microG still answers for itself once it is thawed.
+            List<android.content.pm.ResolveInfo> services = ContextUtils.getContext().getPackageManager()
+                    .queryIntentServices(new android.content.Intent(ACTION_HUAWEI_SIGNATURE_DIFF),
+                            PackageManager.MATCH_DISABLED_COMPONENTS
+                                    | PackageManager.MATCH_UNINSTALLED_PACKAGES);
+            for (android.content.pm.ResolveInfo service : services) {
+                if (service.serviceInfo != null && service.serviceInfo.packageName != null) {
+                    found.add(service.serviceInfo.packageName);
+                }
+            }
+        } catch (Throwable th) {
+            // Fails open: the comparison in isSignatureDifferent still asks the file.
+            Log.w(TAG, "getSignatureSpoofers: query failed", th);
+        }
+        sSpoofers = found;
+        sSpoofersReadAt = now;
+        return found;
+    }
+
+    /**
+     * Fork: the signer of an installed package as its base APK says, whatever the platform
+     * answers. {@code null} when there is no readable file (a package uninstalled with its data
+     * kept) or it cannot be verified -- the caller then keeps the platform's answer.
+     */
+    @WorkerThread
+    @Nullable
+    public static SignerInfo getInstalledFileSignerInfo(@NonNull PackageInfo packageInfo) {
+        ApplicationInfo applicationInfo = packageInfo.applicationInfo;
+        if (applicationInfo == null) {
+            return null;
+        }
+        String apkPath = applicationInfo.sourceDir != null ? applicationInfo.sourceDir
+                : applicationInfo.publicSourceDir;
+        if (apkPath == null) {
+            return null;
+        }
+        File apkFile = new File(apkPath);
+        if (!apkFile.isFile() || !apkFile.canRead()) {
+            return null;
+        }
+        String key = apkPath + '|' + apkFile.length() + '|' + apkFile.lastModified();
+        SignerInfo signerInfo = sInstalledFileSigners.get(key);
+        if (signerInfo != null) {
+            return signerInfo;
+        }
+        try {
+            signerInfo = getSignerInfo(apkFile);
+        } catch (Throwable th) {
+            Log.w(TAG, "getInstalledFileSignerInfo: could not verify %s", th, apkPath);
+            return null;
+        }
+        if (signerInfo == null || signerInfo.getCurrentSignerCerts() == null) {
+            return null;
+        }
+        if (sInstalledFileSigners.size() > 16) {
+            sInstalledFileSigners.clear();
+        }
+        sInstalledFileSigners.put(key, signerInfo);
+        return signerInfo;
+    }
+
     @Nullable
     public static SignerInfo getSignerInfo(@NonNull PackageInfo packageInfo, boolean isExternal) {
+        if (!isExternal && maySpoofSignature(packageInfo)) {
+            // Fork: see ACTION_HUAWEI_SIGNATURE_DIFF.
+            SignerInfo fromFile = getInstalledFileSignerInfo(packageInfo);
+            if (fromFile != null) {
+                return fromFile;
+            }
+        }
         if (!isExternal || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 SigningInfo signingInfo = packageInfo.signingInfo;
@@ -665,6 +787,23 @@ public final class PackageUtils {
     public static boolean isSignatureDifferent(@NonNull PackageInfo newPkgInfo, @NonNull PackageInfo oldPkgInfo) {
         SignerInfo newSignerInfo = getSignerInfo(newPkgInfo, true);
         SignerInfo oldSignerInfo = getSignerInfo(oldPkgInfo, false);
+        if (!isSignatureDifferent(newPkgInfo, oldPkgInfo, newSignerInfo, oldSignerInfo)) {
+            return false;
+        }
+        // Fork (白い熊, +165): "different" is the answer that offers to uninstall the app, so it is
+        // never given on the platform's word alone -- that word may be a spoofed certificate by
+        // a mechanism maySpoofSignature() does not know. The installed base APK decides; a
+        // genuinely different signer is different there too.
+        SignerInfo fromFile = getInstalledFileSignerInfo(oldPkgInfo);
+        if (fromFile == null || fromFile == oldSignerInfo) {
+            return true;
+        }
+        return isSignatureDifferent(newPkgInfo, oldPkgInfo, newSignerInfo, fromFile);
+    }
+
+    private static boolean isSignatureDifferent(@NonNull PackageInfo newPkgInfo, @NonNull PackageInfo oldPkgInfo,
+                                                @Nullable SignerInfo newSignerInfo,
+                                                @Nullable SignerInfo oldSignerInfo) {
         if (newSignerInfo == null && oldSignerInfo == null) {
             // No signers
             return false;

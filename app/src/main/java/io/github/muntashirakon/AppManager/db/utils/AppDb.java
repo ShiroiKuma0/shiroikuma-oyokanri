@@ -290,6 +290,18 @@ public class AppDb {
             packagesByUser.put(userId, packageInfoList);
         }
         if (ThreadUtils.isInterrupted()) return;
+        // Fork (白い熊, +165): a package that spoofs its signature has its certificate read from
+        // its base APK (PackageUtils.maySpoofSignature), which verifies the whole file -- seconds
+        // for microG. App.fromPackageInfo asks for it below, INSIDE sLock, so the answer is
+        // fetched here first; it is cached per file state and costs nothing for any other package.
+        for (List<PackageInfo> packageInfoList : packagesByUser.values()) {
+            for (PackageInfo packageInfo : packageInfoList) {
+                if (PackageUtils.maySpoofSignature(packageInfo)) {
+                    PackageUtils.getInstalledFileSignerInfo(packageInfo);
+                }
+            }
+        }
+        if (ThreadUtils.isInterrupted()) return;
         synchronized (sLock) {
             Map<String, Backup> backups = getBackups(false);
             List<App> oldApps = new ArrayList<>(mAppDao.getAll());

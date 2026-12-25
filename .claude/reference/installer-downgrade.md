@@ -1,4 +1,4 @@
-# Installer: downgrades, system-flagged apps, and the Android Auto test bench
+# Installer: downgrades, system-flagged apps, signature spoofing, and the Android Auto test bench
 
 What the platform on the Mate XT (EMUI, Android 12 base, `SDK_INT` 31) does with a downgrade, measured on
 2026-11-30 on the Master and on a second Mate XT, and what the installer does
@@ -36,6 +36,40 @@ about it since +140.
 - **Not done:** `RestoreOp` installs over the top and only logs the downgrade (`reportVersionChange`); it shows
   no such warning beforehand. Without root a backup holds no internal app data, so a restore after a full
   uninstall does not bring Android Auto's pairing back.
+
+## Signature spoofing: the platform's certificate is not always the real one (+165)
+
+- **Symptom** (白い熊, 2026-12-25, +164): microG 0.3.18 "-hw" → 0.3.19 "-hw" (`com.google.android.gms`,
+  `com.android.vending`) raised the "different signature" dialog, whose "Yes" uninstalls the app
+  with its data. The certificates were identical (SHA-256 `9bd06727…d14165`, O=NOGAPPS Project).
+- **Cause.** microG "-hw" declares a service for the action `com.huawei.signature.diff`
+  (`com.huawei.signature.diff.SignatureService`, in gms and vending — `cmd package query-services
+  -a com.huawei.signature.diff` lists both). EMUI asks it per caller (`querySignature(packageName,
+  suggested)`) whether to answer `getPackageInfo` with Google's certificate. **Measured:** the
+  shell uid gets the real certificate under both `GET_SIGNATURES` and `GET_SIGNING_CERTIFICATES`.
+  **Inferred, not observed:** our own uid gets Google's. The installer asked through
+  `application.getPackageManager()`.
+- **Fix, all in `PackageUtils`:**
+  - `maySpoofSignature(PackageInfo)` — the package answers the Huawei action (one
+    `queryIntentServices`, cached 30 s, with the rule-5 flags), or requests
+    `android.permission.FAKE_PACKAGE_SIGNATURE`, or carries `fake-signature` meta-data (the
+    microG patch on other ROMs; the last two only when the given `PackageInfo` carries them).
+  - `getInstalledFileSignerInfo(PackageInfo)` — apksig over `applicationInfo.sourceDir`, cached
+    per path + length + modification time. It verifies the whole file (seconds for the 95 MB of
+    microG): **worker thread only**. `null` when there is no readable file or no signer; the
+    caller keeps the platform's answer.
+  - `getSignerInfo(info, false)` returns the file's signer for a spoofer, so every reader (details,
+    `SignatureOption`, `ListExporter`, `ApkWhatsNewFinder`, `SsaidSettings`, `BackupOp`/`RestoreOp`
+    checksums, `App.fromPackageInfo`) sees the real one under any uid or mode.
+  - `isSignatureDifferent` never answers "different" on the platform's word: it asks the file
+    first, whatever `maySpoofSignature` says. Lineage is kept — `SignerInfo(ApkVerifier.Result)`
+    reads the rotation block. `VtSisterFile.isSister` goes through it too.
+- `AppDb.updateApplications` fetches the file signer of spoofers **before** `sLock`, because
+  `App.fromPackageInfo` (issuer, algorithm) asks for it inside the lock (rule 4).
+- **Not touched:** `AutomationCallers` (`hasSigningCertificate` on a sister app's pin — a sister
+  app does not spoof). A hidden (frozen) spoofer is still found by the service query only because
+  of `MATCH_UNINSTALLED_PACKAGES`; if it is not, the `isSignatureDifferent` re-check still holds.
+- **Not yet seen on the phone when written:** the 0.3.19 "-hw" APKs opened over 0.3.18 with +165.
 
 ## Android Auto 18.2: the blue frame, and the test bench
 
