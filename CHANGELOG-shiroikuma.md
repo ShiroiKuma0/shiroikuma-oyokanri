@@ -17,6 +17,24 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## 4.1.1+2026-11-03.19-47.gdc4154f4+165 — 2026-12-25
+
+### 白い熊 応用管理
+
+- **An app that spoofs its signature is no longer taken for a differently signed one (+165).**
+  Updating microG “-hw” over itself on the Mate XT ended in “signed with a different signature”,
+  with the offer to uninstall it first — which would have lost its data. microG there makes the
+  system answer an ordinary app with Google’s certificate in place of its own. The certificate of
+  such an app is now read from its installed APK, and no “different signature” warning is given
+  before the installed APK has been asked. A genuinely different signature is still reported.
+- **The same certificate everywhere.** App details, the signature filter, the exported app list,
+  “What’s new”, backups and the sister-app check of the virus scan all show and compare the
+  certificate the app is really signed with.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+164 — 2026-12-23
 
 ### 白い熊 応用管理
