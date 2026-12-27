@@ -21,8 +21,10 @@ public class ProcessEntry implements Parcelable {
     public long residentSetSize;
     public long sharedMemory;
     public int processGroupId;
-    public int majorPageFaults;
-    public int minorPageFaults;
+    // Fork: 64-bit, as the kernel counts them. As int, system_server's 2.28 thousand million minor
+    // faults after 28 days of uptime made the whole process list unreadable (2026-12-27).
+    public long majorPageFaults;
+    public long minorPageFaults;
     public int realTimePriority;
     public int schedulingPolicy;
     public int cpu;
@@ -51,8 +53,8 @@ public class ProcessEntry implements Parcelable {
         residentSetSize = in.readLong();
         sharedMemory = in.readLong();
         processGroupId = in.readInt();
-        majorPageFaults = in.readInt();
-        minorPageFaults = in.readInt();
+        majorPageFaults = in.readLong();
+        minorPageFaults = in.readLong();
         realTimePriority = in.readInt();
         schedulingPolicy = in.readInt();
         cpu = in.readInt();
@@ -98,8 +100,8 @@ public class ProcessEntry implements Parcelable {
         dest.writeLong(residentSetSize);
         dest.writeLong(sharedMemory);
         dest.writeInt(processGroupId);
-        dest.writeInt(majorPageFaults);
-        dest.writeInt(minorPageFaults);
+        dest.writeLong(majorPageFaults);
+        dest.writeLong(minorPageFaults);
         dest.writeInt(realTimePriority);
         dest.writeInt(schedulingPolicy);
         dest.writeInt(cpu);

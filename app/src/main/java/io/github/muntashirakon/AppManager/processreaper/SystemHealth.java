@@ -191,6 +191,15 @@ public final class SystemHealth {
         /** The sensor nearest to its throttling threshold, or null. */
         @Nullable
         public final CpuLoad.Sensor hottest;
+        /**
+         * Fork (白い熊, 2026-12-27): the median thermal status of the last 30 s and how many readings
+         * it rests on; -1 before the first. The verdict is judged on this, not on one reading.
+         */
+        public int thermalLasting = -1;
+        public int thermalSamples;
+        /** The casing sensor (type SKIN), or null: what the hand feels, and slow enough to trust. */
+        @Nullable
+        public CpuLoad.Sensor skin;
 
         Load(double busyCores, double selfCores, int cores, double windowSec, @Nullable CpuLoad.Policy capped,
              @Nullable CpuLoad.Policy throttled, int thermalStatus,

@@ -233,3 +233,36 @@ Fork replacement for the legacy "Running apps" screen, now **deleted** (`Running
   any non-ACT reading resets it. Measured 2026-12-13 20:25: system_server 17 % per-thread over 30 s,
   after showing 40–65 % during five installs and a cable plug-in — a burst, not a fault. Huawei
   has binder_calls_stats disabled (empty even with the global setting on).
+- **+166 — the list was empty because of one 32-bit field, and the heavy-load watch (白い熊,
+  2026-12-27).** (1) **LANDMINE — upstream’s `ProcessEntry` held the page-fault counters as `int`.**
+  After 28 days `system_server` had 2,277,440,842 minor faults; `Ps.newProcess` threw
+  `IllegalArgumentException: For input string`, the server’s `getRunningProcesses()` failed as a
+  whole, `ProcessParser.parse()` swallowed it and the monitor showed “No processes” while its tiles
+  (own `/proc/*/stat` read) worked. Now: `majorPageFaults`/`minorPageFaults` are `long` (parcelled
+  as long — **both ends are the same APK; a privileged server left running from the build before
+  must be restarted**), the tick and start-time fields are read with `getLong`, `Ps.loadProcesses`
+  catches per process, and `ProcessParser.getLastError()` → `ProcessMonitorViewModel.getListError()`
+  → the empty text reads `monitor_list_failed` with the reason. **An empty list with working tiles
+  = look at the `ProcessParser` ERROR lines in logcat** (they survive on EMUI). (2) **The thermal
+  status is not “the phone is hot”.** It follows the CPU clusters, which read 81–83 °C in a burst
+  and 32–42 °C seconds later while the casing stays at 32 °C (thresholds: clusters 55/65/75/80/85/95,
+  casing 37/40/43/46/48/53). The Heat tile and verdict are judged on the **30 s median** of the
+  status (`thermalLasting` in the view model → `Load.thermalLasting/thermalSamples`; under five
+  readings a raised status is only “watch”) and on the casing sensor (`Load.skin`, type 3: status
+  ≥ 3 = act, at its first threshold = watch); a status above the median shows as the note “brief
+  peak”. `dumpsys thermalservice` “Cached temperatures” are the values at the last callback, not
+  now — read “Current temperatures from HAL” only. (3) **`LoadWatch`** (singleton, ticked every
+  15 s by `ForkWatchService.mLoadTick`): one shell `grep '^cpu' /proc/stat` per tick; an episode
+  opens at ≥ 3.0 busy cores for 30 s, a CPU sensor ≥ 75 °C, or casing status ≥ 2; inside it `top`
+  (two iterations, 3 s; the last block is the measurement) and `top -H`, the app on top, once a
+  minute. Diagnostics kind **`load`** (`episode-start`/`sample`/`capture`/`proc`/`thread`/
+  `episode-end`, `key=value` — never rename a token). The notification (channel
+  `shiroikuma.loadwatch`, high) needs lasting load, two hot readings in a row or the casing, at most
+  once per episode and per 15 min; switch `load_warn` (default on) in `shiroikuma_diag`. Nothing
+  happens without the background watch. (4) **“Restart the phone soon”**: `FilterPool.maybeWarnRestart`
+  after every exact reading under `RESTART_ROOM` (100), once per restart and again after 24 h; with
+  the `filterpool` recording off the full count runs once a day while the watch is on (switch
+  `restart_warn`, default on). (5) Measured the same evening: the hall sensor’s 1 ms rate is
+  harmless (on-change, last event four hours old); the sensor path’s ~25 % of a core was
+  自由作業盤’s accelerometer listener at 5 ms (class `jr7`, registered with its standby screen).
+

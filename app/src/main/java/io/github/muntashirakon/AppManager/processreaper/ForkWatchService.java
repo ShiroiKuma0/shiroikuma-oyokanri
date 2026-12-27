@@ -49,6 +49,11 @@ public class ForkWatchService extends Service {
     private static final String CHANNEL_ALERT = "shiroikuma.forkwatch.alert";
     private static final int ID = 0x464F524B;
     private static final int ID_ALERT = ID + 1;
+    // Fork (白い熊, 2026-12-27): heavy load or heat (LoadWatch), and "restart soon" (FilterPool).
+    private static final String CHANNEL_LOAD = "shiroikuma.loadwatch";
+    static final String CHANNEL_RESTART = "shiroikuma.restart";
+    private static final int ID_LOAD = ID + 2;
+    static final int ID_RESTART = ID + 3;
 
     private HandlerThread mThread;
     private Handler mHandler;
@@ -83,6 +88,10 @@ public class ForkWatchService extends Service {
                         getString(R.string.monitor_watch_channel), NotificationManager.IMPORTANCE_LOW));
                 nm.createNotificationChannel(new NotificationChannel(CHANNEL_ALERT,
                         getString(R.string.monitor_watch_channel_alert), NotificationManager.IMPORTANCE_HIGH));
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL_LOAD,
+                        getString(R.string.load_watch_channel), NotificationManager.IMPORTANCE_HIGH));
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL_RESTART,
+                        getString(R.string.restart_soon_channel), NotificationManager.IMPORTANCE_HIGH));
             }
             ForegroundService.start(this, ID, ongoing(getString(R.string.monitor_watch_ok), false),
                     ForegroundService.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -95,6 +104,43 @@ public class ForkWatchService extends Service {
         mThread.start();
         mHandler = new Handler(mThread.getLooper());
         mHandler.postDelayed(mTick, 5_000L);
+        mHandler.postDelayed(mLoadTick, 20_000L);
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-27): the heavy-load watch, on a cadence of its own — a burst of six busy
+     * cores lasts a minute, which the one-minute tick above would miss or halve.
+     */
+    private final Runnable mLoadTick = new Runnable() {
+        @Override
+        public void run() {
+            long delay = 60_000L;  // both switches off: look again in a minute
+            try {
+                if (LoadWatch.wanted(ForkWatchService.this)) {
+                    delay = LoadWatch.TICK_MS;
+                    LoadWatch.Alert a = LoadWatch.get().tick(ForkWatchService.this);
+                    if (a != null) notifyLoad(a);
+                }
+            } catch (Throwable ignore) {
+            }
+            mHandler.postDelayed(this, delay);
+        }
+    };
+
+    private void notifyLoad(@NonNull LoadWatch.Alert a) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        String hms = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+        String text = a.text + " (" + hms + ")";
+        nm.notify(ID_LOAD, new NotificationCompat.Builder(this, CHANNEL_LOAD)
+                .setSmallIcon(R.drawable.ic_default_notification)
+                .setContentTitle(a.title)
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(openMonitor())
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .build());
     }
 
     @Override
@@ -173,6 +219,32 @@ public class ForkWatchService extends Service {
         } finally {
             mFixing = false;
         }
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-27): "Restart the phone soon" — from {@link FilterPool}, which may run
+     * without this service (Measure now in the monitor), hence static and with its own channel.
+     */
+    static void notifyRestart(@NonNull Context context, @NonNull String text) {
+        Context ctx = context.getApplicationContext();
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL_RESTART,
+                    ctx.getString(R.string.restart_soon_channel), NotificationManager.IMPORTANCE_HIGH));
+        }
+        Intent i = new Intent(ctx, FilterPoolActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent open = PendingIntent.getActivity(ctx, 3, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        nm.notify(ID_RESTART, new NotificationCompat.Builder(ctx, CHANNEL_RESTART)
+                .setSmallIcon(R.drawable.ic_default_notification)
+                .setContentTitle(ctx.getString(R.string.restart_soon_title))
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .build());
     }
 
     @NonNull

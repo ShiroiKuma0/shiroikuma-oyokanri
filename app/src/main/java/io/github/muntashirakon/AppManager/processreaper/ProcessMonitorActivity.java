@@ -59,7 +59,7 @@ public class ProcessMonitorActivity extends BaseActivity {
     // count is stored per orientation × fold state (see LayoutGeometry).
     private String mLayoutGeometry;
     private LinearProgressIndicator mProgress;
-    private View mEmpty;
+    private android.widget.TextView mEmpty;
     private android.widget.LinearLayout mHealth;
     private com.google.android.material.card.MaterialCardView mHealthCard;
     // Fork (白い熊, 2026-11-15): the process-start watch — its latest reading, the health reading
@@ -162,6 +162,10 @@ public class ProcessMonitorActivity extends BaseActivity {
             mFound = rows.size();
             refreshFilterHead();
             mEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+            // Fork (白い熊, 2026-12-27): a list that could not be read says so, with the reason.
+            String listError = rows.isEmpty() ? mViewModel.getListError() : null;
+            mEmpty.setText(listError != null ? getString(R.string.monitor_list_failed, listError)
+                    : getString(R.string.monitor_empty));
             int pids = 0, killable = 0, leaks = 0;
             for (ProcessMonitorViewModel.Row r : rows) {
                 pids += r.pids.size();
@@ -450,19 +454,33 @@ public class ProcessMonitorActivity extends BaseActivity {
         }
         {
             CpuLoad.Sensor hot = l != null ? l.hottest : null;
-            int st = h.thermalStatus >= 3 ? ST_ACT : h.thermalStatus >= 1 ? ST_WATCH : ST_OK;
-            if (st == ST_OK && hot != null && hot.heatRatio() >= 1) st = ST_WATCH;
+            CpuLoad.Sensor skin = l != null ? l.skin : null;
+            // Fork (白い熊, 2026-12-27): the status follows the CPU clusters, which reach 80 °C and
+            // fall back within seconds while the casing stays at 32 °C. So the state is the median
+            // of the last 30 s — until five readings exist a raised status only counts as "watch" —
+            // and the casing sensor, which is slow and is what the hand feels.
+            int now = h.thermalStatus;
+            boolean known = l != null && l.thermalSamples >= 5 && l.thermalLasting >= 0;
+            int lasting = known ? l.thermalLasting : now;
+            int st = !known ? (now >= 1 ? ST_WATCH : ST_OK)
+                    : lasting >= 3 ? ST_ACT : lasting >= 1 ? ST_WATCH : ST_OK;
+            boolean skinHot = skin != null && skin.status >= 3;
+            if (skinHot) st = ST_ACT;
+            else if (st == ST_OK && skin != null && skin.heatRatio() >= 1) st = ST_WATCH;
+            boolean peak = known && now > lasting;
             String note = hot != null && !Double.isNaN(hot.firstThreshold)
                     ? getString(R.string.monitor_tile_heat_note, sensorName(hot), deg(hot.celsius), deg(hot.firstThreshold))
                     : null;
+            if (peak) note = getString(R.string.monitor_tile_heat_peak, thermalLabel(now));
             // The bolt beside the icon says "charging"; the note only names it when there is no sensor.
             if (charging && note == null) note = getString(R.string.monitor_tile_charging);
             int thermal = h.thermalStatus;
             View.OnClickListener heatClick = v -> showThermalSensors(thermal);
             tiles.add(new HTile(SEC_LOAD, R.drawable.ic_mon_thermo, charging, getString(R.string.monitor_tile_heat),
-                    thermalLabel(h.thermalStatus), note, st,
+                    thermalLabel(lasting), note, st,
                     hot != null && !Double.isNaN(hot.heatRatio()) ? (float) hot.heatRatio() : Float.NaN, heatClick));
-            String where = hot != null ? sensorName(hot) + " " + deg(hot.celsius) + " °C" : thermalLabel(h.thermalStatus);
+            CpuLoad.Sensor named = skinHot || (skin != null && skin.heatRatio() >= 1) ? skin : hot;
+            String where = named != null ? sensorName(named) + " " + deg(named.celsius) + " °C" : thermalLabel(lasting);
             if (st == ST_ACT) {
                 verdicts.add(new Verdict(ST_ACT, R.drawable.ic_mon_warn,
                         getString(R.string.monitor_verdict_hot, where), heatClick));

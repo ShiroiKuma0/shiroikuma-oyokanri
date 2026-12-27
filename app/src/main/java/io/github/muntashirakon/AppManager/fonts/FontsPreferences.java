@@ -918,6 +918,21 @@ public class FontsPreferences extends Fragment {
                             io.github.muntashirakon.AppManager.diag.ForkDiag.KIND_FILTERPOOL, on);
                     refreshDiagStored();
                 })));
+        // Fork (白い熊, 2026-12-27): heavy load — the recording, and the two warnings of the watch.
+        content.addView(buildVtSwitchRow(R.string.diag_load_title, R.string.diag_load_desc,
+                io.github.muntashirakon.AppManager.diag.ForkDiag.isOn(app,
+                        io.github.muntashirakon.AppManager.diag.ForkDiag.KIND_LOAD),
+                on -> ThreadUtils.postOnBackgroundThread(() -> {
+                    io.github.muntashirakon.AppManager.diag.ForkDiag.setOn(app,
+                            io.github.muntashirakon.AppManager.diag.ForkDiag.KIND_LOAD, on);
+                    refreshDiagStored();
+                })));
+        content.addView(buildVtSwitchRow(R.string.diag_load_warn_title, R.string.diag_load_warn_desc,
+                io.github.muntashirakon.AppManager.processreaper.LoadWatch.isWarnOn(app),
+                on -> io.github.muntashirakon.AppManager.processreaper.LoadWatch.setWarnOn(app, on)));
+        content.addView(buildVtSwitchRow(R.string.diag_restart_warn_title, R.string.diag_restart_warn_desc,
+                io.github.muntashirakon.AppManager.processreaper.FilterPool.isRestartWarnOn(app),
+                on -> io.github.muntashirakon.AppManager.processreaper.FilterPool.setRestartWarnOn(app, on)));
 
         addLegendHeader(content, R.string.diag_sub_data, density);
         LinearLayoutCompat texts = new LinearLayoutCompat(requireContext());

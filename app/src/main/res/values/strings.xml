@@ -3668,4 +3668,26 @@
     <string name="fl_fm_group_show">Show</string>
     <!-- Fork (白い熊, 2026-12-15): the log viewer's filter look -->
     <string name="fl_logs_group_level">Lowest level</string>
+    <!-- Fork (白い熊, 2026-12-27): a process list that could not be read, the lasting heat verdict,
+         the heavy-load watch and the "restart soon" warning -->
+    <string name="monitor_list_failed">Could not read the process list.\n\n%s</string>
+    <string name="monitor_tile_heat_peak">brief peak: %s</string>
+    <string name="load_watch_channel">Heavy load</string>
+    <string name="load_watch_title_cores">Heavy load</string>
+    <string name="load_watch_title_heat">Phone hot</string>
+    <string name="load_watch_text_cores">%1$s of %2$d cores busy for %3$d s.</string>
+    <string name="load_watch_text_heat">%1$s at %2$s °C.</string>
+    <string name="load_watch_text_busiest">Busiest: %s.</string>
+    <string name="load_watch_proc">%1$s %2$s %%</string>
+    <string name="load_watch_joiner">,\u0020</string>
+    <string name="restart_soon_channel">Restart due</string>
+    <string name="restart_soon_title">Restart the phone soon</string>
+    <string name="restart_soon_text">The kernel has room for only %1$d more filter programs. When it reaches 0, new apps cannot start, and only a restart brings the room back.</string>
+    <string name="restart_soon_days">At the present rate it lasts about %1$.0f days.</string>
+    <string name="diag_load_title">Heavy load</string>
+    <string name="diag_load_desc">Records every episode in which more than 3 cores stay busy for 30 seconds, a CPU sensor reaches 75 °C or the casing gets warm: the ten busiest processes and threads, the temperatures and the app on top, at the start and once a minute until it ends. Needs the background watch.</string>
+    <string name="diag_load_warn_title">Warn about heavy load</string>
+    <string name="diag_load_warn_desc">Shows a notification that names the busiest apps when the load or the heat lasts — at most once in 15 minutes. Needs the background watch.</string>
+    <string name="diag_restart_warn_title">Warn when a restart is due</string>
+    <string name="diag_restart_warn_desc">Shows a notification when the kernel has room for fewer than 100 filter programs, well before new apps stop starting. The room is counted once a day, or every hour while “Filter-program room” records. Needs the background watch.</string>
 </resources>

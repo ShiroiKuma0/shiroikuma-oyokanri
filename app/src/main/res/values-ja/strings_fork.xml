@@ -1672,4 +1672,26 @@
     <string name="fl_fm_group_show">表示</string>
     <!-- Fork (白い熊, 2026-12-15): the log viewer's filter look -->
     <string name="fl_logs_group_level">最低レベル</string>
+    <!-- Fork (白い熊, 2026-12-27): a process list that could not be read, the lasting heat verdict,
+         the heavy-load watch and the "restart soon" warning -->
+    <string name="monitor_list_failed">プロセス一覧を読み取れませんでした。\n\n%s</string>
+    <string name="monitor_tile_heat_peak">一時的な上昇: %s</string>
+    <string name="load_watch_channel">高負荷</string>
+    <string name="load_watch_title_cores">高負荷</string>
+    <string name="load_watch_title_heat">端末が熱い</string>
+    <string name="load_watch_text_cores">%2$d コア中 %1$s コアが %3$d 秒間使用中です。</string>
+    <string name="load_watch_text_heat">%1$s が %2$s °C です。</string>
+    <string name="load_watch_text_busiest">負荷の高い順: %s。</string>
+    <string name="load_watch_proc">%1$s %2$s %%</string>
+    <string name="load_watch_joiner">、</string>
+    <string name="restart_soon_channel">再起動の時期</string>
+    <string name="restart_soon_title">近いうちに端末を再起動してください</string>
+    <string name="restart_soon_text">カーネルが受け入れられるフィルタープログラムの空きは、あと %1$d 個です。0 になると新しい応用を起動できなくなり、空きを戻せるのは再起動だけです。</string>
+    <string name="restart_soon_days">この速さだと、あと約 %1$.0f 日もちます。</string>
+    <string name="diag_load_title">高負荷</string>
+    <string name="diag_load_desc">3 コアを超える使用が 30 秒続いたとき、CPU のセンサーが 75 °C に達したとき、または本体が温かくなったときに、その間のようすを記録します。負荷の高いプロセスとスレッドの上位 10 件、各温度、最前面の応用を、始まりと、終わるまで 1 分ごとに書き込みます。バックグラウンド監視が必要です。</string>
+    <string name="diag_load_warn_title">高負荷を通知する</string>
+    <string name="diag_load_warn_desc">負荷や熱が続いたときに、最も負荷の高い応用の名前を通知で知らせます。通知は 15 分に 1 回までです。バックグラウンド監視が必要です。</string>
+    <string name="diag_restart_warn_title">再起動の時期を通知する</string>
+    <string name="diag_restart_warn_desc">カーネルのフィルタープログラムの空きが 100 個を下回ると、新しい応用を起動できなくなる前に通知で知らせます。空きは 1 日に 1 回、「フィルタープログラムの空き」を記録している間は 1 時間ごとに数えます。バックグラウンド監視が必要です。</string>
 </resources>

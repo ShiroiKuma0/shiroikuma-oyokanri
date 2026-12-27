@@ -65,6 +65,7 @@ public final class Ps {
                 mClockTicks = CpuUtils.getClockTicksPerSecond();
             } else mClockTicks = 100; // To prevent error due to native library
             // Get process info for each PID
+            // Fork: the counters and times below are read as long (the kernel's unsigned long).
             for (int pid : mProcFs.getPids()) {
                 ProcItem procItem = new ProcItem();
                 ProcStat procStat = mProcFs.getStat(pid);
@@ -88,7 +89,13 @@ public final class Ps {
                 procItem.name = mProcFs.getCmdline(pid);
                 procItem.sepol = mProcFs.getCurrentContext(pid);
                 procItem.wchan = mProcFs.getWchan(pid);
-                mProcessEntries.add(newProcess(procItem));
+                // Fork: one process that cannot be parsed costs that one entry, never the whole
+                // list — an exception here used to leave the process monitor with "No processes".
+                try {
+                    mProcessEntries.add(newProcess(procItem));
+                } catch (Throwable th) {
+                    Log.w(TAG, "Could not parse /proc/" + pid + ": " + th);
+                }
             }
         }
     }
@@ -105,8 +112,8 @@ public final class Ps {
         processEntry.residentSetSize = procItem.stat.getLong(ProcStat.STAT_RSS);
         processEntry.sharedMemory = procItem.memStat.getLong(ProcMemStat.MEM_STAT_SHARED);
         processEntry.processGroupId = procItem.stat.getInteger(ProcStat.STAT_PGRP);
-        processEntry.majorPageFaults = procItem.stat.getInteger(ProcStat.STAT_MAJ_FLT);
-        processEntry.minorPageFaults = procItem.stat.getInteger(ProcStat.STAT_MIN_FLT);
+        processEntry.majorPageFaults = procItem.stat.getLong(ProcStat.STAT_MAJ_FLT);
+        processEntry.minorPageFaults = procItem.stat.getLong(ProcStat.STAT_MIN_FLT);
         processEntry.realTimePriority = procItem.stat.getInteger(ProcStat.STAT_RT_PRIORITY);
         processEntry.schedulingPolicy = procItem.stat.getInteger(ProcStat.STAT_POLICY);
         processEntry.cpu = procItem.stat.getInteger(ProcStat.STAT_TASK_CPU);
@@ -115,11 +122,11 @@ public final class Ps {
         processEntry.seLinuxPolicy = procItem.sepol;
         processEntry.name = TextUtils.isEmpty(procItem.name) ? procItem.status.getString(ProcStatus.STATUS_NAME) : procItem.name;
         processEntry.users = new ProcessUsers(procItem.status.getString(ProcStatus.STATUS_UID), procItem.status.getString(ProcStatus.STATUS_GID));
-        processEntry.cpuTimeConsumed = (procItem.stat.getInteger(ProcStat.STAT_UTIME)
-                + procItem.stat.getInteger(ProcStat.STAT_STIME)) / mClockTicks;
-        processEntry.cCpuTimeConsumed = (procItem.stat.getInteger(ProcStat.STAT_CUTIME)
-                + procItem.stat.getInteger(ProcStat.STAT_CSTIME)) / mClockTicks;
-        processEntry.elapsedTime = mUptime - (procItem.stat.getInteger(ProcStat.STAT_START_TIME) / mClockTicks);
+        processEntry.cpuTimeConsumed = (procItem.stat.getLong(ProcStat.STAT_UTIME)
+                + procItem.stat.getLong(ProcStat.STAT_STIME)) / mClockTicks;
+        processEntry.cCpuTimeConsumed = (procItem.stat.getLong(ProcStat.STAT_CUTIME)
+                + procItem.stat.getLong(ProcStat.STAT_CSTIME)) / mClockTicks;
+        processEntry.elapsedTime = mUptime - (procItem.stat.getLong(ProcStat.STAT_START_TIME) / mClockTicks);
         String state = procItem.status.getString(ProcStatus.STATUS_STATE);
         if (state == null) {
             throw new RuntimeException("Process state cannot be empty!");

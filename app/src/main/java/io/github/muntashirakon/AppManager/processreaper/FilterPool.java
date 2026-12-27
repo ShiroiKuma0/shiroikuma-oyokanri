@@ -80,12 +80,15 @@ public final class FilterPool {
     /** Called from the watch's tick: runs whatever is due, off the caller's thread. */
     static void maybeMeasure(@NonNull Context context) {
         final Context ctx = context.getApplicationContext();
-        if (!ForkDiag.isOn(ctx, ForkDiag.KIND_FILTERPOOL)) return;
+        // Fork (白い熊, 2026-12-27): with the recording off, the "restart soon" warning still needs a
+        // figure — one full count a day while the background watch runs, instead of one an hour.
+        boolean recording = ForkDiag.isOn(ctx, ForkDiag.KIND_FILTERPOOL);
+        if (!recording && !(ForkDiag.isWatchOn(ctx) && isRestartWarnOn(ctx))) return;
         long nowEl = SystemClock.elapsedRealtime();
         long now = System.currentTimeMillis();
         boolean deepDue = nowEl >= BOOT_SETTLE_MS
                 && (!sameBoot(ForkDiag.getLong(ctx, K_DEEP_BOOT, 0), bootSec())
-                || now - ForkDiag.getLong(ctx, K_DEEP_WALL, 0) >= DEEP_MS);
+                || now - ForkDiag.getLong(ctx, K_DEEP_WALL, 0) >= (recording ? DEEP_MS : RESTART_CHECK_MS));
         // No full count while starts are failing: the room is 0 and the gauge beside the probe says so.
         if (!deepDue || ForkStartWatch.get().isActive()) return;
         if (!BUSY.compareAndSet(false, true)) return;
@@ -147,7 +150,60 @@ public final class FilterPool {
             ForkDiag.putLong(ctx, K_SIZE_BOOT, bootSec());
         }
         write(ctx, kind, r[0], exact, cap, r[3], r[2] != 0 && r[2] != 12 ? " sockErrno=" + r[2] : "");
+        if (exact) maybeWarnRestart(ctx, r[0]);
         return new int[]{r[0], exact ? 1 : 0, r[3]};
+    }
+
+    // ---- "Restart the phone soon" ------------------------------------------------
+
+    /**
+     * Fork (白い熊, 2026-12-27): under this many free filter programs the phone is told to be
+     * restarted. The pool is about 1,500 after a restart and loses about 21 a day; at 0 new
+     * processes cannot start, and only a restart returns the room.
+     */
+    static final int RESTART_ROOM = 100;
+    private static final long RESTART_CHECK_MS = 24 * 3_600_000L;
+    private static final long RESTART_REPEAT_MS = 24 * 3_600_000L;
+    private static final String KEY_RESTART_WARN = "restart_warn";
+    private static final String K_RESTART_WALL = "pool_restart_warned_wall", K_RESTART_BOOT = "pool_restart_warned_boot";
+
+    /** The warning's switch; on by default. Device-local, like the watch's own switch. */
+    public static boolean isRestartWarnOn(@NonNull Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences(ForkDiag.PREF_FILE, Context.MODE_PRIVATE)
+                .getBoolean(KEY_RESTART_WARN, true);
+    }
+
+    public static void setRestartWarnOn(@NonNull Context ctx, boolean on) {
+        ctx.getApplicationContext().getSharedPreferences(ForkDiag.PREF_FILE, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_RESTART_WARN, on).apply();
+    }
+
+    /** After an exact reading: warn once per restart, and again each day while it stays low. */
+    private static void maybeWarnRestart(@NonNull Context ctx, int free) {
+        try {
+            if (free >= RESTART_ROOM || !isRestartWarnOn(ctx)) return;
+            long now = System.currentTimeMillis();
+            if (sameBoot(ForkDiag.getLong(ctx, K_RESTART_BOOT, 0), bootSec())
+                    && now - ForkDiag.getLong(ctx, K_RESTART_WALL, 0) < RESTART_REPEAT_MS) {
+                return;
+            }
+            ForkDiag.putLong(ctx, K_RESTART_BOOT, bootSec());
+            ForkDiag.putLong(ctx, K_RESTART_WALL, now);
+            String text = ctx.getString(R.string.restart_soon_text, free);
+            // The days left need the recording's readings; without them the figure alone is said.
+            try {
+                List<Reading> boot = new ArrayList<>();
+                Summary s = summary(ctx);
+                for (Reading r : s.all) if (sameBootAs(s, r)) boot.add(r);
+                double perDay = trend(boot)[0];
+                if (!Double.isNaN(perDay) && perDay < -0.5) {
+                    text += " " + ctx.getString(R.string.restart_soon_days, free / -perDay);
+                }
+            } catch (Throwable ignore) {
+            }
+            ForkWatchService.notifyRestart(ctx, text);
+        } catch (Throwable ignore) {
+        }
     }
 
     /** A reading that counted to the end is not repeated sooner than this. */

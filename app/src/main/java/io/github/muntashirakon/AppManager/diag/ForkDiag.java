@@ -66,7 +66,9 @@ public final class ForkDiag {
     public static final String KIND_KERNELMEM = "kernelmem";
     /** Fork (+105): the kernel's room for filter programs, measured regularly — see {@code FilterPool}. */
     public static final String KIND_FILTERPOOL = "filterpool";
-    public static final String[] KINDS = {KIND_FORKSTART, KIND_KERNELMEM, KIND_FILTERPOOL};
+    /** Fork (白い熊, 2026-12-27): episodes of heavy load or heat, with the busiest processes — see {@code LoadWatch}. */
+    public static final String KIND_LOAD = "load";
+    public static final String[] KINDS = {KIND_FORKSTART, KIND_KERNELMEM, KIND_FILTERPOOL, KIND_LOAD};
 
     public static final int MAX_KEEP_DAYS = 90;
     private static final long DAY_FILE_CAP_BYTES = 16L << 20;

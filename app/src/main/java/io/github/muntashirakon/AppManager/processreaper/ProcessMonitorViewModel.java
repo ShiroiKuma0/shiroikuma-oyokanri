@@ -249,6 +249,15 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         return mRows;
     }
 
+    /** Fork: why the process list could not be read, or null. Set before the rows are posted. */
+    @Nullable
+    private volatile String mListError;
+
+    @Nullable
+    public String getListError() {
+        return mListError;
+    }
+
     public MutableLiveData<SystemHealth> getHealth() {
         return mHealth;
     }
@@ -421,6 +430,8 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
                     mEnumCache = ProcessParser.getRunningProcessList();
                     mRootCache = grepOurRootPids();
                     mEnumMs = enumNow;
+                    // Fork (白い熊, 2026-12-27): an enumeration that failed is not "no processes".
+                    mListError = mEnumCache.isEmpty() ? ProcessParser.getLastError() : null;
                 }
                 List<ProcessItem> procsRaw = mEnumCache;
                 Map<Integer, Long> ticks = sampleCpuTicks();  // also refreshes mPpid
@@ -1069,6 +1080,26 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         return "PID " + p.pid + "  ·  " + user + (!TextUtils.isEmpty(p.state) ? "  ·  " + p.state : "");
     }
 
+    private static final long THERMAL_WINDOW_MS = 30_000L;
+    private final java.util.ArrayDeque<long[]> mThermalHistory = new java.util.ArrayDeque<>();
+
+    /** {median thermal status of the last 30 s, readings in it}. Load thread only. */
+    @NonNull
+    private int[] thermalLasting(int status) {
+        long now = SystemClock.elapsedRealtime();
+        if (status >= 0) mThermalHistory.addLast(new long[]{now, status});
+        while (!mThermalHistory.isEmpty() && now - mThermalHistory.peekFirst()[0] > THERMAL_WINDOW_MS) {
+            mThermalHistory.removeFirst();
+        }
+        int n = mThermalHistory.size();
+        if (n == 0) return new int[]{status, 0};
+        long[] v = new long[n];
+        int i = 0;
+        for (long[] e : mThermalHistory) v[i++] = e[1];
+        java.util.Arrays.sort(v);
+        return new int[]{(int) v[(n - 1) / 2], n};
+    }
+
     @NonNull
     private Map<Integer, Long> sampleCpuTicks() {
         Map<Integer, Long> map = new HashMap<>(400);
@@ -1358,7 +1389,15 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
         long[] storage = CpuLoad.storage();
         int thermal = SystemHealth.readThermalStatus(ctx);
         mCpuLoad.updateStanding(ctx, thermal);
-        CpuLoad.Sensor hottest = CpuLoad.hottest(mCpuLoad.sensors(thermal));
+        List<CpuLoad.Sensor> sensorList = mCpuLoad.sensors(thermal);
+        CpuLoad.Sensor hottest = CpuLoad.hottest(sensorList);
+        // Fork (白い熊, 2026-12-27): the status follows the CPU clusters, which jump from 35 to 80 °C
+        // and back within seconds — judge the heat on what lasted, and on the casing.
+        int[] lasting = thermalLasting(thermal);
+        CpuLoad.Sensor skin = null;
+        for (CpuLoad.Sensor se : sensorList) {
+            if (se.type == 3 && (skin == null || se.celsius > skin.celsius)) skin = se;
+        }
         Row topRow = byAvg.isEmpty() ? null : byAvg.get(0);
         // Fork (+155): 自由作業盤's charging animation — its own processes and the compositor that
         // draws its overlays. The verdict leaves them out while the phone charges.
@@ -1377,6 +1416,9 @@ public class ProcessMonitorViewModel extends AndroidViewModel {
                 topRow != null ? topRow.item.pid : -1, topRow != null ? topRow.title : null,
                 topRow != null ? topRow.cpuFig.avg : Double.NaN, hottest);
         load.animCores = anim;
+        load.thermalLasting = lasting[0];
+        load.thermalSamples = lasting[1];
+        load.skin = skin;
         load.otherPid = topOther != null ? topOther.item.pid : -1;
         load.otherLabel = topOther != null ? topOther.title : null;
         load.otherPct = topOther != null ? topOther.cpuFig.avg : Double.NaN;

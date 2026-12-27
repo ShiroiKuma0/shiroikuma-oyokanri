@@ -1,0 +1,376 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package io.github.muntashirakon.AppManager.processreaper;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.os.BatteryManager;
+import android.os.PowerManager;
+import android.os.SystemClock;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.diag.ForkDiag;
+import io.github.muntashirakon.AppManager.runner.Runner;
+
+/**
+ * Fork (白い熊, 2026-12-27): the heavy-load watch. On 2026-12-27 at 22:02 six of twelve cores were
+ * busy and a CPU cluster stood at 81 °C; eleven minutes later 1.1 cores were busy and the cluster
+ * at 35 °C — and nothing had recorded what the burst was, because the monitor is only a picture of
+ * now (and its list was unreadable that evening). This catches a burst while the monitor is
+ * closed: the background watch ({@link ForkWatchService}) ticks it every {@link #TICK_MS}.
+ *
+ * <p><b>An episode</b> opens when more than {@link #BUSY_CORES} cores have been busy without a
+ * break for {@link #LASTING_MS}, or a CPU sensor reads {@link #HOT_CPU_C} °C or more; it closes
+ * after two quiet ticks. While it is open the ten busiest processes and threads, the temperatures
+ * and the app on top are captured (at its start, then once a minute) into the diagnostics kind
+ * {@code load}, and one notification names the busiest app.
+ *
+ * <p><b>Cost.</b> A tick is one shell read of {@code /proc/stat} (the app itself cannot read it on
+ * this phone); the thermal dump is read once a minute, or with every tick while the phone is busy
+ * or hot; {@code top} runs only inside an episode. With no privileged shell the read returns
+ * nothing and the watch does nothing — it never fails the service.
+ *
+ * <p><b>Why not the thermal status:</b> the platform's status follows the CPU clusters, which
+ * jump from 35 to 80 °C and back within seconds. A single hot reading opens a record (cheap), but
+ * the notification needs lasting load, two hot readings in a row, or a warm casing.
+ */
+public final class LoadWatch {
+    static final long TICK_MS = 15_000L;
+    static final double BUSY_CORES = 3.0;
+    static final long LASTING_MS = 30_000L;
+    static final double HOT_CPU_C = 75.0;
+    /** The casing's own throttling level from which the notification speaks (40 °C on the Mate XT). */
+    static final int SKIN_WARN_STATUS = 2;
+    private static final long THERMAL_QUIET_MS = 60_000L;
+    private static final long CAPTURE_GAP_MS = 60_000L;
+    private static final long NOTIFY_GAP_MS = 15 * 60_000L;
+    /** Two samples further apart than this (the phone slept) say nothing about "without a break". */
+    private static final long MAX_SAMPLE_GAP_MS = 60_000L;
+    private static final int TOP_ROWS = 10;
+
+    private static final String KEY_WARN = "load_warn";
+
+    private static final LoadWatch INSTANCE = new LoadWatch();
+
+    @NonNull
+    public static LoadWatch get() {
+        return INSTANCE;
+    }
+
+    private LoadWatch() {}
+
+    /** The notification's switch; on by default — it speaks only while the background watch runs. */
+    public static boolean isWarnOn(@NonNull Context ctx) {
+        return sp(ctx).getBoolean(KEY_WARN, true);
+    }
+
+    public static void setWarnOn(@NonNull Context ctx, boolean on) {
+        sp(ctx).edit().putBoolean(KEY_WARN, on).apply();
+    }
+
+    @NonNull
+    private static SharedPreferences sp(@NonNull Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences(ForkDiag.PREF_FILE, Context.MODE_PRIVATE);
+    }
+
+    /** True when either the recording or the notification wants the ticks. */
+    public static boolean wanted(@NonNull Context ctx) {
+        return isWarnOn(ctx) || ForkDiag.isOn(ctx, ForkDiag.KIND_LOAD);
+    }
+
+    /** What the service shows: a ready title and text. */
+    public static final class Alert {
+        @NonNull
+        public final String title;
+        @NonNull
+        public final String text;
+
+        Alert(@NonNull String title, @NonNull String text) {
+            this.title = title;
+            this.text = text;
+        }
+    }
+
+    private static final class Proc {
+        final double pct;
+        @NonNull
+        final String name;
+
+        Proc(double pct, @NonNull String name) {
+            this.pct = pct;
+            this.name = name;
+        }
+    }
+
+    // ---- State: guarded by the lock of tick() -----------------------------------
+
+    private long mPrevMs;
+    private long mPrevBusy = -1, mPrevTotal = -1;
+    private long mBusySinceMs;
+    private long mThermalMs;
+    @NonNull
+    private List<CpuLoad.Sensor> mSensors = new ArrayList<>();
+    private boolean mPrevHot;
+    private boolean mOpen;
+    private long mOpenMs;
+    private int mQuietTicks;
+    private long mCaptureMs;
+    private long mNotifyMs;
+    private boolean mNotifiedThisEpisode;
+    private double mPeakCores, mPeakCelsius;
+
+    /**
+     * One tick. Worker thread only (it runs shell commands, and {@code top} for six seconds when
+     * an episode opens). Returns the notification to show, or null.
+     */
+    @Nullable
+    public synchronized Alert tick(@NonNull Context context) {
+        final Context ctx = context.getApplicationContext();
+        long now = SystemClock.elapsedRealtime();
+
+        // 1. Busy cores since the last tick.
+        long[] stat = readStat();  // {busy, total, online}
+        if (stat == null) return null;  // no privileged shell: nothing to judge by
+        double cores = Double.NaN;
+        boolean continuous = mPrevMs != 0 && now - mPrevMs <= MAX_SAMPLE_GAP_MS;
+        if (continuous && mPrevTotal >= 0 && stat[1] > mPrevTotal) {
+            cores = stat[2] * (double) Math.max(0, stat[0] - mPrevBusy) / (stat[1] - mPrevTotal);
+        }
+        mPrevMs = now;
+        mPrevBusy = stat[0];
+        mPrevTotal = stat[1];
+        boolean busyNow = !Double.isNaN(cores) && cores >= BUSY_CORES;
+        if (!busyNow) mBusySinceMs = 0;
+        else if (mBusySinceMs == 0) mBusySinceMs = now - TICK_MS;  // the sample covers the tick before it
+        boolean heavy = busyNow && now - mBusySinceMs >= LASTING_MS;
+
+        // 2. Temperatures: once a minute, or with every tick while something is up.
+        int status = SystemHealth.readThermalStatus(ctx);
+        if (mThermalMs == 0 || now - mThermalMs >= THERMAL_QUIET_MS || busyNow || status > 0 || mOpen) {
+            mSensors = CpuLoad.readSensors();
+            mThermalMs = now;
+        }
+        CpuLoad.Sensor cpu = null, skin = null;
+        for (CpuLoad.Sensor se : mSensors) {
+            if (se.type == 0 && (cpu == null || se.celsius > cpu.celsius)) cpu = se;
+            if (se.type == 3 && (skin == null || se.celsius > skin.celsius)) skin = se;
+        }
+        boolean fresh = mThermalMs == now;
+        boolean hot = fresh && cpu != null && cpu.celsius >= HOT_CPU_C;
+        boolean hotLasting = (hot && mPrevHot) || (skin != null && skin.status >= SKIN_WARN_STATUS);
+        if (fresh) mPrevHot = hot;
+
+        // 3. The episode.
+        boolean trigger = heavy || hot || (skin != null && skin.status >= SKIN_WARN_STATUS);
+        boolean record = ForkDiag.isOn(ctx, ForkDiag.KIND_LOAD);
+        String figures = figures(ctx, cores, (int) stat[2], status, cpu, skin);
+        if (!mOpen) {
+            if (!trigger) return null;
+            mOpen = true;
+            mOpenMs = now;
+            mQuietTicks = 0;
+            mCaptureMs = 0;
+            mNotifiedThisEpisode = false;
+            mPeakCores = 0;
+            mPeakCelsius = 0;
+            if (record) {
+                ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "episode-start why=" + (heavy ? "cores" : hot ? "cpu-temp" : "casing")
+                        + figures);
+            }
+        } else if (!trigger && !busyNow) {
+            if (++mQuietTicks >= 2) {
+                mOpen = false;
+                if (record) {
+                    ForkDiag.write(ctx, ForkDiag.KIND_LOAD, String.format(Locale.US,
+                            "episode-end durS=%d peakCores=%.1f peakC=%.1f", (now - mOpenMs) / 1000L,
+                            mPeakCores, mPeakCelsius) + figures);
+                }
+                return null;
+            }
+        } else {
+            mQuietTicks = 0;
+        }
+        if (!Double.isNaN(cores)) mPeakCores = Math.max(mPeakCores, cores);
+        if (cpu != null) mPeakCelsius = Math.max(mPeakCelsius, cpu.celsius);
+
+        // 4. Who it is: at the start, then once a minute; and whenever a notification is due.
+        boolean notifyDue = isWarnOn(ctx) && !mNotifiedThisEpisode && (heavy || hotLasting)
+                && (mNotifyMs == 0 || now - mNotifyMs >= NOTIFY_GAP_MS);
+        boolean captureDue = (record || notifyDue) && (mCaptureMs == 0 || now - mCaptureMs >= CAPTURE_GAP_MS);
+        if (!captureDue) {
+            if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "sample" + figures);
+            return null;
+        }
+        mCaptureMs = now;
+        List<Proc> procs = capture(ctx, record, figures);
+        if (!notifyDue) return null;
+        mNotifiedThisEpisode = true;
+        mNotifyMs = now;
+        StringBuilder who = new StringBuilder();
+        PackageManager pm = ctx.getPackageManager();
+        for (int i = 0; i < procs.size() && i < 3; i++) {
+            if (who.length() > 0) who.append(ctx.getString(R.string.load_watch_joiner));
+            who.append(ctx.getString(R.string.load_watch_proc, label(pm, procs.get(i).name),
+                    String.format(Locale.US, "%.0f", procs.get(i).pct)));
+        }
+        String what;
+        if (heavy) {
+            what = ctx.getString(R.string.load_watch_text_cores, String.format(Locale.US, "%.1f", cores),
+                    (int) stat[2], (now - mBusySinceMs) / 1000L);
+        } else {
+            CpuLoad.Sensor named = skin != null && skin.status >= SKIN_WARN_STATUS ? skin : cpu;
+            what = ctx.getString(R.string.load_watch_text_heat, named != null ? named.name : "?",
+                    String.format(Locale.US, "%.0f", named != null ? named.celsius : 0.0));
+        }
+        if (who.length() > 0) what += " " + ctx.getString(R.string.load_watch_text_busiest, who);
+        return new Alert(ctx.getString(heavy ? R.string.load_watch_title_cores : R.string.load_watch_title_heat), what);
+    }
+
+    /** {busy jiffies, total jiffies, cores online} from the shell, or null. */
+    @Nullable
+    private static long[] readStat() {
+        try {
+            Runner.Result r = Runner.runCommand("grep '^cpu' /proc/stat 2>/dev/null");
+            if (r == null) return null;
+            long busy = -1, total = -1;
+            int online = 0;
+            for (String line : r.getOutputAsList()) {
+                String[] f = line.trim().split("\\s+");
+                if (f.length < 5 || !f[0].startsWith("cpu")) continue;
+                if (f[0].equals("cpu")) {
+                    long sum = 0;
+                    for (int i = 1; i < f.length && i <= 8; i++) sum += Long.parseLong(f[i]);  // up to steal
+                    long idle = Long.parseLong(f[4]) + (f.length > 5 ? Long.parseLong(f[5]) : 0);
+                    total = sum;
+                    busy = sum - idle;
+                } else {
+                    online++;
+                }
+            }
+            return total < 0 || online == 0 ? null : new long[]{busy, total, online};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The figures every line carries, as {@code key=value} tokens. Never rename one. */
+    @NonNull
+    private static String figures(@NonNull Context ctx, double cores, int online, int status,
+                                  @Nullable CpuLoad.Sensor cpu, @Nullable CpuLoad.Sensor skin) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(" cores=").append(Double.isNaN(cores) ? "?" : String.format(Locale.US, "%.2f", cores));
+        sb.append(" online=").append(online).append(" thermal=").append(status);
+        if (cpu != null) sb.append(" cpuC=").append(cpu.celsius).append(" cpuSensor=").append(cpu.name);
+        if (skin != null) sb.append(" skinC=").append(skin.celsius);
+        try {
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) sb.append(" screen=").append(pm.isInteractive() ? 1 : 0);
+            Intent b = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (b != null) {
+                sb.append(" charging=").append(b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 ? 1 : 0);
+                sb.append(" batteryC=").append(b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
+            }
+        } catch (Throwable ignore) {
+        }
+        return sb.toString();
+    }
+
+    private static final Pattern RESUMED = Pattern.compile("ResumedActivity: ActivityRecord\\{\\S+ \\S+ ([^/\\s]+)/");
+
+    /**
+     * The busiest processes and threads over three seconds, and the app on top; written to the
+     * recording when it is on. Returns the processes, busiest first, without our own {@code top}.
+     */
+    @NonNull
+    private static List<Proc> capture(@NonNull Context ctx, boolean record, @NonNull String figures) {
+        List<Proc> procs = new ArrayList<>();
+        try {
+            // Two iterations: the first of a batch top is its start-up, the second the 3 s after it.
+            Runner.Result r = Runner.runCommand(
+                    "top -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,USER,%CPU,RES,TIME+,ARGS -s 3 2>/dev/null;"
+                            + " echo @@THREADS@@;"
+                            + " top -H -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,TID,USER,%CPU,CMD,NAME -s 4 2>/dev/null;"
+                            + " echo @@TOP@@; dumpsys activity activities 2>/dev/null | grep ResumedActivity");
+            if (r == null) return procs;
+            List<String> out = r.getOutputAsList();
+            int threads = out.indexOf("@@THREADS@@"), top = out.indexOf("@@TOP@@");
+            if (threads < 0 || top < threads) return procs;
+            String fg = null;
+            for (String line : out.subList(top + 1, out.size())) {
+                Matcher m = RESUMED.matcher(line);
+                if (m.find()) {
+                    fg = m.group(1);
+                    break;
+                }
+            }
+            if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "capture fg=" + (fg != null ? fg : "?") + figures);
+            int n = 0;
+            for (String line : lastBlock(out.subList(0, threads))) {
+                String[] f = line.trim().split("\\s+", 6);
+                if (f.length < 6 || f[5].startsWith("top ")) continue;
+                if (++n > TOP_ROWS) break;
+                if (record) {
+                    ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "proc pid=" + f[0] + " user=" + f[1] + " pct=" + f[2]
+                            + " res=" + f[3] + " time=" + f[4] + " name=" + f[5]);
+                }
+                try {
+                    procs.add(new Proc(Double.parseDouble(f[2]), f[5].split("\\s+")[0]));
+                } catch (NumberFormatException ignore) {
+                }
+            }
+            n = 0;
+            for (String line : lastBlock(out.subList(threads + 1, top))) {
+                String t = line.trim().replaceAll("\\s+", " ");
+                if (t.isEmpty() || t.endsWith(" top")) continue;
+                if (++n > TOP_ROWS) break;
+                // PID TID USER %CPU, then the thread's name and the process's — either may hold spaces.
+                if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "thread " + t);
+            }
+        } catch (Throwable ignore) {
+        }
+        return procs;
+    }
+
+    /** The rows under the last header line ("PID …") of a batch top's output. */
+    @NonNull
+    private static List<String> lastBlock(@NonNull List<String> lines) {
+        int header = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).trim().startsWith("PID ")) header = i;
+        }
+        return header < 0 ? new ArrayList<>() : lines.subList(header + 1, lines.size());
+    }
+
+    /** "shiroikuma.jiyusagyoban:remote" → the app's label; a native process → its file name. */
+    @NonNull
+    private static String label(@NonNull PackageManager pm, @NonNull String name) {
+        String pkg = name;
+        int colon = pkg.indexOf(':');
+        if (colon > 0) pkg = pkg.substring(0, colon);
+        if (!pkg.startsWith("/") && !pkg.startsWith("[")) {
+            try {
+                // A frozen (hidden) app resolves only with these flags.
+                ApplicationInfo ai = pm.getApplicationInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES
+                        | PackageManager.MATCH_DISABLED_COMPONENTS);
+                CharSequence l = pm.getApplicationLabel(ai);
+                if (l.length() > 0) return l.toString();
+            } catch (Throwable ignore) {
+            }
+        }
+        int slash = name.lastIndexOf('/');
+        return slash >= 0 && slash < name.length() - 1 ? name.substring(slash + 1) : name;
+    }
+}

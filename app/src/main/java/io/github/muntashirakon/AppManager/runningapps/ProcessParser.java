@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
@@ -59,6 +60,16 @@ public final class ProcessParser {
         return new ProcessParser().parse();
     }
 
+    // Fork: why the last enumeration failed, so the process monitor can say so instead of
+    // showing an empty list as "No processes". Null when the last one worked.
+    @Nullable
+    private static volatile String sLastError;
+
+    @Nullable
+    public static String getLastError() {
+        return sLastError;
+    }
+
     @SuppressWarnings("unchecked")
     @NonNull
     List<ProcessItem> parse() {
@@ -81,8 +92,11 @@ public final class ProcessParser {
                 } catch (Exception ignore) {
                 }
             }
+            sLastError = null;
         } catch (Throwable th) {
             Log.e("ProcessParser", th);
+            String msg = th.getMessage();
+            sLastError = th.getClass().getSimpleName() + (msg != null ? ": " + msg : "");
         }
         return processItems;
     }
