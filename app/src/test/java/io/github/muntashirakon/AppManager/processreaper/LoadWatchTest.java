@@ -3,6 +3,8 @@
 package io.github.muntashirakon.AppManager.processreaper;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.util.SparseIntArray;
 
@@ -26,5 +28,72 @@ public class LoadWatchTest {
         assertEquals(2, owners.size());
         assertEquals(10243, owners.get(32700, -1));
         assertEquals(10204, owners.get(26049, -1));
+    }
+
+    /** /proc/stat of two cores; idle and iowait must not matter. */
+    private static long[] stat(long user, long idle0, long idle1) {
+        return CpuLoad.parseStat(Arrays.asList(
+                "cpu  " + user + " 10 20 " + (idle0 + idle1) + " 7 3 2 1 0 0",
+                "cpu0 " + user + " 10 20 " + idle0 + " 7 3 2 1 0 0",
+                "cpu1 0 0 0 " + idle1 + " 0 0 0 0 0 0"));
+    }
+
+    @Test
+    public void busyTimeLeavesOutIdleAndIowait() {
+        assertEquals(1036, stat(1000, 500_000, 9_000)[0]);
+        assertEquals(2, stat(1000, 500_000, 9_000)[1]);
+        // A sleep set cpu1's idle back to almost nothing.
+        assertEquals(1036, stat(1000, 500_100, 3)[0]);
+    }
+
+    @Test
+    public void aPhoneThatKeepsFallingAsleepIsNotBusy() {
+        // The false alarm of 2026-12-30 23:04: awake for seconds at a time, half a core at work.
+        LoadWatch.Meter m = new LoadWatch.Meter();
+        long el = 1_000_000, up = 500_000, user = 1000;
+        m.add(stat(user, 500_000, 9_000)[0], 12, el, up);
+        for (int i = 0; i < 6; i++) {
+            el += 35_000;
+            up += 15_000;
+            user += 750;
+            m.add(stat(user, 500_000 + i * 700, 3)[0], 12, el, up);
+            assertEquals(0.5, m.cores, 0.01);
+            assertEquals(20_000, m.sleptMs);
+            assertFalse(m.busyNow);
+            assertFalse(m.heavy);
+        }
+    }
+
+    @Test
+    public void lastingLoadIsStillCaught() {
+        LoadWatch.Meter m = new LoadWatch.Meter();
+        m.add(0, 12, 1_000_000, 500_000);
+        m.add(7_500, 12, 1_015_000, 515_000);  // five cores for 15 s
+        assertEquals(5.0, m.cores, 0.01);
+        assertTrue(m.busyNow);
+        assertFalse(m.heavy);
+        m.add(15_000, 12, 1_030_000, 530_000);
+        assertTrue(m.heavy);
+    }
+
+    @Test
+    public void sleepStartsTheCountAgain() {
+        LoadWatch.Meter m = new LoadWatch.Meter();
+        m.add(0, 12, 1_000_000, 500_000);
+        m.add(7_500, 12, 1_015_000, 515_000);
+        m.add(15_000, 12, 1_050_000, 530_000);  // busy, but asleep for 20 s in between
+        assertTrue(m.busyNow);
+        assertFalse(m.heavy);
+        m.add(22_500, 12, 1_065_000, 545_000);
+        assertFalse(m.heavy);
+        m.add(30_000, 12, 1_080_000, 560_000);
+        assertTrue(m.heavy);
+    }
+
+    @Test
+    public void theProcessListCarriesItsOwnTime() {
+        assertEquals(" listFrom=23:05:06 listTo=23:05:09 listScreen=1", LoadWatch.listSpan(Arrays.asList(
+                "@@FROM@@ 23:05:06", "  PID USER", "@@THREADS@@", "@@TO@@ 23:05:09", "  mWakefulness=Awake")));
+        assertEquals(" listFrom=? listTo=? listScreen=?", LoadWatch.listSpan(Arrays.asList("@@THREADS@@")));
     }
 }

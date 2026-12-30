@@ -62,6 +62,8 @@ public final class LoadWatch {
     private static final long NOTIFY_GAP_MS = 15 * 60_000L;
     /** Two samples further apart than this (the phone slept) say nothing about "without a break". */
     private static final long MAX_SAMPLE_GAP_MS = 60_000L;
+    /** More sleep than this between two samples is a break (less is the reading's own jitter). */
+    private static final long SLEPT_MS = 500L;
     private static final int TOP_ROWS = 10;
 
     private static final String KEY_WARN = "load_warn";
@@ -124,9 +126,7 @@ public final class LoadWatch {
 
     // ---- State: guarded by the lock of tick() -----------------------------------
 
-    private long mPrevMs;
-    private long mPrevBusy = -1, mPrevTotal = -1;
-    private long mBusySinceMs;
+    private final Meter mMeter = new Meter();
     private long mThermalMs;
     @NonNull
     private List<CpuLoad.Sensor> mSensors = new ArrayList<>();
@@ -146,23 +146,14 @@ public final class LoadWatch {
     @Nullable
     public synchronized Alert tick(@NonNull Context context) {
         final Context ctx = context.getApplicationContext();
-        long now = SystemClock.elapsedRealtime();
 
         // 1. Busy cores since the last tick.
-        long[] stat = readStat();  // {busy, total, online}
+        long[] stat = readStat();  // {busy, online}
         if (stat == null) return null;  // no privileged shell: nothing to judge by
-        double cores = Double.NaN;
-        boolean continuous = mPrevMs != 0 && now - mPrevMs <= MAX_SAMPLE_GAP_MS;
-        if (continuous && mPrevTotal >= 0 && stat[1] > mPrevTotal) {
-            cores = stat[2] * (double) Math.max(0, stat[0] - mPrevBusy) / (stat[1] - mPrevTotal);
-        }
-        mPrevMs = now;
-        mPrevBusy = stat[0];
-        mPrevTotal = stat[1];
-        boolean busyNow = !Double.isNaN(cores) && cores >= BUSY_CORES;
-        if (!busyNow) mBusySinceMs = 0;
-        else if (mBusySinceMs == 0) mBusySinceMs = now - TICK_MS;  // the sample covers the tick before it
-        boolean heavy = busyNow && now - mBusySinceMs >= LASTING_MS;
+        long now = SystemClock.elapsedRealtime();
+        mMeter.add(stat[0], (int) stat[1], now, SystemClock.uptimeMillis());
+        double cores = mMeter.cores;
+        boolean busyNow = mMeter.busyNow, heavy = mMeter.heavy;
 
         // 2. Temperatures: once a minute, or with every tick while something is up.
         int status = SystemHealth.readThermalStatus(ctx);
@@ -183,7 +174,8 @@ public final class LoadWatch {
         // 3. The episode.
         boolean trigger = heavy || hot || (skin != null && skin.status >= SKIN_WARN_STATUS);
         boolean record = ForkDiag.isOn(ctx, ForkDiag.KIND_LOAD);
-        String figures = figures(ctx, cores, (int) stat[2], status, cpu, skin);
+        String figures = figures(ctx, cores, (int) stat[1], status, cpu, skin)
+                + " busyMs=" + mMeter.busyMs + " awakeMs=" + mMeter.awakeMs + " sleptMs=" + mMeter.sleptMs;
         if (!mOpen) {
             if (!trigger) return null;
             mOpen = true;
@@ -236,7 +228,7 @@ public final class LoadWatch {
         String what;
         if (heavy) {
             what = ctx.getString(R.string.load_watch_text_cores, String.format(Locale.US, "%.1f", cores),
-                    (int) stat[2], (now - mBusySinceMs) / 1000L);
+                    (int) stat[1], (now - mMeter.busySinceMs) / 1000L);
         } else {
             CpuLoad.Sensor named = skin != null && skin.status >= SKIN_WARN_STATUS ? skin : cpu;
             what = ctx.getString(R.string.load_watch_text_heat, named != null ? named.name : "?",
@@ -246,30 +238,54 @@ public final class LoadWatch {
         return new Alert(ctx.getString(heavy ? R.string.load_watch_title_cores : R.string.load_watch_title_heat), what);
     }
 
-    /** {busy jiffies, total jiffies, cores online} from the shell, or null. */
+    /** {busy jiffies, cores online} from the shell, or null. */
     @Nullable
     private static long[] readStat() {
         try {
             Runner.Result r = Runner.runCommand("grep '^cpu' /proc/stat 2>/dev/null");
-            if (r == null) return null;
-            long busy = -1, total = -1;
-            int online = 0;
-            for (String line : r.getOutputAsList()) {
-                String[] f = line.trim().split("\\s+");
-                if (f.length < 5 || !f[0].startsWith("cpu")) continue;
-                if (f[0].equals("cpu")) {
-                    long sum = 0;
-                    for (int i = 1; i < f.length && i <= 8; i++) sum += Long.parseLong(f[i]);  // up to steal
-                    long idle = Long.parseLong(f[4]) + (f.length > 5 ? Long.parseLong(f[5]) : 0);
-                    total = sum;
-                    busy = sum - idle;
-                } else {
-                    online++;
-                }
-            }
-            return total < 0 || online == 0 ? null : new long[]{busy, total, online};
+            return r == null ? null : CpuLoad.parseStat(r.getOutputAsList());
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30): turns the samples into busy cores and "how long without a break".
+     * Both clocks are needed: the load is measured against the time awake, and a phone that slept
+     * between two samples was not busy without a break, so the count starts again.
+     */
+    @VisibleForTesting
+    static final class Meter {
+        private boolean mHasPrev;
+        private long mPrevBusy, mPrevElapsedMs, mPrevUpMs;
+        /** Since when the cores are busy without a break (elapsed ms), 0 = they are not. */
+        long busySinceMs;
+        /** Busy cores since the sample before; NaN when there is nothing to compare with. */
+        double cores = Double.NaN;
+        boolean busyNow, heavy;
+        /** Since the sample before: core time worked, time awake, time asleep; -1 = unknown. */
+        long busyMs = -1, awakeMs = -1, sleptMs = -1;
+
+        void add(long busyJiffies, int online, long elapsedMs, long upMs) {
+            cores = Double.NaN;
+            busyMs = awakeMs = sleptMs = -1;
+            if (mHasPrev) {
+                busyMs = (busyJiffies - mPrevBusy) * 1000L / CpuLoad.CLK_TCK;
+                awakeMs = upMs - mPrevUpMs;
+                sleptMs = Math.max(0, elapsedMs - mPrevElapsedMs - awakeMs);
+                if (elapsedMs - mPrevElapsedMs <= MAX_SAMPLE_GAP_MS) {
+                    cores = CpuLoad.busyCores(busyJiffies - mPrevBusy, awakeMs, online);
+                }
+            }
+            mHasPrev = true;
+            mPrevBusy = busyJiffies;
+            mPrevElapsedMs = elapsedMs;
+            mPrevUpMs = upMs;
+            busyNow = !Double.isNaN(cores) && cores >= BUSY_CORES;
+            if (!busyNow) busySinceMs = 0;
+            else if (sleptMs > SLEPT_MS) busySinceMs = elapsedMs;
+            else if (busySinceMs == 0) busySinceMs = elapsedMs - TICK_MS;  // the sample covers the tick before it
+            heavy = busyNow && elapsedMs - busySinceMs >= LASTING_MS;
         }
     }
 
@@ -307,9 +323,9 @@ public final class LoadWatch {
         try {
             // Two iterations: the first of a batch top is its start-up, the second the 3 s after it.
             // The owners are read before and after: a renderer may start or end in between.
-            Runner.Result r = Runner.runCommand(OWNERS_CMD + ";"
+            Runner.Result r = Runner.runCommand(OWNERS_CMD + "; echo \"@@FROM@@ $(date +%T)\";"
                             + " top -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,USER,%CPU,RES,TIME+,ARGS -s 3 2>/dev/null;"
-                            + " echo @@THREADS@@;"
+                            + " echo @@THREADS@@; echo \"@@TO@@ $(date +%T)\"; dumpsys power 2>/dev/null | grep -m1 mWakefulness=;"
                             + " top -H -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,TID,USER,%CPU,CMD,NAME -s 4 2>/dev/null;"
                             + " echo @@TOP@@; dumpsys activity activities 2>/dev/null | grep ResumedActivity; "
                             + OWNERS_CMD);
@@ -325,7 +341,8 @@ public final class LoadWatch {
                     break;
                 }
             }
-            if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "capture fg=" + (fg != null ? fg : "?") + figures);
+            if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "capture fg=" + (fg != null ? fg : "?") + figures
+                    + listSpan(out));
             SparseIntArray ownerUids = parseOwners(out);
             PackageManager pm = ctx.getPackageManager();
             int n = 0;
@@ -359,6 +376,26 @@ public final class LoadWatch {
         } catch (Throwable ignore) {
         }
         return procs;
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30): when the process list was measured and whether the screen was on at its
+     * end. The figures before it are up to 15 s older: they are the tick's, the list is taken after it.
+     */
+    @VisibleForTesting
+    @NonNull
+    static String listSpan(@NonNull List<String> out) {
+        String from = "?", to = "?", screen = "?";
+        for (String line : out) {
+            String t = line.trim();
+            if (t.startsWith("@@FROM@@ ")) from = t.substring(9);
+            else if (t.startsWith("@@TO@@ ")) to = t.substring(7);
+            else if (t.startsWith("mWakefulness=")) {
+                String w = t.substring(13);
+                screen = w.startsWith("Awake") || w.startsWith("Dreaming") ? "1" : "0";
+            }
+        }
+        return " listFrom=" + from + " listTo=" + to + " listScreen=" + screen;
     }
 
     /**

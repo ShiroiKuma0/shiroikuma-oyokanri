@@ -274,3 +274,15 @@ Fork replacement for the legacy "Running apps" screen, now **deleted** (`Running
   of the `load` recording carry `owner=<package>` before `name=` when the process works for another
   app. After the fact, `dumpsys activity exit-info <package>` lists a dead renderer with its
   `packageUid`.
+- **+174 — LANDMINE: the idle counters of `/proc/stat` restart at every sleep (白い熊, 2026-12-30).**
+  At each suspend the kernel (5.10) takes cpu1–cpu11 offline and their idle column begins again at 0
+  (measured: cpu11 idle 196 s = exactly the time since the last wake-up, cpu0 19 days). So
+  `busy / (busy + idle)` over a sleep reads far too high: 5.94 cores at 23:04 with 0.55 at work, CPU
+  30 °C; five screen-off episodes from 12-28 to 12-30 were false. **Busy cores = busy jiffies ÷ time
+  awake (`uptimeMillis`)**, `CpuLoad.busyCores`/`parseStat`, used by the monitor and by `LoadWatch.Meter`;
+  never bring the idle column back. A sleep of more than 0.5 s between two ticks restarts the 30 s of
+  "without a break" (the tick is a `Handler` delay, which stands still in sleep, so samples come
+  unevenly). New tokens of the `load` recording: `busyMs`/`awakeMs`/`sleptMs` (since the tick before;
+  -1 = unknown) on every line with figures, `listFrom`/`listTo`/`listScreen` on `capture` — the list is measured
+  after the tick, so its figures and `screen=` are older. Open: 11 of 235 screen-on captures up to +173
+  show many more cores than their processes explain; compare them in recordings from +174 on.

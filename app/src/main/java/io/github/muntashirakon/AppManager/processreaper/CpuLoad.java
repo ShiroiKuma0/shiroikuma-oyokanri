@@ -128,16 +128,17 @@ public final class CpuLoad {
 
     private static final class Snap {
         final long ms;
+        /** {@code uptimeMillis}: stands still while the phone sleeps. */
+        final long upMs;
         final Map<Integer, Long> ticks;
         final long busy;
-        final long total;
         final int online;
 
-        Snap(long ms, Map<Integer, Long> ticks, long busy, long total, int online) {
+        Snap(long ms, long upMs, Map<Integer, Long> ticks, long busy, int online) {
             this.ms = ms;
+            this.upMs = upMs;
             this.ticks = ticks;
             this.busy = busy;
-            this.total = total;
             this.online = online;
         }
     }
@@ -168,8 +169,7 @@ public final class CpuLoad {
 
     /** Parses the lines after {@link #SYSTEM_SECTION} and records one sample with the per-pid ticks. */
     void addSample(@NonNull Map<Integer, Long> ticks, @NonNull List<String> systemLines) {
-        long busy = -1, total = -1;
-        int cores = 0;
+        List<String> statLines = new ArrayList<>();
         List<Policy> policies = new ArrayList<>();
         long refault = -1, majflt = -1;
         int section = 0;  // 0 = /proc/stat, 1 = freq, 2 = vmstat
@@ -184,16 +184,7 @@ public final class CpuLoad {
             }
             String[] f = line.trim().split("\\s+");
             if (section == 0) {
-                if (f.length < 5 || !f[0].startsWith("cpu")) continue;
-                if (f[0].equals("cpu")) {
-                    long sum = 0;
-                    for (int i = 1; i < f.length && i <= 8; i++) sum += parse(f[i]);  // up to steal
-                    long idle = parse(f[4]) + (f.length > 5 ? parse(f[5]) : 0);       // idle + iowait
-                    total = sum;
-                    busy = sum - idle;
-                } else {
-                    cores++;
-                }
+                statLines.add(line);
             } else if (section == 1) {
                 if (f.length < 4) continue;
                 StringBuilder cpus = new StringBuilder();
@@ -211,6 +202,9 @@ public final class CpuLoad {
                 }
             }
         }
+        long[] stat = parseStat(statLines);
+        long busy = stat != null ? stat[0] : -1;
+        int cores = stat != null ? (int) stat[1] : 0;
         if (cores > 0) mCores = Math.max(mCores, cores);  // offline cores drop out of /proc/stat
         if (!policies.isEmpty()) {
             long t = SystemClock.elapsedRealtime();
@@ -234,7 +228,7 @@ public final class CpuLoad {
         mVm[0] = refault;
         mVm[1] = majflt;
         long now = SystemClock.elapsedRealtime();
-        mSnaps.addLast(new Snap(now, ticks, busy, total, cores));
+        mSnaps.addLast(new Snap(now, SystemClock.uptimeMillis(), ticks, busy, cores));
         // Keep the newest sample at or beyond the window's start, so the average spans the full window.
         while (mSnaps.size() > 2) {
             Iterator<Snap> it = mSnaps.iterator();
@@ -244,6 +238,44 @@ public final class CpuLoad {
             else break;
         }
     }
+
+    /**
+     * Fork (白い熊, 2026-12-30): {busy jiffies summed over the cores, cores online} from the
+     * {@code cpu…} lines of {@code /proc/stat}, or null. Busy = user, nice, system, irq, softirq and
+     * steal. The idle and iowait columns are left out on purpose: see {@link #busyCores}.
+     */
+    @Nullable
+    static long[] parseStat(@NonNull List<String> lines) {
+        long busy = -1;
+        int online = 0;
+        for (String line : lines) {
+            String[] f = line.trim().split("\\s+");
+            if (f.length < 5 || !f[0].startsWith("cpu")) continue;
+            if (!f[0].equals("cpu")) {
+                online++;
+                continue;
+            }
+            busy = 0;
+            for (int i = 1; i < f.length && i <= 8; i++) {
+                if (i != 4 && i != 5) busy += parse(f[i]);
+            }
+        }
+        return busy < 0 || online == 0 ? null : new long[]{busy, online};
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30): busy cores = busy time ÷ time awake. <b>Never divide by busy + idle:</b>
+     * at every suspend the kernel takes all cores but cpu0 offline, and their idle counters restart
+     * from zero (Mate XT, kernel 5.10). The idle time then goes missing from the total, and a phone
+     * that slept between two samples read 5.94 busy cores with half a core at work.
+     */
+    static double busyCores(long busyJiffies, long awakeMs, int online) {
+        if (awakeMs < MIN_AWAKE_MS || online <= 0) return Double.NaN;
+        return Math.min(online, Math.max(0, busyJiffies) * 1000.0 / CLK_TCK / awakeMs);
+    }
+
+    /** Less awake time than this between two samples gives no figure (a jiffy is 10 ms). */
+    private static final long MIN_AWAKE_MS = 500L;
 
     private static long parse(String s) {
         try {
@@ -283,12 +315,9 @@ public final class CpuLoad {
     }
 
     private double busyCores(@Nullable Snap a, @Nullable Snap b) {
-        if (a == null || b == null || a == b || a.total < 0 || b.total < 0) return Double.NaN;
-        long dTotal = b.total - a.total, dBusy = b.busy - a.busy;
-        if (dTotal <= 0) return Double.NaN;
-        // Jiffies summed over online cores: busy/total is the busy share of the online cores.
+        if (a == null || b == null || a == b || a.busy < 0 || b.busy < 0) return Double.NaN;
         int online = Math.max(1, b.online > 0 ? b.online : mCores);
-        return online * (double) Math.max(0, dBusy) / dTotal;
+        return busyCores(b.busy - a.busy, b.upMs - a.upMs, online);
     }
 
     /** Cores online in the last sample (the phone switches some off when idle), else the most seen. */

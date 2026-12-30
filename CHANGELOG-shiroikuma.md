@@ -17,6 +17,19 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## Unreleased
+
+### 白い熊 応用管理
+
+- **No more false “Heavy load” alarm from a sleeping phone (+174).** Every sleep resets the idle
+  counters of all cores but one, and the watch divided by them: at 23:04 on 2026-12-30 it reported
+  5.94 busy cores with half a core at work. Busy cores are now the time worked divided by the time
+  awake, in the watch and in the process monitor, and a sleep restarts the 30 seconds that a load
+  must last. A real load is still reported, with the screen off too.
+- **The heavy-load recording says more (+174).** Every reading notes the time worked, awake and
+  asleep since the one before, and a process list notes when it was measured and whether the screen
+  was on.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+173 — 2026-12-30
 
 ### 白い熊 応用管理
