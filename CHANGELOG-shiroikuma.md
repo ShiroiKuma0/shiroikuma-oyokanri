@@ -17,13 +17,21 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
-## Unreleased
+## 4.1.1+2026-11-03.19-47.gdc4154f4+173 — 2026-12-30
 
 ### 白い熊 応用管理
 
 - **The “Heavy load” notification names the app behind a WebView (+173).** It said only “Huawei
   WebView 200 %”. Now it says which app the WebView works for, for example “白い熊 記事 (WebView)
   200 %”, and the heavy-load recording notes the owner too.
+- **The unit tests run again.** They had stopped compiling when the VirusTotal upload gained its
+  progress display, and the 14 tests of new and converted backups still expected upstream’s
+  directory layout. All 506 pass now, and the debug variant compiles again. Nothing of this
+  changes the app itself.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
 
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+172 — 2026-12-30
 
