@@ -28,3 +28,35 @@
   MATCH_UNINSTALLED_PACKAGES)` for a list, `FreezeUtils.isFrozen(liveAi)` per row.
 - **`AppsProfile.packages` is a `String[]`, not a `List`** — copy it with
   `Collections.addAll(set, profile.packages)`. Read a field's type before using it.
+
+## `com.huawei.systemmanager` (Optimizer) — what a freeze would do (investigated 2026-12-30)
+
+Read from the decompiled APK (14.2.0.681) and the framework jars; **nothing was tried on the phone**.
+“Verified” means seen in code or in a dump, not measured as an effect.
+
+- **Three of the four gates do not hold on this package.** Force-stop is undone at once
+  (`HwCoreAppHelperService` in `com.huawei.systemserver` restarts `MainService` on
+  `PACKAGE_RESTARTED`). `pm disable-user` is **silently ignored** when the caller is uid 2000 or
+  `com.android.shell` (`PackageManagerService.setEnabledSetting`: “not allowed to disable
+  systemmanager in adb shell”) — no exception, so re-read. A disable by other means is re-enabled
+  at boot (`HwAntiMalPlugin.checkIfTopAppsDisabled`). Suspend: not on Huawei’s forbid list
+  (inferred). **Hide is the only gate that takes it down** (verified in code, untried).
+- **The network does not wait for it.** Per-app Wi-Fi/mobile rules live in
+  `/data/system/hwnetpolicy.xml` and are stored, re-applied at boot and enforced by the framework
+  (`HwNetworkPolicyManagerService`). Nothing in the mobile-data, Wi-Fi-link or VPN path binds it.
+- **What a hidden Optimizer does cost on the network side:** no screen to edit those rules; no
+  clean-up of a rule when its app is uninstalled (a recycled uid could inherit it — inferred); the
+  roaming flag for per-app rules stops following the SIM (**never hide it while roaming**);
+  `WifiManager.setWifiEnabled` from a third-party app with target SDK below 29 waits 20 s in
+  `HoldDialogShowService` and is refused (自由作業盤 uses `svc wifi` as shell and is not held).
+- **What else it costs:** the Battery page, the per-app notification screens, App launch (the
+  起動マネージャー pill and 自由作業盤’s task drive this package’s windows), iAware start-up entries for
+  newly installed apps, the SMS-send confirmation for third-party apps (`RequestAuthActivity`),
+  app lock.
+- **Its reporting is mostly gated off here already:** `ro.config.hw_optb` = 999 takes the overseas
+  branch, `user_experience_involved` = 0 stops the HiView events, the cloud virus engines are
+  dropped while `hsm.policy.status` is unset, and only `AutoCleanReceiveJobService` and
+  `FreeTimeScanJobService` are scheduled. Actual traffic was never captured. It shares uid 1000, so
+  no per-uid firewall can isolate it; only host-name blocking can.
+- **The note “Necessary for network stability.”** has no recorded experiment behind it: the one
+  trace (2026-06-14, O2 dropping after a mass freeze) was pinned on another app the same day.
