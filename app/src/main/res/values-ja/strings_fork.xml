@@ -1684,6 +1684,7 @@
     <string name="load_watch_text_heat">%1$s が %2$s °C です。</string>
     <string name="load_watch_text_busiest">負荷の高い順: %s。</string>
     <string name="load_watch_proc">%1$s %2$s %%</string>
+    <string name="load_watch_owned">%1$s（%2$s）</string>
     <string name="load_watch_joiner">、</string>
     <string name="restart_soon_channel">再起動の時期</string>
     <string name="restart_soon_title">近いうちに端末を再起動してください</string>

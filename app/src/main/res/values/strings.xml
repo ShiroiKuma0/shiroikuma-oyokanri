@@ -3680,6 +3680,7 @@
     <string name="load_watch_text_heat">%1$s at %2$s °C.</string>
     <string name="load_watch_text_busiest">Busiest: %s.</string>
     <string name="load_watch_proc">%1$s %2$s %%</string>
+    <string name="load_watch_owned">%1$s (%2$s)</string>
     <string name="load_watch_joiner">,\u0020</string>
     <string name="restart_soon_channel">Restart due</string>
     <string name="restart_soon_title">Restart the phone soon</string>

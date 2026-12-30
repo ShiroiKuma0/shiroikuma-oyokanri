@@ -265,4 +265,12 @@ Fork replacement for the legacy "Running apps" screen, now **deleted** (`Running
   `restart_warn`, default on). (5) Measured the same evening: the hall sensor’s 1 ms rate is
   harmless (on-change, last event four hours old); the sensor path’s ~25 % of a core was
   自由作業盤’s accelerometer listener at 5 ms (class `jr7`, registered with its standby screen).
-
+- **+173 — the heavy-load notification names the app behind a WebView (白い熊, 2026-12-30).** A
+  renderer runs as `com.huawei.webview:sandboxed_process0…` under a throw-away uid (`u0_i9971`), so
+  "Huawei WebView 200 %" hid the culprit (記事's background refresh). `LoadWatch.parseOwners` reads the
+  owner from `dumpsys activity processes` (60 ms): `ProcessRecord{… <pid>:<name>/u0a366i971}` = app uid
+  10366, isolated uid 99971. Read before **and** after `top`, because a renderer lives only seconds
+  (that one died 0.5 s after the capture). Shown as "記事 (WebView)" (`load_watch_owned`); `proc` lines
+  of the `load` recording carry `owner=<package>` before `name=` when the process works for another
+  app. After the fact, `dumpsys activity exit-info <package>` lists a dead renderer with its
+  `packageUid`.

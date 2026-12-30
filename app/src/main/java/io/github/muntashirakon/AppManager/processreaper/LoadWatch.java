@@ -10,10 +10,13 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.BatteryManager;
 import android.os.PowerManager;
+import android.os.Process;
 import android.os.SystemClock;
+import android.util.SparseIntArray;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -108,10 +111,14 @@ public final class LoadWatch {
         final double pct;
         @NonNull
         final String name;
+        /** The app a sandboxed process works for, or null when it is its own (or unknown). */
+        @Nullable
+        final String owner;
 
-        Proc(double pct, @NonNull String name) {
+        Proc(double pct, @NonNull String name, @Nullable String owner) {
             this.pct = pct;
             this.name = name;
+            this.owner = owner;
         }
     }
 
@@ -223,7 +230,7 @@ public final class LoadWatch {
         PackageManager pm = ctx.getPackageManager();
         for (int i = 0; i < procs.size() && i < 3; i++) {
             if (who.length() > 0) who.append(ctx.getString(R.string.load_watch_joiner));
-            who.append(ctx.getString(R.string.load_watch_proc, label(pm, procs.get(i).name),
+            who.append(ctx.getString(R.string.load_watch_proc, label(ctx, pm, procs.get(i)),
                     String.format(Locale.US, "%.0f", procs.get(i).pct)));
         }
         String what;
@@ -299,11 +306,13 @@ public final class LoadWatch {
         List<Proc> procs = new ArrayList<>();
         try {
             // Two iterations: the first of a batch top is its start-up, the second the 3 s after it.
-            Runner.Result r = Runner.runCommand(
-                    "top -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,USER,%CPU,RES,TIME+,ARGS -s 3 2>/dev/null;"
+            // The owners are read before and after: a renderer may start or end in between.
+            Runner.Result r = Runner.runCommand(OWNERS_CMD + ";"
+                            + " top -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,USER,%CPU,RES,TIME+,ARGS -s 3 2>/dev/null;"
                             + " echo @@THREADS@@;"
                             + " top -H -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,TID,USER,%CPU,CMD,NAME -s 4 2>/dev/null;"
-                            + " echo @@TOP@@; dumpsys activity activities 2>/dev/null | grep ResumedActivity");
+                            + " echo @@TOP@@; dumpsys activity activities 2>/dev/null | grep ResumedActivity; "
+                            + OWNERS_CMD);
             if (r == null) return procs;
             List<String> out = r.getOutputAsList();
             int threads = out.indexOf("@@THREADS@@"), top = out.indexOf("@@TOP@@");
@@ -317,17 +326,25 @@ public final class LoadWatch {
                 }
             }
             if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "capture fg=" + (fg != null ? fg : "?") + figures);
+            SparseIntArray ownerUids = parseOwners(out);
+            PackageManager pm = ctx.getPackageManager();
             int n = 0;
             for (String line : lastBlock(out.subList(0, threads))) {
                 String[] f = line.trim().split("\\s+", 6);
                 if (f.length < 6 || f[5].startsWith("top ")) continue;
                 if (++n > TOP_ROWS) break;
+                String name = f[5].split("\\s+")[0];
+                String owner = null;
+                try {
+                    owner = owner(pm, ownerUids.get(Integer.parseInt(f[0]), -1), name);
+                } catch (NumberFormatException ignore) {
+                }
                 if (record) {
                     ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "proc pid=" + f[0] + " user=" + f[1] + " pct=" + f[2]
-                            + " res=" + f[3] + " time=" + f[4] + " name=" + f[5]);
+                            + " res=" + f[3] + " time=" + f[4] + (owner != null ? " owner=" + owner : "") + " name=" + f[5]);
                 }
                 try {
-                    procs.add(new Proc(Double.parseDouble(f[2]), f[5].split("\\s+")[0]));
+                    procs.add(new Proc(Double.parseDouble(f[2]), name, owner));
                 } catch (NumberFormatException ignore) {
                 }
             }
@@ -342,6 +359,55 @@ public final class LoadWatch {
         } catch (Throwable ignore) {
         }
         return procs;
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30): whose sandboxed process it is. A WebView renderer runs as
+     * {@code com.huawei.webview:sandboxed_process0…} under a throw-away uid, so "Huawei WebView 200 %"
+     * hid that 記事 was the app at work. The activity manager's process records carry the owner's uid:
+     * {@code *APP* UID 99971 ProcessRecord{c230d0b 29352:com.huawei.webview:…/u0a366i971}} — user 0,
+     * app 366, isolated 971. (60 ms on the Mate XT.)
+     */
+    private static final String OWNERS_CMD = "dumpsys activity processes 2>/dev/null | grep -E 'ProcessRecord\\{.*/u[0-9]+a[0-9]+i[0-9]+\\}'";
+    private static final Pattern ISOLATED = Pattern.compile("ProcessRecord\\{\\S+ (\\d+):\\S+/u(\\d+)a(\\d+)i\\d+\\}");
+
+    /** pid of an isolated process → the uid of the app it belongs to; other lines are passed over. */
+    @VisibleForTesting
+    @NonNull
+    static SparseIntArray parseOwners(@NonNull List<String> lines) {
+        SparseIntArray owners = new SparseIntArray();
+        for (String line : lines) {
+            Matcher m = ISOLATED.matcher(line);
+            if (!m.find()) continue;
+            try {
+                owners.put(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)) * 100_000
+                        + Process.FIRST_APPLICATION_UID + Integer.parseInt(m.group(3)));
+            } catch (NumberFormatException ignore) {
+            }
+        }
+        return owners;
+    }
+
+    /** The package behind {@code uid} when it is another one than the process is named after. */
+    @Nullable
+    private static String owner(@NonNull PackageManager pm, int uid, @NonNull String name) {
+        if (uid < 0) return null;
+        String[] pkgs = pm.getPackagesForUid(uid);
+        if (pkgs == null || pkgs.length == 0) return null;
+        int colon = name.indexOf(':');
+        String own = colon > 0 ? name.substring(0, colon) : name;
+        for (String pkg : pkgs) {
+            if (pkg.equals(own)) return null;
+        }
+        return pkgs[0];
+    }
+
+    /** "白い熊 記事 (WebView)" for a process working for another app, else the process's own label. */
+    @NonNull
+    private static String label(@NonNull Context ctx, @NonNull PackageManager pm, @NonNull Proc p) {
+        if (p.owner == null) return label(pm, p.name);
+        String part = p.name.toLowerCase(Locale.ROOT).contains("webview") ? "WebView" : label(pm, p.name);
+        return ctx.getString(R.string.load_watch_owned, label(pm, p.owner), part);
     }
 
     /** The rows under the last header line ("PID …") of a batch top's output. */
