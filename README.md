@@ -25,9 +25,9 @@ actions**, readable **per-app backups**, a **remote-triggerable settings export*
 **battery-exemption toggle** and an **EMUI startup-manager hand-off** to the automation sister app,
 and the **AM Debug** toolset unlocked in a normal release build.
 
-**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+165`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
+**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+172`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
 
-<sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **164**.</sub>
+<sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **172**.</sub>
 
 </div>
 
@@ -233,7 +233,9 @@ included. Text, background, top bar, buttons, dialogs, menus, bottom sheets, swi
 the icon colours are each a role with its own swatch; a role left alone follows the two base
 colours, and from Android 11 the parts the theme itself draws follow the settings too. Buttons are
 outlined pills throughout — the main action thick and bold, a deleting one red — and menu icons are
-coloured by what a row does. The UI page is a screen of its own: an *App settings* pill, a chip
+coloured by what a row does. **In a dialog that destroys or overwrites something, the thick button is
+always the safe one** — Cancel — while the dangerous choice beside it is thin and red, or orange
+where a backup is restored. The UI page is a screen of its own: an *App settings* pill, a chip
 index that jumps to a section and reorders by dragging, and sections that fold.
 
 ## 🧊 A freeze that closes every gate — and four switches to choose how many
@@ -300,8 +302,8 @@ from the top, because a hidden package is reported as not installed and nothing 
 be touched while it stands. What it reached is then **re-read and compared**, so a rung this phone
 cannot manage is reported rather than claimed.
 
-In the single-app pane the rung the app is **standing on is drawn filled**, from the same number the
-row's badge shows, and tapping that lit rung releases it — one pill is both the way in and the way
+In the single-app pane the rung the app is **standing on has a thick light-blue frame**, from the same
+number the row's badge shows, and tapping that lit rung releases it — one pill is both the way in and the way
 out.
 
 ---
@@ -375,6 +377,8 @@ A from-scratch replacement for the legacy "Running apps" screen, built for actua
   busy, the **live wallpaper** and the apps holding **overlay windows**. The fine tiles fold away,
   so a healthy phone shows one line; a short burst or the charging animation does not raise
   “Busy”. A tap on the Heat tile lists every sensor with where it starts to throttle.
+- A **heavy-load watch** that catches the burst nobody was looking at: when cores stay busy or the
+  phone gets hot, it records the busiest processes and threads and names them in a notification.
 - A **smart kill router** — app packages get force-stopped, orphaned shell processes get a signal —
   with a built-in denylist (Shizuku, the privilege chain, IMEs, the launcher…) plus a **user-editable
   protected set** (tap to Protect/Allow, long-press to override even the built-ins).
@@ -467,6 +471,8 @@ among them.
 The app list does more without a trip into details:
 
 - A one-tap **force-stop ✕** on every running app (next to the freeze snowflake under the icon).
+- **Uninstall asks right there**, in a warning dialog over the list, and the pane's action pills carry
+  icons coloured by what they do — anything that destroys is red all over.
 - A tap on the **app icon** opens that app's Snooping page; the rest of the icon column stays a
   freeze/unfreeze toggle, with an at-a-glance snowflake indicator.
 - **Suspended apps read apart from merely frozen ones** at a glance: a violet padlock in place of the

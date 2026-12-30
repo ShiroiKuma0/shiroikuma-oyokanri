@@ -17,7 +17,7 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
-## Unreleased
+## 4.1.1+2026-11-03.19-47.gdc4154f4+172 — 2026-12-30
 
 ### 白い熊 応用管理
 
@@ -46,6 +46,24 @@ retagged.
   Buttons). A backup that replaces the old one, a replaced file or KeyStore, and a new
   authorization key or automation token are red.
 - **App info shows new values after a refresh (+168).** The page kept the rows it had drawn first.
+- **The warning dialogs of the device-policy locks have their red button back (+171).** The red was
+  painted over as the dialog opened.
+- **The process monitor lists its processes again after weeks of uptime (+166).** One counter of the
+  system process had grown past 32 bits, the whole list failed on it, and the monitor showed “No
+  processes”. The counters are wide enough now, a process that cannot be read costs only its own
+  row, and a list that fails says so with the reason.
+- **Heavy load is recorded and announced (+166).** When more than 3 cores stay busy for 30 seconds, a
+  CPU sensor reaches 75 °C or the casing gets warm, the background watch records the ten busiest
+  processes and threads, the temperatures and the app on top. If it lasts, a notification names the
+  busiest apps, at most once in 15 minutes. Both have a switch under Diagnostics.
+- **“Restart the phone soon” (+166).** A notification when the kernel has room for fewer than 100
+  filter programs, well before new apps stop starting. It has a switch too.
+- **“Phone hot” means lasting heat (+166).** The Heat tile judges the last 30 seconds and the casing;
+  a spike of a few seconds is shown as “brief peak”.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
 
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+165 — 2026-12-25
 
