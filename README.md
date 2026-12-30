@@ -25,9 +25,9 @@ actions**, readable **per-app backups**, a **remote-triggerable settings export*
 **battery-exemption toggle** and an **EMUI startup-manager hand-off** to the automation sister app,
 and the **AM Debug** toolset unlocked in a normal release build.
 
-**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+173`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
+**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+174`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
 
-<sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **173**.</sub>
+<sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **174**.</sub>
 
 </div>
 
@@ -379,6 +379,7 @@ A from-scratch replacement for the legacy "Running apps" screen, built for actua
   “Busy”. A tap on the Heat tile lists every sensor with where it starts to throttle.
 - A **heavy-load watch** that catches the burst nobody was looking at: when cores stay busy or the
   phone gets hot, it records the busiest processes and threads and names them in a notification — a WebView by the app it works for.
+  Load is measured against the time awake, so a sleeping phone raises no false alarm.
 - A **smart kill router** — app packages get force-stopped, orphaned shell processes get a signal —
   with a built-in denylist (Shizuku, the privilege chain, IMEs, the launcher…) plus a **user-editable
   protected set** (tap to Protect/Allow, long-press to override even the built-ins).

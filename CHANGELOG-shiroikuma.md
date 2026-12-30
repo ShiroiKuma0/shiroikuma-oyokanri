@@ -17,7 +17,7 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
-## Unreleased
+## 4.1.1+2026-11-03.19-47.gdc4154f4+174 — 2026-12-30
 
 ### 白い熊 応用管理
 
@@ -29,6 +29,10 @@ retagged.
 - **The heavy-load recording says more (+174).** Every reading notes the time worked, awake and
   asleep since the one before, and a process list notes when it was measured and whether the screen
   was on.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
 
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+173 — 2026-12-30
 
