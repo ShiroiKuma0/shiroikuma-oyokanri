@@ -28,7 +28,8 @@ public class VirusTotalTest {
         assert classLoader != null;
         File baseApk = new File(classLoader.getResource(OABConverter.PATH_SUFFIX).getFile(), "dnsfilter.android/base.apk");
         try (FileInputStream fis = new FileInputStream(baseApk)) {
-            VirusTotal.ResponseV3<String> vtFileScanMeta = vt.uploadFile("dnsfilter.android", fis);
+            VirusTotal.ResponseV3<String> vtFileScanMeta = vt.uploadFile("dnsfilter.android", fis,
+                    baseApk.length(), null);
             System.out.println(vtFileScanMeta);
         }
     }

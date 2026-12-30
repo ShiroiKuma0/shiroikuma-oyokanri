@@ -19,7 +19,7 @@ import java.util.List;
 
 import io.github.muntashirakon.AppManager.backup.BackupException;
 import io.github.muntashirakon.AppManager.backup.BackupItems;
-import io.github.muntashirakon.AppManager.backup.BackupUtils;
+import io.github.muntashirakon.AppManager.backup.BackupTestUtils;
 import io.github.muntashirakon.AppManager.backup.MetadataManager;
 import io.github.muntashirakon.AppManager.backup.struct.BackupMetadataV5;
 import io.github.muntashirakon.AppManager.settings.Prefs;
@@ -86,10 +86,8 @@ public class TBConverterTest {
         Path propFile = Paths.get(new File(backupLocation, PACKAGE_NAME_FULL + "-20210529-164214.properties"));
         TBConverter tbConvert = new TBConverter(propFile);
         tbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        Path newBackupLocation = BackupTestUtils.getOnlyBackup(PACKAGE_NAME_FULL);
+        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupTestUtils.getRelativeDir(newBackupLocation));
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -116,10 +114,8 @@ public class TBConverterTest {
         Path propFile = Paths.get(new File(backupLocation, PACKAGE_NAME_APK_INT + "-20210529-164210.properties"));
         TBConverter tbConvert = new TBConverter(propFile);
         tbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        Path newBackupLocation = BackupTestUtils.getOnlyBackup(PACKAGE_NAME_APK_INT);
+        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupTestUtils.getRelativeDir(newBackupLocation));
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -144,10 +140,8 @@ public class TBConverterTest {
         Path propFile = Paths.get(new File(backupLocation, PACKAGE_NAME_INT + "-20210529-164219.properties"));
         TBConverter tbConvert = new TBConverter(propFile);
         tbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        Path newBackupLocation = BackupTestUtils.getOnlyBackup(PACKAGE_NAME_INT);
+        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupTestUtils.getRelativeDir(newBackupLocation));
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -165,10 +159,8 @@ public class TBConverterTest {
         Path propFile = Paths.get(new File(backupLocation, PACKAGE_NAME_APK + "-20210530-111646.properties"));
         TBConverter tbConvert = new TBConverter(propFile);
         tbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        Path newBackupLocation = BackupTestUtils.getOnlyBackup(PACKAGE_NAME_APK);
+        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupTestUtils.getRelativeDir(newBackupLocation));
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);

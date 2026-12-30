@@ -60,12 +60,10 @@ public class BackupManagerTest {
         BackupManager bm = new BackupManager();
         BackupOpOptions options = new BackupOpOptions("dnsfilter.android", 0, 1110, null, true);
         bm.backup(options, null);
-        Path[] backupPaths = Prefs.Storage.getAppManagerDirectory().findFile(BackupItems.BACKUP_DIRECTORY).listFiles();
-        assertEquals(1, backupPaths.length);
-        Path backupPath = backupPaths[0];
-        String backupUuid = backupPath.getName();
-        assertTrue(BackupUtils.isUuid(backupUuid));
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(backupUuid));
+        String backupDir = BackupTestUtils.getRelativeDir(
+                BackupTestUtils.getOnlyBackup("dnsfilter.android"));
+        assertTrue(backupDir, backupDir.matches("dnsfilter\\.android/\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}"));
+        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(backupDir);
         assertEquals(1, backupItem.getSourceFiles().length);
         assertEquals(1, backupItem.getDataFiles(0).length);
         assertEquals(1, backupItem.getDataFiles(1).length);
@@ -82,7 +80,7 @@ public class BackupManagerTest {
         assertEquals(2, metadata.metadata.dataDirs.length);
         assertEquals(BuildConfig.APPLICATION_ID, metadata.metadata.installer);
         assertFalse(metadata.metadata.isSplitApk);
-        bm.verify(BackupUtils.getV5RelativeDir(backupUuid));
+        bm.verify(backupDir);
     }
 
     @Test
@@ -95,12 +93,10 @@ public class BackupManagerTest {
         BackupManager bm = new BackupManager();
         BackupOpOptions options = new BackupOpOptions("dnsfilter.android", 0, 1110 | BackupFlags.BACKUP_MULTIPLE, "test_backup", false);
         bm.backup(options, null);
-        Path[] backupPaths = Prefs.Storage.getAppManagerDirectory().findFile(BackupItems.BACKUP_DIRECTORY).listFiles();
-        assertEquals(1, backupPaths.length);
-        Path backupPath = backupPaths[0];
-        String backupUuid = backupPath.getName();
-        assertTrue(BackupUtils.isUuid(backupUuid));
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(backupUuid));
+        String backupDir = BackupTestUtils.getRelativeDir(
+                BackupTestUtils.getOnlyBackup("dnsfilter.android"));
+        assertEquals("dnsfilter.android/test_backup", backupDir);
+        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(backupDir);
         assertEquals(1, backupItem.getSourceFiles().length);
         assertEquals(1, backupItem.getDataFiles(0).length);
         assertEquals(1, backupItem.getDataFiles(1).length);
@@ -117,7 +113,7 @@ public class BackupManagerTest {
         assertEquals(2, metadata.metadata.dataDirs.length);
         assertEquals(BuildConfig.APPLICATION_ID, metadata.metadata.installer);
         assertFalse(metadata.metadata.isSplitApk);
-        bm.verify(BackupUtils.getV5RelativeDir(backupUuid));
+        bm.verify(backupDir);
     }
 
     @Test
