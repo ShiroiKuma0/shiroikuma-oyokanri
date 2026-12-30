@@ -50,6 +50,7 @@ import io.github.muntashirakon.AppManager.settings.crypto.ECCCryptoSelectionDial
 import io.github.muntashirakon.AppManager.settings.crypto.OpenPgpKeySelectionDialogFragment;
 import io.github.muntashirakon.AppManager.settings.crypto.RSACryptoSelectionDialogFragment;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.dialog.DialogTitleBuilder;
 import io.github.muntashirakon.dialog.SearchableItemsDialogBuilder;
 import io.github.muntashirakon.dialog.SearchableMultiChoiceDialogBuilder;
@@ -270,7 +271,7 @@ public class BackupRestorePreferences extends PreferenceFragment {
                                     default:
                                         path = "";
                                 }
-                                ForkDialog.present(ForkDialog.builder(mActivity)
+                                Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                                         .setTitle(R.string.pref_import_backups)
                                         .setMessage(R.string.import_backups_warning_delete_backups_after_import)
                                         .setPositiveButton(R.string.no, (dialog1, which1) -> {
@@ -281,7 +282,7 @@ public class BackupRestorePreferences extends PreferenceFragment {
                                             mDeleteBackupsAfterImport = true;
                                             mSafSelectImportDirectory.launch(getSafIntent(path));
                                         })
-                                        .setNeutralButton(R.string.cancel, null));
+                                        .setNeutralButton(R.string.cancel, null)));
                             })
                             .setNegativeButton(R.string.close, null)
                             .show();

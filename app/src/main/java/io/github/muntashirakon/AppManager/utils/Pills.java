@@ -18,6 +18,7 @@ import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.ColorUtils;
 
@@ -38,6 +39,11 @@ import io.github.muntashirakon.AppManager.R;
  * floating button, top bar and switch to this class, so a screen nobody remembered is covered
  * as well. A button built in code calls {@link #button} itself.
  *
+ * <p><b>The main button of a dialog that destroys something is the safe one</b> (白い熊, 2026-12-30:
+ * “the main button on the right should be Cancel — always the safe button”). Cancel or No goes into
+ * the POSITIVE slot, which is the right-hand, 3 dp one; the deleting choice goes into the NEGATIVE
+ * slot. Do not “fix” such a dialog by swapping them back.
+ *
  * <p>Left alone on purpose (白い熊, 2026-11-21): a button that is only a glyph (no label), and
  * a checkable button of a selector — a selection may mark its state with a fill.
  */
@@ -50,8 +56,9 @@ public final class Pills {
 
     /** Labels that delete something: a button carrying one is red. */
     private static final int[] DESTRUCTIVE = {
-            R.string.delete, R.string.uninstall, R.string.delete_backup, R.string.clear_data,
-            R.string.diag_purge, R.string.discard,
+            R.string.delete, R.string.uninstall, R.string.uninstall_updates, R.string.delete_backup, R.string.clear_data,
+            R.string.diag_purge, R.string.diag_purge_confirm, R.string.confirm_file_deletion, R.string.discard,
+            R.string.item_remove, R.string.remove_from_profile,
     };
 
     @NonNull
@@ -108,16 +115,55 @@ public final class Pills {
 
     /** Make {@code b} a pill now. */
     public static void button(@NonNull MaterialButton b, boolean main) {
-        button(b, main, isDestructiveLabel(b.getContext(), b.getText()));
+        Object role = b.getTag(R.id.fork_pill_role);
+        if (role instanceof String) button(b, main, (String) role);
+        else button(b, main, isDestructiveLabel(b.getContext(), b.getText()));
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30: “for deletes and removes their pill always red”): the NEGATIVE button of
+     * a shown dialog is red, for a deleting choice whose label (“Yes”, “OK”, “Clear”) does not say so
+     * by itself. The button is styled when it is attached, which is after {@code show()} returns, so a
+     * colour set directly on it here would be painted over.
+     */
+    @NonNull
+    public static AlertDialog danger(@NonNull AlertDialog dialog) {
+        return mark(dialog, ForkPalette.DELETE);
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30): the same for a restore, in the restore colour (orange): the present
+     * data is replaced by the backup’s. Any other overwrite is {@link #danger} — red.
+     */
+    @NonNull
+    public static AlertDialog restoring(@NonNull AlertDialog dialog) {
+        return mark(dialog, ForkPalette.RESTORE);
+    }
+
+    @NonNull
+    private static AlertDialog mark(@NonNull AlertDialog dialog, @NonNull String role) {
+        View b = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if (b != null) {
+            b.setTag(R.id.fork_pill_role, role);
+            if (b instanceof MaterialButton && b.getTag(R.id.fork_pill_done) != null) {
+                button((MaterialButton) b, false, role);
+            }
+        }
+        return dialog;
     }
 
     public static void button(@NonNull MaterialButton b, boolean main, boolean destructive) {
+        button(b, main, destructive ? ForkPalette.DELETE : null);
+    }
+
+    /** {@code role}: the colour of frame and label alike; null for an ordinary button. */
+    private static void button(@NonNull MaterialButton b, boolean main, @Nullable String role) {
         try {
             Context context = b.getContext();
             float d = context.getResources().getDisplayMetrics().density;
-            int frame = destructive ? ForkPalette.get(context, ForkPalette.DELETE)
+            int frame = role != null ? ForkPalette.get(context, role)
                     : ForkPalette.get(context, ForkPalette.BUTTON_FRAME);
-            int text = destructive ? frame : ForkPalette.get(context, ForkPalette.BUTTON_TEXT);
+            int text = role != null ? frame : ForkPalette.get(context, ForkPalette.BUTTON_TEXT);
             if (b.isCheckable()) {
                 // A segment of a selector: the fill marks the chosen one, the frame stays.
                 int ground = ForkPalette.get(context, ForkPalette.GROUND);
@@ -140,7 +186,7 @@ public final class Pills {
                 // An icon beside a label is coloured by what the button does — told, as in the
                 // menus, from the name of the button's id (a tile of a bottom sheet, a list action).
                 int icon = text;
-                if (!destructive) {
+                if (role == null) {
                     try {
                         if (b.getId() != View.NO_ID) {
                             icon = ForkPalette.get(context, MenuPills.roleForName(

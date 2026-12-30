@@ -72,6 +72,7 @@ import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.settings.SettingsActivity;
 import io.github.muntashirakon.AppManager.shortcut.CreateShortcutDialogFragment;
 import io.github.muntashirakon.AppManager.utils.FileUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.Utils;
@@ -1136,15 +1137,16 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             // Duplicate found. Ask user for what to do.
             CountDownLatch waitForUser = new CountDownLatch(1);
             AtomicReference<Boolean> keepBoth = new AtomicReference<>(null);
-            ThreadUtils.postOnMainThread(() -> new MaterialAlertDialogBuilder(requireContext())
+            ThreadUtils.postOnMainThread(() -> Pills.danger(new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.conflict_detected_while_copying)
                     .setMessage(getString(R.string.conflict_detected_while_copying_message, name))
                     .setCancelable(false)
                     .setOnDismissListener(dialog -> waitForUser.countDown())
-                    .setPositiveButton(R.string.replace, (dialog, which) -> keepBoth.set(false))
-                    .setNegativeButton(R.string.action_stop_service, (dialog, which) -> keepBoth.set(null))
+                    // Fork: the safe choice is the main button (see Pills).
+                    .setNegativeButton(R.string.replace, (dialog, which) -> keepBoth.set(false))
+                    .setPositiveButton(R.string.action_stop_service, (dialog, which) -> keepBoth.set(null))
                     .setNeutralButton(R.string.copy_keep_both_file, (dialog, which) -> keepBoth.set(true))
-                    .show());
+                    .show()));
             try {
                 waitForUser.await();
             } catch (InterruptedException ignore) {

@@ -61,6 +61,7 @@ import io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragmen
 import io.github.muntashirakon.AppManager.fm.dialogs.RenameDialogFragment;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.utils.ExUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.StoragePermission;
 import io.github.muntashirakon.AppManager.utils.StorageUtils;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
@@ -499,18 +500,19 @@ public class FmActivity extends BaseActivity {
                         || ContentResolver.SCHEME_CONTENT.equals(uri.getScheme());
                 if (removable) {
                     menu.add(R.string.item_remove).setOnMenuItemClickListener(menuItem -> {
-                        new MaterialAlertDialogBuilder(mFmActivity)
+                        Pills.danger(new MaterialAlertDialogBuilder(mFmActivity)
                                 .setTitle(context.getString(R.string.remove_filename, item.name))
                                 .setMessage(R.string.are_you_sure)
-                                .setNegativeButton(R.string.no, null)
-                                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                                // Fork: the safe choice is the main button (see Pills).
+                                .setPositiveButton(R.string.no, null)
+                                .setNegativeButton(R.string.yes, (dialog, which) -> {
                                     if (item.type == FmDrawerItem.ITEM_TYPE_LOCATION) {
                                         mFmActivity.mViewModel.releaseUri(uri);
                                     } else if (item.type == FmDrawerItem.ITEM_TYPE_FAVORITE) {
                                         mFmActivity.mViewModel.removeFavorite(item.id);
                                     }
                                 })
-                                .show();
+                                .show());
                         return true;
                     });
                 }

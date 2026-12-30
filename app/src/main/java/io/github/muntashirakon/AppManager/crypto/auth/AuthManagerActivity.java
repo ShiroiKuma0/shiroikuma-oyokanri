@@ -15,6 +15,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.utils.Pills;
 
 public class AuthManagerActivity extends BaseActivity {
     private TextInputLayout mAuthKeyLayout;
@@ -28,16 +29,17 @@ public class AuthManagerActivity extends BaseActivity {
         mAuthKeyLayout = findViewById(R.id.auth_field);
         mAuthKeyField = findViewById(android.R.id.text1);
         mAuthKeyField.setText(AuthManager.getKey());
-        mAuthKeyLayout.setEndIconOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+        mAuthKeyLayout.setEndIconOnClickListener(v -> Pills.danger(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.regenerate_auth_key)
                 .setMessage(R.string.regenerate_auth_key_warning)
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.no, null)
+                .setNegativeButton(R.string.yes, (dialog, which) -> {
                     String authKey = AuthManager.generateKey();
                     AuthManager.setKey(authKey);
                     mAuthKeyField.setText(authKey);
                 })
-                .show());
+                .show()));
     }
 
     @Override

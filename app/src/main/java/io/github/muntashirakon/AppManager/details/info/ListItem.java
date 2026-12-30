@@ -8,9 +8,8 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 
-import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
 
 class ListItem {
     @IntDef(value = {
@@ -34,12 +33,11 @@ class ListItem {
     private CharSequence mTitle;
     @Nullable
     private CharSequence mSubtitle;
+    // Fork (白い熊, 2026-12-30): every row has an icon, coloured by a role of the palette.
     @DrawableRes
-    private int mActionIconRes;
-    @StringRes
-    private int mActionContentDescriptionRes;
-    @Nullable
-    private CharSequence mActionContentDescription;
+    private int mIconRes;
+    @NonNull
+    private String mIconRole = ForkPalette.ICON_VIEW;
     @Nullable
     private View.OnClickListener mOnActionClickListener;
     private boolean mIsSelectable;
@@ -55,6 +53,7 @@ class ListItem {
     @NonNull
     public static ListItem newInlineItem(@Nullable CharSequence title, @Nullable CharSequence subtitle) {
         ListItem listItem = new ListItem(LIST_ITEM_INLINE);
+        listItem.mIsSelectable = true;
         listItem.mTitle = title;
         listItem.mSubtitle = subtitle;
         return listItem;
@@ -85,7 +84,6 @@ class ListItem {
         listItem.mIsSelectable = true;
         listItem.mTitle = title;
         listItem.mSubtitle = subtitle;
-        listItem.mActionIconRes = R.drawable.ic_open_in_new;
         listItem.mOnActionClickListener = actionListener;
         return listItem;
     }
@@ -112,13 +110,21 @@ class ListItem {
         this.mSubtitle = subtitle;
     }
 
-    @DrawableRes
-    public int getActionIconRes() {
-        return mActionIconRes;
+    @NonNull
+    public ListItem icon(@DrawableRes int iconRes, @NonNull String role) {
+        mIconRes = iconRes;
+        mIconRole = role;
+        return this;
     }
 
-    public void setActionIcon(@DrawableRes int actionIcon) {
-        this.mActionIconRes = actionIcon;
+    @DrawableRes
+    public int getIconRes() {
+        return mIconRes;
+    }
+
+    @NonNull
+    public String getIconRole() {
+        return mIconRole;
     }
 
     @Nullable
@@ -128,24 +134,6 @@ class ListItem {
 
     public void setOnActionClickListener(@Nullable View.OnClickListener onActionClickListener) {
         this.mOnActionClickListener = onActionClickListener;
-    }
-
-    @StringRes
-    public int getActionContentDescriptionRes() {
-        return mActionContentDescriptionRes;
-    }
-
-    @Nullable
-    public CharSequence getActionContentDescription() {
-        return mActionContentDescription;
-    }
-
-    public void setActionContentDescription(@StringRes int contentDescriptionRes) {
-        this.mActionContentDescriptionRes = contentDescriptionRes;
-    }
-
-    public void setActionContentDescription(@Nullable CharSequence contentDescription) {
-        this.mActionContentDescription = contentDescription;
     }
 
     public boolean isMonospace() {

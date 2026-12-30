@@ -37,6 +37,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.utils.ContextUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 
 /**
@@ -475,10 +476,11 @@ public final class BackupPartRows {
         }
         ScrollView scroller = new ScrollView(context);
         scroller.addView(body);
-        ForkDialog.present(ForkDialog.builder(context)
+        Pills.restoring(ForkDialog.present(ForkDialog.builder(context)
                 .setTitle(R.string.restore_what_title)
                 .setView(scroller)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.restore, (dialog, which) -> onChosen.accept(chosen[0])));
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.cancel, null)
+                .setNegativeButton(R.string.restore, (dialog, which) -> onChosen.accept(chosen[0]))));
     }
 }

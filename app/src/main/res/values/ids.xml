@@ -3,6 +3,7 @@
 <resources>
     <!-- Fork (+123): marks a button utils/Pills has already styled. -->
     <item name="fork_pill_done" type="id" />
+    <item name="fork_pill_role" type="id" />
     <!-- Fork (+123): a UI-screen section's stable id (the entry name of its title string). -->
     <item name="fork_section_id" type="id" />
     <!-- Fork (白い熊, 2026-12-15): tags of the filter look (FilterHead). -->

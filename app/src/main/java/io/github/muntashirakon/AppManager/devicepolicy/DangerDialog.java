@@ -3,7 +3,6 @@
 package io.github.muntashirakon.AppManager.devicepolicy;
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -16,6 +15,7 @@ import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 
 /**
@@ -118,12 +118,7 @@ public final class DangerDialog {
      * background there.
      */
     public static void markDestructive(@Nullable AlertDialog dialog) {
-        if (dialog == null) return;
-        try {
-            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setTextColor(DANGER_RED);
-        } catch (Throwable ignore) {
-            // A dialog without that button is not worth a crash.
-        }
+        if (dialog != null) Pills.danger(dialog);
     }
 
     /** Report the outcome of a policy write, naming the reason when there is one. */

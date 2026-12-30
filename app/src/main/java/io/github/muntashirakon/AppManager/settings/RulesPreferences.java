@@ -21,6 +21,7 @@ import io.github.muntashirakon.AppManager.self.SelfPermissions;
 import io.github.muntashirakon.AppManager.utils.ArrayUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.FreezeUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.dialog.DialogTitleBuilder;
 import io.github.muntashirakon.dialog.SearchableSingleChoiceDialogBuilder;
@@ -162,14 +163,15 @@ public class RulesPreferences extends PreferenceFragment {
         skipFreeze.setChecked(Prefs.Blocking.getSkipFreezeMethodDialog());
         // Remove all rules
         ((Preference) Objects.requireNonNull(findPreference("remove_all_rules"))).setOnPreferenceClickListener(preference -> {
-            ForkDialog.present(ForkDialog.builder(mActivity)
+            Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                     .setTitle(R.string.pref_remove_all_rules)
                     .setMessage(getString(R.string.are_you_sure) + " " + getString(R.string.pref_remove_all_rules_msg))
-                    .setPositiveButton(R.string.yes, (dialog, which) -> {
+                    // Fork: the safe choice is the main button (see Pills).
+                    .setNegativeButton(R.string.yes, (dialog, which) -> {
                         mActivity.progressIndicator.show();
                         model.removeAllRules();
                     })
-                    .setNegativeButton(R.string.no, null));
+                    .setPositiveButton(R.string.no, null)));
             return true;
         });
     }

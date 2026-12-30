@@ -28,6 +28,7 @@ import java.util.List;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 
 /**
  * Fork: large, themed confirmation dialog shown before a batch operation
@@ -97,6 +98,16 @@ public class BatchConfirmDialog {
             subtitleView.setTextColor(textColor);
         }
         okButton.setText(mOkLabelRes);
+        if (!TextUtils.isEmpty(mSubtitle)) {
+            // Fork (白い熊, 2026-12-30): the subtitle says that the operation cannot be undone, and
+            // then the safe button is the main one, on the right (see Pills).
+            android.view.ViewGroup bar = (android.view.ViewGroup) cancelButton.getParent();
+            android.view.ViewGroup.LayoutParams cancelParams = cancelButton.getLayoutParams();
+            android.view.ViewGroup.LayoutParams okParams = okButton.getLayoutParams();
+            bar.removeView(cancelButton);
+            okButton.setLayoutParams(cancelParams);
+            bar.addView(cancelButton, okParams);
+        }
 
         container.setBackground(ForkThemeUtils.makeThemedBackground(container.getContext(), 16f));
         ColorStateList accent = ColorStateList.valueOf(textColor);
@@ -104,6 +115,10 @@ public class BatchConfirmDialog {
         cancelButton.setRippleColor(accent);
         okButton.setTextColor(accent);
         okButton.setRippleColor(accent);
+        if (!TextUtils.isEmpty(mSubtitle)) {
+            cancelButton.setTag(R.id.fork_pill_done, Boolean.TRUE);
+            Pills.button(cancelButton, true);
+        }
 
         int idPadStart = Math.round(ForkThemeUtils.dpToPx(mActivity, 16f));
         int rowPadBottom = Math.round(ForkThemeUtils.dpToPx(mActivity, 6f));

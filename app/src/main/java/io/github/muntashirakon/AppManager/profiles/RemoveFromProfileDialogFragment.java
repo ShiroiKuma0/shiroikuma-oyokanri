@@ -86,8 +86,9 @@ public class RemoveFromProfileDialogFragment extends DialogFragment {
         }
         AlertDialog alertDialog = new SearchableMultiChoiceDialogBuilder<>(requireContext(), profiles, profileNames)
                 .setTitle(R.string.remove_from_profile)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.item_remove, (dialog, which, selectedItems) -> ThreadUtils.postOnBackgroundThread(() -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.cancel, null)
+                .setNegativeButton(R.string.item_remove, (dialog, which, selectedItems) -> ThreadUtils.postOnBackgroundThread(() -> {
                     boolean isSuccess = !selectedItems.isEmpty();
                     for (AppsProfile selected : selectedItems) {
                         try {

@@ -29,6 +29,7 @@ import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.batchops.BatchOpsManager;
 import io.github.muntashirakon.AppManager.utils.DateUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.dialog.TextInputDialogBuilder;
 import io.github.muntashirakon.widget.MaterialAlertView;
 
@@ -149,14 +150,15 @@ public class BackupFragment extends Fragment {
                 // One or more app has backups, warn users
                 // Fork: yellow-on-black + bordered like every other fork dialog.
                 // Fork (白い熊, +137): see the same warning in AppBackupDialogFragment.
-                ForkDialog.present(ForkDialog.builder(mContext)
+                Pills.danger(ForkDialog.present(ForkDialog.builder(mContext)
                         .setTitle(R.string.backup)
                         .setMessage(getResources().getQuantityString(
                                 R.plurals.backup_replace_warning_multiple, baseBackupCount,
                                 baseBackupCount, getString(R.string.backup_multiple),
                                 getString(R.string.backup_options)))
-                        .setPositiveButton(R.string.yes, (dialog, which) -> mViewModel.prepareForOperation(operationInfo))
-                        .setNegativeButton(R.string.no, null));
+                        // Fork: the safe choice is the main button (see Pills).
+                        .setNegativeButton(R.string.yes, (dialog, which) -> mViewModel.prepareForOperation(operationInfo))
+                        .setPositiveButton(R.string.no, null)));
             } else {
                 // No need to warn users, proceed to back up
                 mViewModel.prepareForOperation(operationInfo);

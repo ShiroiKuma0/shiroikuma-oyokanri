@@ -206,3 +206,43 @@ buttons stay glyphs; multi-select checkboxes stay selection marks.
 - Role keys are resource names: **renaming a layout area, a drawable file or a style renames its roles and
   drops the colours stored for them.**
 - Not checked on the device.
+
+## +168 — the App info page, and one uninstall dialog (2026-12-30)
+
+- **`details/info/AppInfoLook` is the page's look**, in code only. Its one rule: a bright frame can be tapped,
+  everything else is only read. An action is a one-line pill with its icon beside the label; what opens a screen or
+  a dialog has a ›; a fact is a bold label with its value in the dim gold. The rows no longer use libcore's
+  `m3_preference` cards (`AppInfoRecyclerAdapter` builds them), tags are plain text unless a tap does something
+  (`TagItem.toView`), and the group box (`AppInfoGroupDecoration`) is a 1 dp line in the `DIVIDER` role so that it
+  is not taken for a button.
+- **A new row** is `ListItem.new…(…).icon(R.drawable.x, ForkPalette.ROLE)`; a short value takes `newInlineItem`.
+  A new tag names a role (`setRole`), never a colour: the old `ColorCodes` tag colours were a violet and dark reds
+  that cannot be read on black.
+- `submitList` gets a **copy** of `mListItems`: `ListAdapter` ignores the list instance it already holds, so until
+  then a refresh of the page kept the old values.
+- The actions stay in one row that scrolls sideways (白い熊's choice at +059).
+- **The main (right-hand, 3 dp) button of a destructive dialog is the safe one** (白い熊, 2026-12-30: “the main
+  button on the right should be Cancel - always the safe button”, +169). Cancel / No sits in the POSITIVE slot, the
+  destructive choice in the NEGATIVE one; `DangerDialog` did this already. 26 dialogs were swapped, and
+  `BatchConfirmDialog` does it when it has the “cannot be undone” subtitle. A new dialog that deletes, clears,
+  resets, overwrites or kills follows it. Since +171 also restore, a backup that
+  replaces the old one, and removing from a profile. An ordinary reversible confirmation (freeze, block, force-stop)
+  keeps its action as the main button.
+- **Restore is orange, every other overwrite is red** (白い熊, 2026-12-30, +172): `ForkPalette.RESTORE`, a role of its
+  own; `Pills.restoring(…)` marks the dialog's NEGATIVE button, `Pills.danger(…)` the red ones (replace a backup, a
+  file, the KeyStore, a key or token).
+- **Deletes and removes are always red** (+171). A label in `Pills.DESTRUCTIVE` does it by itself; behind “Yes”,
+  “OK” or “Clear” wrap the shown dialog in `Pills.danger(…)`, which marks the NEGATIVE button. Never set the colour
+  on the button after `show()`: `Pills.onInflated` styles it later, on attach, and paints over it (that is how the
+  red of `DangerDialog` was lost).
+- **Pane pills take their colours from `RowPills.panePill` / `paneRole`** (+170): the app pane, the selection pane
+  and the editor row (`MainToolbarPreferences`). The role is told from the action key by the menus' word table; a
+  key the table reads wrongly (`export_blocking_rules`, `freeze_unfreeze`) or cannot tell (`open`, `snooping`) is
+  named in `paneRole`. A label in `Pills.DESTRUCTIVE` makes the whole pill red. The freeze level the app
+  stands on (`AppPaneBinder.isLit`) has a 3 dp frame and is light blue all over, like the “Frozen” filter; every
+  freeze icon is light blue (`MenuPills` word “freeze”).
+- **`apk/installer/UninstallDialog` is the one uninstall question for a single app** — the main list's pane, App
+  info and 盗み見. It refuses a 必要 app before asking, does every privileged read on a worker, and sends
+  `PackageAltered` itself. The pane's `uninstall` key had no case in `onPaneAction` and fell through to App info.
+  A new pane key without a case still does that — check the `default` branch when adding one.
+- Not checked on the device.

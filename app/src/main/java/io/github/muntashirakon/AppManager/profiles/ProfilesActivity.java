@@ -46,6 +46,7 @@ import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.profiles.struct.BaseProfile;
 import io.github.muntashirakon.AppManager.shortcut.CreateShortcutDialogFragment;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.Utils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
@@ -296,7 +297,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
                         Intent intent = ProfileApplierActivity.getApplierIntent(mActivity, profile.profileId);
                         mActivity.startActivity(intent);
                     } else if (id == R.id.action_delete) {
-                        ForkDialog.present(ForkDialog.builder(mActivity)
+                        Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                                 .setTitle(mActivity.getString(R.string.delete_filename, profile.name))
                                 .setMessage(R.string.are_you_sure)
                                 .setPositiveButton(R.string.cancel, null)
@@ -306,7 +307,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
                                     } else {
                                         UIUtils.displayShortToast(R.string.deletion_failed);
                                     }
-                                }));
+                                })));
                     } else if (id == R.id.action_routine_ops) {
                         // TODO(7/11/20): Setup routine operations for this profile
                         UIUtils.displayShortToast("Not yet implemented");

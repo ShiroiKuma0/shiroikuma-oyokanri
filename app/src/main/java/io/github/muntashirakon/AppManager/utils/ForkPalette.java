@@ -72,6 +72,8 @@ public final class ForkPalette {
     public static final String HEADING = "ui_heading";
     public static final String DIVIDER = "ui_divider";
     public static final String DELETE = "role_delete";
+    /** Fork (白い熊, 2026-12-30): restoring — the present data is replaced, nothing is deleted. */
+    public static final String RESTORE = "role_restore";
     /** Fork (+124): the track behind a bar, and the fill under a selected row or a search match. */
     public static final String TRACK = "bar_track";
     public static final String SELECTION = "selection_fill";
@@ -150,6 +152,7 @@ public final class ForkPalette {
             new Role(ICON_VIEW, R.color.fork_icon_view, R.string.palette_icon_view, FROM_TEXT, 0),
             new Role(ICON_BLOCK, R.color.fork_icon_block, R.string.palette_icon_block, FIXED, 0xFFFF3D7F),
             new Role(DELETE, R.color.fork_delete, R.string.palette_delete, FIXED, 0xFFFF0000),
+            new Role(RESTORE, R.color.fork_restore, R.string.palette_restore, FIXED, 0xFFFF8000),
             new Role(SECTION_BASE, R.color.fork_section_base, R.string.palette_section_base, FROM_TEXT, 0),
             new Role(SECTION_CONTROLS, R.color.fork_section_controls, R.string.palette_section_controls, FIXED, 0xFF00A550),
             new Role(SECTION_WORDS, R.color.fork_section_words, R.string.palette_section_words, FIXED, 0xFF00B0FF),

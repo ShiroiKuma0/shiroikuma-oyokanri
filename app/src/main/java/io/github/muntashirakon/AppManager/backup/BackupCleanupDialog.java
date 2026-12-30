@@ -84,8 +84,9 @@ public final class BackupCleanupDialog {
         ForkDialog.present(ForkDialog.builder(context)
                 .setTitle(R.string.backup_clean_title)
                 .setView(scroller)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (dialog, which) ->
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.cancel, null)
+                .setNegativeButton(R.string.delete, (dialog, which) ->
                         ThreadUtils.postOnBackgroundThread(() -> {
                             int removed = BackupCleaner.delete(findings);
                             ThreadUtils.postOnMainThread(() -> UIUtils.displayLongToast(

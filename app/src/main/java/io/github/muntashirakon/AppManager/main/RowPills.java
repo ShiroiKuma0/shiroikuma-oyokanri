@@ -26,7 +26,10 @@ import androidx.core.graphics.ColorUtils;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.utils.AppNotesManager;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
+import io.github.muntashirakon.AppManager.utils.MenuPills;
+import io.github.muntashirakon.AppManager.utils.Pills;
 
 /**
  * Fork (白い熊, +094): the single place that builds and styles a main-list row's
@@ -280,6 +283,54 @@ public final class RowPills {
         lp.setMarginEnd(Math.round(ForkThemeUtils.dpToPx(context, GAP_DP + 2f)));
         lp.bottomMargin = Math.round(ForkThemeUtils.dpToPx(context, GAP_DP + 2f));
         pill.setLayoutParams(lp);
+        return pill;
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30): what a pane action does, as a role of the palette — the menus' word
+     * table, with the keys it reads wrongly or cannot tell named here.
+     */
+    @NonNull
+    static String paneRole(@NonNull String key) {
+        switch (key) {
+            case "open":
+            case "optimize":
+                return ForkPalette.ICON_CONNECT;
+            case "snooping":
+                return ForkPalette.ICON_BLOCK;
+            case "freeze_unfreeze":
+                return ForkPalette.ICON_CONTACT;
+            case "export_blocking_rules":
+                return ForkPalette.ICON_SHARE;
+            default:
+                return MenuPills.roleForName(key);
+        }
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-30: “uninstall is dangerous, so red. Pills to have color icons”): a pill
+     * of the app pane or the selection pane. The icon is coloured by what the action does; an action
+     * that destroys something is red all over.
+     *
+     * <p>{@code lit} is the freeze rung the app stands on: a 3 dp frame, and frame, label and icon in
+     * the light blue of the “Frozen” filter. It was a filled pill, and a pill is never filled.
+     */
+    @NonNull
+    static TextView panePill(@NonNull Context context, @NonNull String key, @NonNull CharSequence text,
+                             int iconRes, boolean lit) {
+        int role = ForkPalette.get(context, paneRole(key));
+        boolean destructive = Pills.isDestructiveLabel(context, text);
+        int ink = lit ? role : destructive ? ForkPalette.get(context, ForkPalette.DELETE)
+                : ForkThemeUtils.getTextColor();
+        TextView pill = actionPill(context, text, iconRes, ink, false);
+        if (lit) {
+            int left = pill.getPaddingLeft(), top = pill.getPaddingTop();
+            pill.setBackground(Pills.frame(context, true, ink));
+            pill.setPadding(left, top, left, top);
+            pill.setSelected(true);
+        } else if (iconRes != 0 && !destructive) {
+            setActionGlyph(pill, iconRes, role);
+        }
         return pill;
     }
 

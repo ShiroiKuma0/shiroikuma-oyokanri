@@ -152,8 +152,7 @@ WINDOW_KNOWN = re.compile(r"^(activity_|appbar|pager_|window_)")
 SCREEN_ONLY = {
     "fragment_scanner": None,                  # ScannerFragment
     "item_shared_lib": None,                   # AppDetailsOtherFragment
-    "item_right_summary": "details",           # AppInfoRecyclerAdapter
-    "item_right_standalone_action": "details", # AppInfoRecyclerAdapter, and FmAdapter's rows
+    "item_right_standalone_action": "details", # FmAdapter's rows
 }
 
 TOKEN = re.compile(r"\?(?:android:)?(?:attr/)?\w+|@color/\w+")

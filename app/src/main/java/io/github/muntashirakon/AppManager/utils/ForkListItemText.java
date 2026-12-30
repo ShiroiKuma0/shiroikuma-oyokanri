@@ -47,6 +47,8 @@ public class ForkListItemText extends AppCompatTextView {
         switch (role) {
             case ForkPalette.DELETE:
                 return R.drawable.ic_trash_can;
+            case ForkPalette.RESTORE:
+                return R.drawable.ic_restore;
             case ForkPalette.ICON_SHARE:
                 return R.drawable.ic_share;
             case ForkPalette.ICON_CONNECT:

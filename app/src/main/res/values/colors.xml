@@ -99,6 +99,7 @@
     <color name="fork_heading">#FFFF00</color>
     <color name="fork_divider">#B3B300</color>
     <color name="fork_delete">#FF0000</color>
+    <color name="fork_restore">#FF8000</color>
     <color name="fork_track">#333300</color>
     <color name="fork_selection">#404000</color>
     <!-- Fork (+124): overrides libcore's pale-yellow "highlight" (#FFFF9F), which upstream lays

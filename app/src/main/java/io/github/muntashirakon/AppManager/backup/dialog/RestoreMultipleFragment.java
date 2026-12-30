@@ -20,6 +20,7 @@ import java.util.Set;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.batchops.BatchOpsManager;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.widget.MaterialAlertView;
 
 /**
@@ -75,10 +76,11 @@ public class RestoreMultipleFragment extends Fragment {
             return;
         }
         // Fork: yellow-on-black + bordered like every other fork dialog.
-        ForkDialog.present(ForkDialog.builder(mContext)
+        Pills.restoring(ForkDialog.present(ForkDialog.builder(mContext)
                 .setTitle(R.string.restore)
                 .setMessage(R.string.are_you_sure)
-                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setNegativeButton(R.string.yes, (dialog, which) -> {
                     BackupRestoreDialogViewModel.OperationInfo operationInfo = new BackupRestoreDialogViewModel.OperationInfo();
                     operationInfo.mode = BackupRestoreDialogFragment.MODE_RESTORE;
                     operationInfo.op = BatchOpsManager.OP_RESTORE_BACKUP;
@@ -87,6 +89,6 @@ public class RestoreMultipleFragment extends Fragment {
                     operationInfo.perPackageRelativeDirs = mTable.perPackageRelativeDirs();
                     mViewModel.prepareForOperation(operationInfo);
                 })
-                .setNegativeButton(R.string.no, null));
+                .setPositiveButton(R.string.no, null)));
     }
 }

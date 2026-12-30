@@ -79,7 +79,7 @@ public final class AppPaneBinder {
             if (title == null) {
                 continue;
             }
-            TextView pill = RowPills.actionPill(context, title, AppPanePrefs.iconForKey(key), ink,
+            TextView pill = RowPills.panePill(context, key, title, AppPanePrefs.iconForKey(key),
                     isLit(key, item));
             pill.setOnClickListener(v -> host.onPaneAction(key, item));
             flow.addView(pill);
@@ -108,7 +108,8 @@ public final class AppPaneBinder {
     }
 
     /**
-     * Fork (白い熊, +039): the rung this app is standing on is drawn <b>filled</b>.
+     * Fork (白い熊, +039): the rung this app is standing on is <b>lit</b>: a thick
+     * light-blue frame (filled until +170).
      *
      * <p>The same rule as {@link #labelFor}'s Freeze/Unfreeze swap, which this replaced: four
      * rungs that said nothing about where the app already sits would be less than the one pill

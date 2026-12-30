@@ -17,6 +17,36 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## Unreleased
+
+### 白い熊 応用管理
+
+- **The App info page is black and yellow, and shows what can be tapped (+168).** A bright outlined
+  pill can be tapped, and a › on it says that it opens something; everything else is plain text, a
+  bold label with its value in dim gold. The actions are compact one-line pills, the large padding
+  is gone, and every line has an icon coloured by its meaning.
+- **“Uninstall” in the main list’s pane asks right there (+168).** It opened App info first. Now an
+  uninstall dialog with a warning opens over the list; App info and 盗み見 use the same dialog. An
+  app of the 必要 profile is refused before anything is asked.
+- **The safe button is the main one wherever something is destroyed (+169).** Cancel or No is the
+  thick right-hand button in every dialog that deletes, clears, resets, overwrites a file, kills
+  processes or may restart the system; the dangerous choice is the thin one to its left.
+- **The pills of an app’s pane have coloured icons, and the dangerous ones are red (+170).** The
+  icon is coloured by what the action does: green starts and backs up, orange restores, shares and
+  saves, blue writes, light blue informs and freezes, rose blocks and stops. “Uninstall”, “Clear data”
+  and “Delete backup” are red all over. The selection pane and the page that arranges the pills
+  have the same colours.
+- **The freeze level an app stands on is a thick light-blue pill (+171).** It was filled yellow; now
+  its frame, label and icon have the colour of the “Frozen” filter, and no pill is filled.
+- **Whatever deletes or removes is red, also behind a plain “Yes” or “OK” (+171).** Restoring, a
+  backup that replaces the old one, and removing from a profile now have the safe button as the
+  main one as well.
+- **Restoring is orange, any other overwriting is red (+172).** The restore button of a dialog and
+  the icon of every “Restore” are orange, a colour of its own on the UI page (“Restore”, section
+  Buttons). A backup that replaces the old one, a replaced file or KeyStore, and a new
+  authorization key or automation token are red.
+- **App info shows new values after a refresh (+168).** The page kept the rows it had drawn first.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+165 — 2026-12-25
 
 ### 白い熊 応用管理

@@ -31,6 +31,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyStoreManager;
 import io.github.muntashirakon.AppManager.utils.ExUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.io.IoUtils;
@@ -68,10 +69,11 @@ public class ImportExportKeyStoreDialogFragment extends DialogFragment {
                     dismiss();
                     return;
                 }
-                ForkDialog.present(ForkDialog.builder(mActivity)
+                Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                         .setTitle(R.string.import_keystore)
                         .setMessage(R.string.confirm_import_keystore)
-                        .setPositiveButton(R.string.yes, (dialog, which) -> ThreadUtils.postOnBackgroundThread(() -> {
+                        // Fork: the safe choice is the main button (see Pills).
+                        .setNegativeButton(R.string.yes, (dialog, which) -> ThreadUtils.postOnBackgroundThread(() -> {
                             // Rename old file that will be restored in case of error
                             File tmpFile = new File(AM_KEYSTORE_FILE.getAbsolutePath() + ".tmp");
                             if (AM_KEYSTORE_FILE.exists()) {
@@ -110,8 +112,8 @@ public class ImportExportKeyStoreDialogFragment extends DialogFragment {
                                 });
                             }
                         }))
-                        .setNegativeButton(R.string.close, (dialog, which) -> dismiss())
-                        .setCancelable(false));
+                        .setPositiveButton(R.string.close, (dialog, which) -> dismiss())
+                        .setCancelable(false)));
             });
 
     @NonNull

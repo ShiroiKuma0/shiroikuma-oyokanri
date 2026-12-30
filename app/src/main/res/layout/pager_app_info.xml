@@ -96,11 +96,11 @@
                 android:id="@+id/tag_cloud"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
+                app:childSpacing="8dp"
+                app:rowSpacing="6dp"
                 android:nextFocusUp="@id/version"
                 android:nextFocusDown="@id/horizontal_layout"
-                android:paddingHorizontal="@dimen/padding_medium"
-                tools:listItem="@layout/item_chip" />
+                android:paddingHorizontal="@dimen/padding_medium" />
 
             <!-- Fork (白い熊, +059): one row of rounded pills, scrolling past the right edge. -->
             <HorizontalScrollView
@@ -117,74 +117,43 @@
                     android:nextFocusDown="@android:id/list"
                     android:orientation="horizontal"
                     android:paddingHorizontal="@dimen/padding_medium"
-                    android:paddingVertical="@dimen/padding_small"
-                    tools:listitem="@layout/item_app_info_action" />
+                    android:paddingVertical="@dimen/padding_small" />
 
             </HorizontalScrollView>
 
-            <!-- Fork (白い熊, +057): the per-app install-source box, in the Snooping page's card
-                 language. The stroke colour is set in code (ForkThemeUtils) like the Snooping cards. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/install_source_card"
-                style="@style/Widget.AppTheme.CardView.ListItem.Outlined"
+            <!-- Fork (白い熊, +057; a pill since 2026-12-30): the per-app install source. Styled in code
+                 (AppInfoLook), like the rows below it. -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/install_source_box"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/padding_medium"
-                android:layout_marginTop="@dimen/padding_small"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingBottom="@dimen/padding_small"
                 android:visibility="gone"
                 tools:visibility="visible">
 
-                <LinearLayout
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/install_source_pill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/install_source_label" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/install_source_value"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="?attr/listItemPaddingHorizontal"
-                    android:paddingVertical="?attr/listItemPaddingVertical">
+                    android:layout_marginTop="2dp"
+                    tools:text="Default" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/install_source_title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/install_source_label"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/install_source_value"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="2dp"
-                            android:textSize="13sp"
-                            tools:text="Default · restores look like what they are" />
-
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/install_source_set"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/padding_small"
-                        android:text="@string/install_source_set" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
+            </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@android:id/list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nextFocusUp="@id/horizontal_layout"
-                android:overScrollMode="never"
-                tools:listitem="@layout/m3_preference" />
+                android:overScrollMode="never" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

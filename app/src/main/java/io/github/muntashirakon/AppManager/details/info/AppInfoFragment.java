@@ -101,6 +101,7 @@ import io.github.muntashirakon.AppManager.apk.behavior.FreezeUnfreezeShortcutInf
 import io.github.muntashirakon.AppManager.apk.installer.InstallSourcePrefs;
 import io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity;
 import io.github.muntashirakon.AppManager.apk.installer.PackageInstallerCompat;
+import io.github.muntashirakon.AppManager.apk.installer.UninstallDialog;
 import io.github.muntashirakon.AppManager.apk.signing.SignerInfo;
 import io.github.muntashirakon.AppManager.apk.whatsnew.WhatsNewDialogFragment;
 import io.github.muntashirakon.AppManager.backup.dialog.AppBackupDialogFragment;
@@ -118,6 +119,7 @@ import io.github.muntashirakon.AppManager.compat.PackageInfoCompat2;
 import io.github.muntashirakon.AppManager.compat.PackageManagerCompat;
 import io.github.muntashirakon.AppManager.compat.SensorServiceCompat;
 import io.github.muntashirakon.AppManager.debloat.BloatwareDetailsDialog;
+import io.github.muntashirakon.AppManager.debloat.DebloatObject;
 import io.github.muntashirakon.AppManager.details.AppDetailsActivity;
 import io.github.muntashirakon.AppManager.details.AppDetailsFragment;
 import io.github.muntashirakon.AppManager.details.AppDetailsViewModel;
@@ -163,11 +165,13 @@ import io.github.muntashirakon.AppManager.utils.DateUtils;
 import io.github.muntashirakon.AppManager.utils.DigestUtils;
 import io.github.muntashirakon.AppManager.utils.ExUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
 import io.github.muntashirakon.AppManager.utils.FreezeUtils;
 import io.github.muntashirakon.AppManager.utils.IntentUtils;
 import io.github.muntashirakon.AppManager.utils.KeyStoreUtils;
 import io.github.muntashirakon.AppManager.utils.LangUtils;
 import io.github.muntashirakon.AppManager.utils.PackageUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.Utils;
@@ -199,8 +203,10 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
     private ViewGroup mHorizontalLayout;
     private ViewGroup mTagCloud;
     // Fork (白い熊, +057): the per-app install-source box.
-    private com.google.android.material.card.MaterialCardView mInstallSourceCard;
+    private View mInstallSourceBox;
+    private TextView mInstallSourcePill;
     private TextView mInstallSourceValue;
+    private RecyclerView mRecyclerView;
     private SwipeRefreshLayout mSwipeRefresh;
     private CharSequence mAppLabel;
     private LinearProgressIndicator mProgressIndicator;
@@ -269,10 +275,12 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         mIconView = view.findViewById(R.id.icon);
         mVersionView = view.findViewById(R.id.version);
         // Fork (白い熊, +057): the install-source box.
-        mInstallSourceCard = view.findViewById(R.id.install_source_card);
+        mInstallSourceBox = view.findViewById(R.id.install_source_box);
+        mInstallSourcePill = view.findViewById(R.id.install_source_pill);
         mInstallSourceValue = view.findViewById(R.id.install_source_value);
-        view.findViewById(R.id.install_source_set).setOnClickListener(v -> showInstallSourceChooser());
-        mAdapter = new AppInfoRecyclerAdapter(requireContext());
+        mInstallSourcePill.setOnClickListener(v -> showInstallSourceChooser());
+        mRecyclerView = recyclerView;
+        mAdapter = new AppInfoRecyclerAdapter();
         recyclerView.setAdapter(mAdapter);
         // Fork (白い熊, +057): draw each info group inside a rounded box (Snooping card language).
         recyclerView.addItemDecoration(new AppInfoGroupDecoration(requireContext()));
@@ -793,16 +801,18 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         mMainModel.triggerPackageChange();
     }
 
-    // Fork (白い熊, +057): the install-source box, in the Snooping cards' language (stroke set in
-    // code to the fork ink). Shows the current value; the "Set" button opens the chooser.
+    // Fork (白い熊, +057): the install-source override. Since 2026-12-30 a pill like every other thing
+    // on this page that opens something, with the current value beneath it.
     private void bindInstallSourceCard() {
-        if (mInstallSourceCard == null) return;
+        if (mInstallSourceBox == null) return;
         if (mIsExternalApk || mPackageName == null) {
-            mInstallSourceCard.setVisibility(View.GONE);
+            mInstallSourceBox.setVisibility(View.GONE);
             return;
         }
-        mInstallSourceCard.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
-        mInstallSourceCard.setVisibility(View.VISIBLE);
+        AppInfoLook.pill(mInstallSourcePill, getText(R.string.install_source_label), AppInfoLook.LABEL_SP, true);
+        AppInfoLook.icon(mInstallSourcePill, R.drawable.ic_get_app,
+                ForkPalette.get(requireContext(), ForkPalette.ICON_CONNECT));
+        mInstallSourceBox.setVisibility(View.VISIBLE);
         String store = InstallSourcePrefs.getInstallSource(mPackageName);
         String label;
         if (store == null) {
@@ -814,7 +824,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         } else {
             label = store;
         }
-        mInstallSourceValue.setText(label);
+        AppInfoLook.value(mInstallSourceValue, label, false, false);
+        mInstallSourceValue.setPaddingRelative(AppInfoLook.textStart(mInstallSourcePill), 0, 0, 0);
     }
 
     @MainThread
@@ -832,10 +843,26 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 mTagCloud.removeAllViews();
                 for (TagItem tagItem : tagItems) {
                     if (isDetached()) return;
-                    mTagCloud.addView(tagItem.toChip(mTagCloud.getContext(), mTagCloud));
+                    mTagCloud.addView(tagItem.toView(mTagCloud.getContext()));
                 }
             });
         });
+    }
+
+    /** Fork (白い熊, 2026-12-30): how safe a removal is, as a role of the palette. */
+    @NonNull
+    private static String bloatwareRole(@DebloatObject.Removal int removal) {
+        switch (removal) {
+            case DebloatObject.REMOVAL_SAFE:
+                return ForkPalette.ICON_CONNECT;
+            case DebloatObject.REMOVAL_REPLACE:
+                return ForkPalette.ICON_CONTACT;
+            case DebloatObject.REMOVAL_CAUTION:
+                return ForkPalette.ICON_SHARE;
+            case DebloatObject.REMOVAL_UNSAFE:
+            default:
+                return ForkPalette.DELETE;
+        }
     }
 
     @WorkerThread
@@ -864,9 +891,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             final int trackerCountFinal = trackerCount;
             trackerTag.setText(getResources().getQuantityString(R.plurals.no_of_trackers,
                             trackerCountFinal, trackerCountFinal))
-                    .setColor(tagCloud.areAllTrackersBlocked
-                            ? ColorCodes.getComponentTrackerBlockedIndicatorColor(context)
-                            : ColorCodes.getComponentTrackerIndicatorColor(context))
+                    .setRole(tagCloud.areAllTrackersBlocked ? ForkPalette.ICON_CONNECT : ForkPalette.ICON_SHARE)
                     .setOnClickListener(v -> {
                         if (!mIsExternalApk && SelfPermissions.canModifyAppComponentStates(mUserId, mPackageName, mMainModel.isTestOnlyApp())) {
                             new SearchableMultiChoiceDialogBuilder<>(v.getContext(), tagCloud.trackerComponents, trackerComponentNames)
@@ -990,8 +1015,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem openLinksTag = new TagItem();
             tagItems.add(openLinksTag);
             openLinksTag.setTextRes(R.string.app_info_tag_open_links)
-                    .setColor(tagCloud.canOpenLinks ? ColorCodes.getFailureColor(context)
-                            : ColorCodes.getSuccessColor(context))
+                    .setRole(tagCloud.canOpenLinks ? ForkPalette.DELETE : ForkPalette.ICON_CONNECT)
                     .setOnClickListener(v -> {
                         SearchableItemsDialogBuilder<String> builder = new SearchableItemsDialogBuilder<>(v.getContext(), new ArrayList<>(tagCloud.hostsToOpen.keySet()))
                                 .setTitle(R.string.title_domains_supported_by_the_app)
@@ -1029,34 +1053,34 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem runningTag = new TagItem();
             tagItems.add(runningTag);
             runningTag.setTextRes(R.string.running)
-                    .setColor(ColorCodes.getComponentRunningIndicatorColor(context))
+                    .setRole(ForkPalette.ICON_CONNECT)
                     .setOnClickListener(v ->
                             displayRunningServices(tagCloud.runningServices, v.getContext()));
         } else if (tagCloud.isRunning) {
             TagItem runningTag = new TagItem();
             tagItems.add(runningTag);
             runningTag.setTextRes(R.string.running)
-                    .setColor(ColorCodes.getComponentRunningIndicatorColor(context));
+                    .setRole(ForkPalette.ICON_CONNECT);
         }
         if (tagCloud.isForceStopped) {
             tagItems.add(new TagItem()
                     .setTextRes(R.string.stopped)
-                    .setColor(ColorCodes.getAppForceStoppedIndicatorColor(context)));
+                    .setRole(ForkPalette.ICON_CONTACT));
         }
         if (!tagCloud.isAppEnabled) {
             tagItems.add(new TagItem()
                     .setTextRes(R.string.disabled_app)
-                    .setColor(ColorCodes.getAppDisabledIndicatorColor(context)));
+                    .setRole(ForkPalette.ICON_BLOCK));
         }
         if (tagCloud.isAppSuspended) {
             tagItems.add(new TagItem()
                     .setTextRes(R.string.suspended)
-                    .setColor(ColorCodes.getAppSuspendedIndicatorColor(context)));
+                    .setRole(ForkPalette.ICON_BLOCK));
         }
         if (tagCloud.isAppHidden) {
             tagItems.add(new TagItem()
                     .setTextRes(R.string.hidden)
-                    .setColor(ColorCodes.getAppHiddenIndicatorColor(context)));
+                    .setRole(ForkPalette.ICON_BLOCK));
         }
         mMagiskHiddenProcesses = tagCloud.magiskHiddenProcesses;
         if (tagCloud.isMagiskHideEnabled) {
@@ -1074,7 +1098,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem wxItem = new TagItem();
             tagItems.add(wxItem);
             wxItem.setText("WX")
-                    .setColor(ColorCodes.getAppWriteAndExecuteIndicatorColor(context))
+                    .setRole(ForkPalette.DELETE)
                     .setOnClickListener(v ->
                             new ScrollableDialogBuilder(v.getContext())
                                     .setTitle("WX")
@@ -1087,7 +1111,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem bloatwareTag = new TagItem();
             tagItems.add(bloatwareTag);
             bloatwareTag.setText("Bloatware")
-                    .setColor(ColorCodes.getBloatwareIndicatorColor(context, tagCloud.bloatwareRemovalType))
+                    .setRole(bloatwareRole(tagCloud.bloatwareRemovalType))
                     .setOnClickListener(v -> {
                         BloatwareDetailsDialog dialog = BloatwareDetailsDialog.getInstance(mPackageName);
                         dialog.show(getChildFragmentManager(), BloatwareDetailsDialog.TAG);
@@ -1103,7 +1127,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                             .setNegativeButton(R.string.close, null)
                             .show());
             if (tagCloud.hasMasterKeyInKeyStore) {
-                keyStoreTag.setColor(ColorCodes.getAppKeystoreIndicatorColor(context));
+                keyStoreTag.setRole(ForkPalette.ICON_SHARE);
             }
         }
         if (!tagCloud.backups.isEmpty()) {
@@ -1125,7 +1149,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem batteryOptTag = new TagItem();
             tagItems.add(batteryOptTag);
             batteryOptTag.setTextRes(R.string.no_battery_optimization)
-                    .setColor(ColorCodes.getAppNoBatteryOptimizationIndicatorColor(context));
+                    .setRole(ForkPalette.ICON_SHARE);
             if (SelfPermissions.checkSelfOrRemotePermission(ManifestCompat.permission.DEVICE_POWER)) {
                 batteryOptTag.setOnClickListener(v -> ForkDialog.present(ForkDialog.builder(v.getContext())
                         .setTitle(R.string.battery_optimization)
@@ -1164,7 +1188,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem ssaidTag = new TagItem();
             tagItems.add(ssaidTag);
             ssaidTag.setTextRes(R.string.ssaid)
-                    .setColor(ColorCodes.getAppSsaidIndicatorColor(context))
+                    .setRole(ForkPalette.ICON_CONTACT)
                     .setOnClickListener(v -> {
                         ChangeSsaidDialog changeSsaidDialog = ChangeSsaidDialog.getInstance(mPackageName, mApplicationInfo.uid,
                                 tagCloud.ssaid);
@@ -1197,7 +1221,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             TagItem playAppSigningTag = new TagItem();
             tagItems.add(playAppSigningTag);
             playAppSigningTag.setTextRes(R.string.uses_play_app_signing)
-                    .setColor(ColorCodes.getAppPlayAppSigningIndicatorColor(context))
+                    .setRole(ForkPalette.ICON_BLOCK)
                     .setOnClickListener(v ->
                             new ScrollableDialogBuilder(mActivity)
                                     .setTitle(R.string.uses_play_app_signing)
@@ -1228,7 +1252,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                                 new ScrollableDialogBuilder(mActivity,
                                         isSystemApp ? R.string.uninstall_system_app_message : R.string.uninstall_app_message)
                                         .setTitle(mAppLabel)
-                                        .setPositiveButton(R.string.uninstall, (dialog1, which1, keepData) -> {
+                                        // Fork: the safe choice is the main button (see Pills).
+                                        .setNegativeButton(R.string.uninstall, (dialog1, which1, keepData) -> {
                                             if (ProtectedAppsProfile.isProtected(mPackageName)) {
                                                 displayLongToast(R.string.protected_profile_block, mAppLabel);
                                                 return;
@@ -1258,7 +1283,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                                                 ContextCompat.startForegroundService(mActivity, intent);
                                             }
                                         })
-                                        .setNegativeButton(R.string.cancel, (dialog1, which1, keepData) -> {
+                                        .setPositiveButton(R.string.cancel, (dialog1, which1, keepData) -> {
                                             if (dialog != null) dialog.cancel();
                                         })
                                         .show();
@@ -1461,7 +1486,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 mHorizontalLayout.removeAllViews();
                 for (ActionItem actionItem : actionItems) {
                     if (isDetached()) return;
-                    mHorizontalLayout.addView(actionItem.toActionButton(mHorizontalLayout.getContext(), mHorizontalLayout));
+                    mHorizontalLayout.addView(actionItem.toPill(mHorizontalLayout.getContext()));
                 }
                 if (isDetached()) return;
                 View v = mHorizontalLayout.getChildAt(0);
@@ -1518,56 +1543,19 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             // Set uninstall
             ActionItem uninstallAction = new ActionItem(R.string.uninstall, R.drawable.ic_trash_can);
             actionItems.add(uninstallAction);
-            uninstallAction.setOnClickListener(v -> {
-                if (mUserId != UserHandleHidden.myUserId() && !SelfPermissions.checkSelfOrRemotePermission(Manifest.permission.DELETE_PACKAGES)) {
-                    // Could be for work profile
-                    try {
-                        Intent uninstallIntent = new Intent(Intent.ACTION_DELETE);
-                        uninstallIntent.setData(Uri.parse("package:" + mPackageName));
-                        ActivityManagerCompat.startActivity(uninstallIntent, mUserId);
-                        // TODO: 19/8/24 Watch for uninstallation
-                    } catch (Throwable th) {
-                        UIUtils.displayLongToast("Error: " + th.getLocalizedMessage());
-                    }
-                    return;
-                }
-                final boolean isSystemApp = (mApplicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-                ScrollableDialogBuilder builder = new ScrollableDialogBuilder(mActivity,
-                        isSystemApp ? R.string.uninstall_system_app_message : R.string.uninstall_app_message)
-                        .setTitle(mAppLabel)
-                        // FIXME: 16/6/23 Does it even work without INSTALL_PACKAGES?
-                        .setCheckboxLabel(R.string.keep_data_and_app_signing_signatures)
-                        .setPositiveButton(R.string.uninstall, (dialog, which, keepData) -> ThreadUtils.postOnBackgroundThread(() -> {
-                            PackageInstallerCompat installer = PackageInstallerCompat.getNewInstance();
-                            installer.setAppLabel(mAppLabel);
-                            boolean uninstalled = installer.uninstall(mPackageName, mUserId, keepData);
-                            ThreadUtils.postOnMainThread(() -> {
-                                if (uninstalled) {
-                                    displayLongToast(R.string.uninstalled_successfully, mAppLabel);
-                                    mActivity.finish();
-                                } else {
-                                    displayLongToast(R.string.failed_to_uninstall, mAppLabel);
-                                }
-                            });
-                        }))
-                        .setNegativeButton(R.string.cancel, (dialog, which, keepData) -> {
-                            if (dialog != null) dialog.cancel();
-                        });
-                if ((mApplicationInfo.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0) {
-                    builder.setNeutralButton(R.string.uninstall_updates, (dialog, which, keepData) ->
-                            ThreadUtils.postOnBackgroundThread(() -> {
-                                PackageInstallerCompat installer = PackageInstallerCompat.getNewInstance();
-                                installer.setAppLabel(mAppLabel);
-                                boolean isSuccessful = installer.uninstall(mPackageName, UserHandleHidden.USER_ALL, keepData);
-                                if (isSuccessful) {
-                                    ThreadUtils.postOnMainThread(() -> displayLongToast(R.string.update_uninstalled_successfully, mAppLabel));
-                                } else {
-                                    ThreadUtils.postOnMainThread(() -> displayLongToast(R.string.failed_to_uninstall_updates, mAppLabel));
-                                }
-                            }));
-                }
-                builder.show();
-            });
+            uninstallAction.setOnClickListener(v -> UninstallDialog.show(mActivity, mPackageName, mUserId, mAppLabel,
+                    new UninstallDialog.Listener() {
+                        @Override
+                        public void onStarted() {
+                            showProgressIndicator(true);
+                        }
+
+                        @Override
+                        public void onFinished(boolean successful, boolean updatesOnly) {
+                            showProgressIndicator(false);
+                            if (successful && !updatesOnly) mActivity.finish();
+                        }
+                    }));
             // Enable/disable app (root/ADB only)
             if (canFreeze && isFrozen) {
                 // Enable app
@@ -1616,10 +1604,11 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 // Clear data
                 ActionItem clearDataAction = new ActionItem(R.string.clear_data, R.drawable.ic_clear_data);
                 actionItems.add(clearDataAction);
-                clearDataAction.setOnClickListener(v -> ForkDialog.present(ForkDialog.builder(mActivity)
+                clearDataAction.setOnClickListener(v -> Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                         .setTitle(mAppLabel)
                         .setMessage(R.string.clear_data_message)
-                        .setPositiveButton(R.string.clear, (dialog, which) -> {
+                        // Fork: the safe choice is the main button (see Pills).
+                        .setNegativeButton(R.string.clear, (dialog, which) -> {
                             if (SelfPermissions.checkSelfOrRemotePermission(ManifestCompat.permission.CLEAR_APP_USER_DATA)) {
                                 ThreadUtils.postOnBackgroundThread(() -> {
                                     boolean success = PackageManagerCompat
@@ -1642,7 +1631,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                                         });
                             }
                         })
-                        .setNegativeButton(R.string.cancel, null)));
+                        .setPositiveButton(R.string.cancel, null))));
             }
             if (!isStaticSharedLib && (SelfPermissions.canClearAppCache() || accessibilityServiceRunning)) {
                 // Clear cache
@@ -1900,49 +1889,50 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
     private void setPathsAndDirectories(@NonNull AppInfoViewModel.AppInfo appInfo) {
         synchronized (mListItems) {
             // Paths and directories
-            mListItems.add(ListItem.newGroupStart(getString(R.string.paths_and_directories)));
+            mListItems.add(ListItem.newGroupStart(getString(R.string.paths_and_directories))
+                    .icon(R.drawable.ic_folder, ForkPalette.SECTION_FRAME));
             // Source directory (apk path)
             if (appInfo.sourceDir != null) {
                 ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.source_dir),
-                        appInfo.sourceDir, openAsFolderInFM(requireContext(), appInfo.sourceDir));
-                listItem.setActionContentDescription(R.string.open);
+                        appInfo.sourceDir, openAsFolderInFM(requireContext(), appInfo.sourceDir))
+                    .icon(R.drawable.ic_package, ForkPalette.ICON_CONNECT);
                 mListItems.add(listItem);
             }
             // Data dir
             if (appInfo.dataDir != null) {
                 ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.data_dir),
-                        appInfo.dataDir, openAsFolderInFM(requireContext(), appInfo.dataDir));
-                listItem.setActionContentDescription(R.string.open);
+                        appInfo.dataDir, openAsFolderInFM(requireContext(), appInfo.dataDir))
+                    .icon(R.drawable.ic_database, ForkPalette.ICON_SHARE);
                 mListItems.add(listItem);
             }
             // Device-protected data dir
             if (appInfo.dataDeDir != null) {
                 ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.dev_protected_data_dir),
-                        appInfo.dataDeDir, openAsFolderInFM(requireContext(), appInfo.dataDeDir));
-                listItem.setActionContentDescription(R.string.open);
+                        appInfo.dataDeDir, openAsFolderInFM(requireContext(), appInfo.dataDeDir))
+                    .icon(R.drawable.ic_lock, ForkPalette.ICON_BLOCK);
                 mListItems.add(listItem);
             }
             // External data dirs
             if (appInfo.extDataDirs.size() == 1) {
                 ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.external_data_dir),
                         appInfo.extDataDirs.get(0), openAsFolderInFM(requireContext(),
-                                appInfo.extDataDirs.get(0)));
-                listItem.setActionContentDescription(R.string.open);
+                                appInfo.extDataDirs.get(0)))
+                    .icon(R.drawable.ic_folder, ForkPalette.ICON_CONTACT);
                 mListItems.add(listItem);
             } else {
                 for (int i = 0; i < appInfo.extDataDirs.size(); ++i) {
                     ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.external_multiple_data_dir, i),
                             appInfo.extDataDirs.get(i), openAsFolderInFM(requireContext(),
-                                    appInfo.extDataDirs.get(i)));
-                    listItem.setActionContentDescription(R.string.open);
+                                    appInfo.extDataDirs.get(i)))
+                    .icon(R.drawable.ic_folder, ForkPalette.ICON_CONTACT);
                     mListItems.add(listItem);
                 }
             }
             // Native JNI library dir
             if (appInfo.jniDir != null) {
                 ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.native_library_dir), appInfo.jniDir,
-                        openAsFolderInFM(requireContext(), appInfo.jniDir));
-                listItem.setActionContentDescription(R.string.open);
+                        openAsFolderInFM(requireContext(), appInfo.jniDir))
+                    .icon(R.drawable.ic_code, ForkPalette.ICON_MESSAGE);
                 mListItems.add(listItem);
             }
         }
@@ -1952,7 +1942,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
     private void setMoreInfo(AppInfoViewModel.AppInfo appInfo) {
         synchronized (mListItems) {
             // Set more info
-            mListItems.add(ListItem.newGroupStart(getString(R.string.more_info)));
+            mListItems.add(ListItem.newGroupStart(getString(R.string.more_info))
+                    .icon(R.drawable.ic_information_circle, ForkPalette.SECTION_WORDS));
 
             // Set installed version info
             if (mIsExternalApk && mInstalledPackageInfo != null) {
@@ -1962,9 +1953,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                             Intent intent = AppDetailsActivity.getIntent(mActivity, mPackageName,
                                     UserHandleHidden.myUserId());
                             mActivity.startActivity(intent);
-                        });
-                listItem.setActionIcon(io.github.muntashirakon.ui.R.drawable.ic_information);
-                listItem.setActionContentDescription(R.string.app_info);
+                        })
+                    .icon(R.drawable.ic_information_circle, ForkPalette.ICON_CONTACT);
                 mListItems.add(listItem);
             }
 
@@ -1976,7 +1966,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 sdk.append(", ").append(getString(R.string.sdk_min)).append(LangUtils.getSeparatorString())
                         .append(String.format(Locale.getDefault(), "%d", mApplicationInfo.minSdkVersion));
             }
-            mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.sdk), sdk.toString()));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.sdk), sdk.toString())
+                    .icon(R.drawable.ic_android, ForkPalette.ICON_CONNECT));
 
             // Set Flags
             final StringBuilder flags = new StringBuilder();
@@ -1990,43 +1981,52 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 flags.append(flags.length() == 0 ? "" : "|").append("FLAG_HARDWARE_ACCELERATED");
 
             if (flags.length() != 0) {
-                ListItem flagsItem = ListItem.newSelectableRegularItem(getString(R.string.sdk_flags), flags.toString());
+                ListItem flagsItem = ListItem.newSelectableRegularItem(getString(R.string.sdk_flags), flags.toString())
+                    .icon(R.drawable.ic_flag, ForkPalette.ICON_SHARE);
                 flagsItem.setMonospace(true);
                 mListItems.add(flagsItem);
             }
             if (mIsExternalApk) return;
 
-            mListItems.add(ListItem.newRegularItem(getString(R.string.date_installed), getTime(mPackageInfo.firstInstallTime)));
-            mListItems.add(ListItem.newRegularItem(getString(R.string.date_updated), getTime(mPackageInfo.lastUpdateTime)));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.date_installed), getTime(mPackageInfo.firstInstallTime))
+                    .icon(R.drawable.ic_calendar_month, ForkPalette.ICON_CONTACT));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.date_updated), getTime(mPackageInfo.lastUpdateTime))
+                    .icon(R.drawable.ic_history, ForkPalette.ICON_CONTACT));
             if (!mPackageName.equals(mApplicationInfo.processName)) {
-                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.process_name), mApplicationInfo.processName));
+                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.process_name), mApplicationInfo.processName)
+                    .icon(R.drawable.ic_run_fast, ForkPalette.ICON_CONNECT));
             }
             if (appInfo.installerApp != null) {
                 ListItem installerItem = ListItem.newSelectableRegularItem(
                         getString(R.string.installer_app), appInfo.installerApp,
-                        v -> displayInstallerDialog(Objects.requireNonNull(appInfo.installSource)));
-                installerItem.setActionIcon(R.drawable.ic_information_circle);
-                installerItem.setActionContentDescription(R.string.more_info);
+                        v -> displayInstallerDialog(Objects.requireNonNull(appInfo.installSource)))
+                    .icon(R.drawable.ic_get_app, ForkPalette.ICON_CONNECT);
                 mListItems.add(installerItem);
             }
-            mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.user_id), String.format(Locale.getDefault(), "%d",
-                    mApplicationInfo.uid)));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.user_id), String.format(Locale.getDefault(), "%d",
+                    mApplicationInfo.uid))
+                    .icon(R.drawable.ic_fl_person, ForkPalette.ICON_VIEW));
             if (mPackageInfo.sharedUserId != null)
-                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.shared_user_id), mPackageInfo.sharedUserId));
+                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.shared_user_id), mPackageInfo.sharedUserId)
+                    .icon(R.drawable.ic_fl_people, ForkPalette.ICON_VIEW));
             if (appInfo.primaryCpuAbi != null) {
-                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.primary_abi),
-                        appInfo.primaryCpuAbi));
+                mListItems.add(ListItem.newInlineItem(getString(R.string.primary_abi),
+                        appInfo.primaryCpuAbi)
+                    .icon(R.drawable.ic_mon_cpu, ForkPalette.ICON_SHARE));
             }
             if (appInfo.zygotePreloadName != null) {
                 mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.zygote_preload_name),
-                        appInfo.zygotePreloadName));
+                        appInfo.zygotePreloadName)
+                    .icon(R.drawable.ic_mon_bolt, ForkPalette.ICON_SHARE));
             }
             if (!mIsExternalApk) {
                 mListItems.add(ListItem.newRegularItem(getString(R.string.hidden_api_enforcement_policy),
-                        getHiddenApiEnforcementPolicy(appInfo.hiddenApiEnforcementPolicy)));
+                        getHiddenApiEnforcementPolicy(appInfo.hiddenApiEnforcementPolicy))
+                    .icon(R.drawable.ic_shield_key, ForkPalette.ICON_BLOCK));
             }
             if (appInfo.seInfo != null) {
-                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.selinux), appInfo.seInfo));
+                mListItems.add(ListItem.newSelectableRegularItem(getString(R.string.selinux), appInfo.seInfo)
+                    .icon(R.drawable.ic_security, ForkPalette.ICON_BLOCK));
             }
             // Main activity
             if (appInfo.mainActivity != null) {
@@ -2034,8 +2034,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 if (launchComponentName != null) {
                     final String mainActivity = launchComponentName.getClassName();
                     ListItem listItem = ListItem.newSelectableRegularItem(getString(R.string.main_activity),
-                            mainActivity, view -> startActivity(appInfo.mainActivity));
-                    listItem.setActionContentDescription(R.string.open);
+                            mainActivity, view -> startActivity(appInfo.mainActivity))
+                    .icon(R.drawable.ic_touch_app, ForkPalette.ICON_CONNECT);
                     mListItems.add(listItem);
                 }
             }
@@ -2076,9 +2076,12 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         }
         synchronized (mListItems) {
             if (isDetached()) return;
-            mListItems.add(ListItem.newGroupStart(getString(R.string.data_usage_msg)));
-            mListItems.add(ListItem.newInlineItem(getString(R.string.data_transmitted), getReadableSize(dataUsage.getTx())));
-            mListItems.add(ListItem.newInlineItem(getString(R.string.data_received), getReadableSize(dataUsage.getRx())));
+            mListItems.add(ListItem.newGroupStart(getString(R.string.data_usage_msg))
+                    .icon(R.drawable.ic_data_usage, ForkPalette.SECTION_REACH));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.data_transmitted), getReadableSize(dataUsage.getTx()))
+                    .icon(R.drawable.ic_file_export, ForkPalette.ICON_SHARE));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.data_received), getReadableSize(dataUsage.getRx()))
+                    .icon(R.drawable.ic_file_import, ForkPalette.ICON_CONNECT));
         }
     }
 
@@ -2098,6 +2101,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                     }
                 }
                 setMoreInfo(appInfo);
+                List<ListItem> items = new ArrayList<>(mListItems);
                 ThreadUtils.postOnMainThread(() -> {
                     if (isDetached()) return;
                     ++mLoadedItemCount;
@@ -2105,7 +2109,11 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                         showProgressIndicator(false);
                     }
                     if (isDetached()) return;
-                    mAdapter.submitList(mListItems);
+                    // Fork (白い熊, 2026-12-30): a copy. The adapter drops a list it already holds without a
+                    // look, so a refresh showed the old values — and this one is refilled on a worker.
+                    mAdapter.submitList(items, () -> {
+                        if (mRecyclerView != null) mRecyclerView.invalidateItemDecorations();
+                    });
                 });
             }
         });
@@ -2173,17 +2181,24 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         PackageSizeInfo sizeInfo = appInfo.sizeInfo;
         if (sizeInfo == null) return;
         synchronized (mListItems) {
-            mListItems.add(ListItem.newGroupStart(getString(R.string.storage_and_cache)));
-            mListItems.add(ListItem.newInlineItem(getString(R.string.app_size), getReadableSize(sizeInfo.codeSize)));
-            mListItems.add(ListItem.newInlineItem(getString(R.string.data_size), getReadableSize(sizeInfo.dataSize)));
-            mListItems.add(ListItem.newInlineItem(getString(R.string.cache_size), getReadableSize(sizeInfo.cacheSize)));
+            mListItems.add(ListItem.newGroupStart(getString(R.string.storage_and_cache))
+                    .icon(R.drawable.ic_mon_storage, ForkPalette.SECTION_CONTROLS));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.app_size), getReadableSize(sizeInfo.codeSize))
+                    .icon(R.drawable.ic_package, ForkPalette.ICON_CONNECT));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.data_size), getReadableSize(sizeInfo.dataSize))
+                    .icon(R.drawable.ic_database, ForkPalette.ICON_SHARE));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.cache_size), getReadableSize(sizeInfo.cacheSize))
+                    .icon(R.drawable.ic_clear_cache, ForkPalette.ICON_CONTACT));
             if (sizeInfo.obbSize != 0) {
-                mListItems.add(ListItem.newInlineItem(getString(R.string.obb_size), getReadableSize(sizeInfo.obbSize)));
+                mListItems.add(ListItem.newInlineItem(getString(R.string.obb_size), getReadableSize(sizeInfo.obbSize))
+                    .icon(R.drawable.ic_archive, ForkPalette.ICON_MESSAGE));
             }
             if (sizeInfo.mediaSize != 0) {
-                mListItems.add(ListItem.newInlineItem(getString(R.string.media_size), getReadableSize(sizeInfo.mediaSize)));
+                mListItems.add(ListItem.newInlineItem(getString(R.string.media_size), getReadableSize(sizeInfo.mediaSize))
+                    .icon(R.drawable.ic_image, ForkPalette.ICON_BLOCK));
             }
-            mListItems.add(ListItem.newInlineItem(getString(R.string.total_size), getReadableSize(sizeInfo.getTotalSize())));
+            mListItems.add(ListItem.newInlineItem(getString(R.string.total_size), getReadableSize(sizeInfo.getTotalSize()))
+                    .icon(R.drawable.ic_mon_storage, ForkPalette.ICON_VIEW));
         }
     }
 

@@ -332,6 +332,7 @@
     <string name="search_option_regex">正規表現</string>
     <string name="uninstall_app_again_message">このアプリは、データと署名を消去せずにアンインストールされました。完全にアンインストールしますか？</string>
     <string name="uninstall_app">%1$s をアンインストール</string>
+    <string name="uninstall_warning">「データと署名を保持する」を選ばないかぎり、すべてのデータも一緒に削除されます。この操作は元に戻せません。</string>
     <string name="debloat_list_type">一覧</string>
     <string name="debloat_removal_type">種類</string>
     <string name="system_app_put_back">元に戻す</string>
@@ -1449,7 +1450,6 @@
     <string name="policy_box_unreadable">白い熊 雫 が保持しており、こちらから読み戻す手段がありません。スイッチはシステムが確認した状態ではなく、こちらが最後に適用した内容を示します。</string>
     <string name="batch_progress_dest">→ %s</string>
     <string name="install_source_label">復元時のインストール元</string>
-    <string name="install_source_set">設定</string>
     <string name="install_source_dialog_row">インストール元: %s · タップして変更</string>
     <string name="install_source_current">復元時のインストール元: %s</string>
     <string name="install_source_default">既定</string>
@@ -1541,6 +1541,7 @@
     <string name="palette_icon_view">アイコン — 表示、開く、設定</string>
     <string name="palette_icon_block">アイコン — 凍結、遮断、停止</string>
     <string name="palette_delete">削除 — 破壊的なボタン、行、アイコン</string>
+    <string name="palette_restore">復元 — 保存を復元するボタンとアイコン</string>
     <!-- Fork (+129): item colour roles -->
     <string name="palette_group_settings_screens">設定画面</string>
     <string name="palette_group_fm">ファイル管理</string>

@@ -89,6 +89,7 @@ import io.github.muntashirakon.AppManager.utils.ArrayUtils;
 import io.github.muntashirakon.AppManager.utils.ContextUtils;
 import io.github.muntashirakon.AppManager.utils.DateUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.StoragePermission;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
@@ -904,12 +905,13 @@ public class AppBackupDialogFragment extends DialogFragment {
             // "Backup already exists. Are you sure?" answered neither question — it did not say
             // that the old backup is deleted, and it did not say that "Back up multiple" is the
             // switch that would have kept both.
-            ForkDialog.present(ForkDialog.builder(mDialogContext)
+            Pills.danger(ForkDialog.present(ForkDialog.builder(mDialogContext)
                     .setTitle(R.string.backup)
                     .setMessage(getString(R.string.backup_replace_warning,
                             getString(R.string.backup_multiple), getString(R.string.backup_options)))
-                    .setPositiveButton(R.string.yes, (dialog, which) -> mViewModel.prepareForOperation(operationInfo))
-                    .setNegativeButton(R.string.no, null));
+                    // Fork: the safe choice is the main button (see Pills).
+                    .setNegativeButton(R.string.yes, (dialog, which) -> mViewModel.prepareForOperation(operationInfo))
+                    .setPositiveButton(R.string.no, null)));
             return;
         }
         mViewModel.prepareForOperation(operationInfo);
@@ -944,11 +946,12 @@ public class AppBackupDialogFragment extends DialogFragment {
     }
 
     private void handleDelete(@NonNull List<BackupMetadataV5> selectedBackups) {
-        ForkDialog.present(ForkDialog.builder(mDialogContext)
+        Pills.danger(ForkDialog.present(ForkDialog.builder(mDialogContext)
                 .setTitle(R.string.delete_backup)
                 .setMessage(R.string.are_you_sure)
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.no, null)
+                .setNegativeButton(R.string.yes, (dialog, which) -> {
                     List<String> relativeDirs = new ArrayList<>(selectedBackups.size());
                     for (BackupMetadataV5 backup : selectedBackups) {
                         relativeDirs.add(backup.info.getRelativeDir());
@@ -959,7 +962,7 @@ public class AppBackupDialogFragment extends DialogFragment {
                     operationInfo.op = BatchOpsManager.OP_DELETE_BACKUP;
                     operationInfo.relativeDirs = relativeDirs.toArray(new String[0]);
                     mViewModel.prepareForOperation(operationInfo);
-                }));
+                })));
     }
 
     /**

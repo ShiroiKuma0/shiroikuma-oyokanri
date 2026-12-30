@@ -75,6 +75,7 @@ import io.github.muntashirakon.AppManager.fonts.MainIconPrefs;
 import io.github.muntashirakon.AppManager.fonts.RunningBoxPrefs;
 import io.github.muntashirakon.AppManager.fonts.SelectionFramePrefs;
 import io.github.muntashirakon.AppManager.apk.installer.PackageInstallerCompat;
+import io.github.muntashirakon.AppManager.apk.installer.UninstallDialog;
 import io.github.muntashirakon.AppManager.backup.dialog.AppBackupDialogFragment;
 import io.github.muntashirakon.AppManager.compat.ApplicationInfoCompat;
 import io.github.muntashirakon.AppManager.compat.PackageManagerCompat;
@@ -101,6 +102,7 @@ import io.github.muntashirakon.AppManager.batchops.BatchOpsManager;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
 import io.github.muntashirakon.AppManager.utils.FreezeUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
@@ -1542,6 +1544,22 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
             case "reinstall":
                 reinstallExisting(item);
                 break;
+            case "uninstall":
+                // Fork (白い熊, 2026-12-30): asked right here. It had no case of its own and fell
+                // through to App info, where a second tap was needed to get to the question.
+                UninstallDialog.show(mActivity, item.packageName, userId, item.label,
+                        new UninstallDialog.Listener() {
+                            @Override
+                            public void onStarted() {
+                                mActivity.showProgressIndicator(true);
+                            }
+
+                            @Override
+                            public void onFinished(boolean successful, boolean updatesOnly) {
+                                mActivity.showProgressIndicator(false);
+                            }
+                        });
+                break;
             case "save_apk":
                 // Fork (白い熊): the batch "Save APK" over one package — progress page and log
                 // included — rather than a detour through App details.
@@ -1564,7 +1582,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 break;
             default:
-                // Uninstall, profiles, manifest and scanner all have
+                // Profiles, manifest and scanner all have
                 // a single-app home in App details; sending the row there beats a second copy of
                 // each flow living in the list. App info is that home — none of them is a snooping
                 // question, so none should land on 盗み見 just because it sits first.
@@ -1720,11 +1738,12 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                 return;
             }
             // Fork: yellow-on-black + bordered like every other fork dialog.
-            ForkDialog.present(ForkDialog.builder(mActivity)
+            Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                     .setTitle(mActivity.getString(R.string.uninstall_app, item.label))
                     .setMessage(R.string.uninstall_app_again_message)
-                    .setNegativeButton(R.string.no, null)
-                    .setPositiveButton(R.string.yes, (dialog, which) -> ThreadUtils.postOnBackgroundThread(() -> {
+                    // Fork: the safe choice is the main button (see Pills).
+                    .setPositiveButton(R.string.no, null)
+                    .setNegativeButton(R.string.yes, (dialog, which) -> ThreadUtils.postOnBackgroundThread(() -> {
                         PackageInstallerCompat installer = PackageInstallerCompat.getNewInstance();
                         installer.setAppLabel(item.label);
                         boolean uninstalled = installer.uninstall(item.packageName, UserHandleHidden.myUserId(), false);
@@ -1735,7 +1754,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                                 displayLongToast(R.string.failed_to_uninstall, item.label);
                             }
                         });
-                    })));
+                    }))));
             return;
         }
         // The app is installed
@@ -1857,8 +1876,9 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                         .setTitle(R.string.state_guard_warn_title)
                         .setMessage(mActivity.getString(known ? R.string.state_guard_warn_known
                                 : R.string.state_guard_warn_system, item.label))
-                        .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.action_continue, (dialog, which) -> action.run()));
+                        // Fork: the safe choice is the main button (see Pills).
+                        .setPositiveButton(R.string.cancel, null)
+                        .setNegativeButton(R.string.action_continue, (dialog, which) -> action.run()));
             });
         });
     }
@@ -1991,8 +2011,9 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                 .setTitle(R.string.clear_data)
                 .setMessage(mActivity.getString(R.string.clear_data_confirm,
                         item.label != null ? item.label : item.packageName))
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.clear_data, (dialog, which) ->
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.cancel, null)
+                .setNegativeButton(R.string.clear_data, (dialog, which) ->
                         mActivity.runSingleAppOp(op, item.packageName, userId)));
     }
 

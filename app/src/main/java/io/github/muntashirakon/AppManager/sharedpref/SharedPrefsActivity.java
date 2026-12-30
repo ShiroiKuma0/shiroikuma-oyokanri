@@ -37,6 +37,7 @@ import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
 import io.github.muntashirakon.AppManager.misc.SearchViewDebouncer;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
 import io.github.muntashirakon.io.Paths;
@@ -63,7 +64,7 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
         @Override
         public void handleOnBackPressed() {
             if (mViewModel.isModified()) {
-                new MaterialAlertDialogBuilder(SharedPrefsActivity.this)
+                Pills.danger(new MaterialAlertDialogBuilder(SharedPrefsActivity.this)
                         .setTitle(R.string.exit_confirmation)
                         .setMessage(R.string.file_modified_are_you_sure)
                         .setCancelable(false)
@@ -77,7 +78,7 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
                             mViewModel.writeSharedPrefs();
                             setEnabled(false);
                         })
-                        .show();
+                        .show());
                 return;
             }
             setEnabled(false);

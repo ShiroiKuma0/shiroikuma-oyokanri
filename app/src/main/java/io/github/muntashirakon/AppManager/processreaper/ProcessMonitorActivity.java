@@ -1887,8 +1887,9 @@ public class ProcessMonitorActivity extends BaseActivity {
             presentWithYellowBorder(new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
                     .setTitle(getString(R.string.monitor_kill_selected_confirm_title, sel.size()))
                     .setMessage(R.string.monitor_kill_selected_confirm_msg)
-                    .setPositiveButton(R.string.monitor_kill, (d, w) -> mViewModel.killSelected(sel))
-                    .setNegativeButton(R.string.cancel, null));
+                    // Fork: the safe choice is the main button (see Pills).
+                    .setNegativeButton(R.string.monitor_kill, (d, w) -> mViewModel.killSelected(sel))
+                    .setPositiveButton(R.string.cancel, null));
             return true;
         } else if (id == R.id.action_monitor_refresh) {
             mViewModel.loadFresh();

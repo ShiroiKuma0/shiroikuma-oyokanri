@@ -1507,6 +1507,7 @@
     <string name="search_option_regex">Regex</string>
     <string name="uninstall_app_again_message">The application was uninstalled without clearing data and signature. Do you want to completely uninstall it?</string>
     <string name="uninstall_app">Uninstall %1$s</string>
+    <string name="uninstall_warning">The app is removed together with all its data, unless “Keep data and signatures” is ticked. This action cannot be undone.</string>
     <string name="debloat_list_type">List</string>
     <string name="debloat_removal_type">Type</string>
     <string name="system_app_put_back">Put back</string>
@@ -3184,7 +3185,6 @@
     <string name="backup_part_format">format %d</string>
     <!-- Fork (白い熊, +055): per-app install-source override -->
     <string name="install_source_label">Restore as installed from</string>
-    <string name="install_source_set">Set</string>
     <string name="install_source_dialog_row">Install source: %s · tap to change</string>
     <string name="install_source_current">Restore as installed from: %s</string>
     <string name="install_source_default">Default</string>
@@ -3508,6 +3508,7 @@
     <string name="palette_icon_view">Icon — views, opens, settings</string>
     <string name="palette_icon_block">Icon — freezes, blocks, stops</string>
     <string name="palette_delete">Delete — destructive buttons, rows and icons</string>
+    <string name="palette_restore">Restore — the button and icon that restore a backup</string>
     <!-- Fork (2026-11-27): the black-yellow skill applied fully - App language, section icons, tooltip. -->
     <string name="ui_language_group">App language</string>
     <string name="ui_language_row">Language: %s</string>

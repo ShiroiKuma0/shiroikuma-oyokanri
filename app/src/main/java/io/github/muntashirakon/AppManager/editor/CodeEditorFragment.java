@@ -54,6 +54,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.app.AndroidFragment;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.io.Path;
 import io.github.muntashirakon.io.Paths;
@@ -254,7 +255,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
         @Override
         public void handleOnBackPressed() {
             if (mTextModified) {
-                new MaterialAlertDialogBuilder(requireContext())
+                Pills.danger(new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.exit_confirmation)
                         .setMessage(R.string.file_modified_are_you_sure)
                         .setPositiveButton(R.string.no, null)
@@ -267,7 +268,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
                             setEnabled(false);
                             requireActivity().getOnBackPressedDispatcher().onBackPressed();
                         })
-                        .show();
+                        .show());
                 return;
             }
             setEnabled(false);

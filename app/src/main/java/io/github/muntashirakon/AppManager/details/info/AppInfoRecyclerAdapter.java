@@ -3,38 +3,37 @@
 package io.github.muntashirakon.AppManager.details.info;
 
 import android.content.Context;
-import android.graphics.Typeface;
-import android.util.DisplayMetrics;
-import android.util.TypedValue;
-import android.view.LayoutInflater;
-import android.view.View;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatTextView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.divider.MaterialDivider;
-
 import java.util.Objects;
 
-import io.github.muntashirakon.AppManager.R;
-import io.github.muntashirakon.util.UiUtils;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
 
 import static io.github.muntashirakon.AppManager.details.info.ListItem.LIST_ITEM_GROUP_BEGIN;
 import static io.github.muntashirakon.AppManager.details.info.ListItem.LIST_ITEM_INLINE;
-import static io.github.muntashirakon.AppManager.details.info.ListItem.LIST_ITEM_REGULAR;
 import static io.github.muntashirakon.AppManager.details.info.ListItem.LIST_ITEM_REGULAR_ACTION;
 
+/**
+ * Fork (白い熊, 2026-12-30): the rows are built here in the black-yellow look ({@link AppInfoLook})
+ * instead of upstream's Material preference cards. A row with an action is a pill that carries the
+ * action, its value beneath; a row without one is a bold label and its value; a short value stands
+ * beside its label. The box around a group is drawn by {@link AppInfoGroupDecoration}.
+ */
 class AppInfoRecyclerAdapter extends ListAdapter<ListItem, AppInfoRecyclerAdapter.ViewHolder> {
-    private final Context mContext;
-    private final float mCornerRadius;
-    private final float mCornerRadiusInner;
+    /** From the edge of the page to a row: the group's box and the air inside it. */
+    private static final float ROW_MARGIN_DP = 14f;
+    private static final float ROW_PAD_V_DP = 3f;
+    /** The label column of the short rows, so that their values stand under one another. */
+    private static final float INLINE_LABEL_DP = 184f;
 
     private static final DiffUtil.ItemCallback<ListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<ListItem>() {
         @Override
@@ -48,49 +47,18 @@ class AppInfoRecyclerAdapter extends ListAdapter<ListItem, AppInfoRecyclerAdapte
 
         @Override
         public boolean areContentsTheSame(@NonNull ListItem oldItem, @NonNull ListItem newItem) {
-            // Check text content changes
-            if (!Objects.equals(oldItem.getSubtitle(), newItem.getSubtitle())) {
-                return false;
-            }
-
-            // Check text formatting changes
-            if (oldItem.isSelectable() != newItem.isSelectable() || oldItem.isMonospace() != newItem.isMonospace()) {
-                return false;
-            }
-
-            // Check Action/Button changes (Only applicable for LIST_ITEM_REGULAR_ACTION)
-            if (oldItem.type == ListItem.LIST_ITEM_REGULAR_ACTION) {
-                if (oldItem.getActionIconRes() != newItem.getActionIconRes()) {
-                    return false;
-                }
-                if (!Objects.equals(oldItem.getActionContentDescription(), newItem.getActionContentDescription())) {
-                    return false;
-                }
-                if (oldItem.getActionContentDescriptionRes() != newItem.getActionContentDescriptionRes()) {
-                    return false;
-                }
-            }
-
-            return true;
+            // An action belongs to the values it was made with, so a row that has one is bound again.
+            return oldItem.getOnActionClickListener() == null && newItem.getOnActionClickListener() == null
+                    && Objects.equals(oldItem.getSubtitle(), newItem.getSubtitle())
+                    && oldItem.isSelectable() == newItem.isSelectable()
+                    && oldItem.isMonospace() == newItem.isMonospace()
+                    && oldItem.getIconRes() == newItem.getIconRes()
+                    && Objects.equals(oldItem.getIconRole(), newItem.getIconRole());
         }
     };
 
-    AppInfoRecyclerAdapter(Context context) {
+    AppInfoRecyclerAdapter() {
         super(DIFF_CALLBACK);
-        mContext = context;
-        // Use M3 design for preference cards
-        DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
-        TypedValue typedValue = new TypedValue();
-        if (mContext.getTheme().resolveAttribute(io.github.muntashirakon.ui.R.attr.listItemCornerRadius, typedValue, true)) {
-            mCornerRadius = typedValue.getDimension(displayMetrics);
-        } else {
-            throw new RuntimeException("?attr/listItemCornerRadius not defined.");
-        }
-        if (mContext.getTheme().resolveAttribute(io.github.muntashirakon.ui.R.attr.listItemCornerRadiusInner, typedValue, true)) {
-            mCornerRadiusInner = typedValue.getDimension(displayMetrics);
-        } else {
-            throw new RuntimeException("?attr/listItemCornerRadiusInner not defined.");
-        }
     }
 
     @Override
@@ -102,140 +70,78 @@ class AppInfoRecyclerAdapter extends ListAdapter<ListItem, AppInfoRecyclerAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, @ListItem.ListItemType int viewType) {
-        final View view;
-        switch (viewType) {
-            case LIST_ITEM_GROUP_BEGIN:
-                view = LayoutInflater.from(parent.getContext()).inflate(io.github.muntashirakon.ui.R.layout.m3_preference_category, parent, false);
-                break;
-            case LIST_ITEM_REGULAR_ACTION: {
-                view = LayoutInflater.from(parent.getContext()).inflate(io.github.muntashirakon.ui.R.layout.m3_preference, parent, false);
-                View action = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_right_standalone_action, parent, false);
-                LinearLayoutCompat layoutCompat = view.findViewById(android.R.id.widget_frame);
-                layoutCompat.addView(action);
-                break;
-            }
-            case LIST_ITEM_INLINE: {
-                view = LayoutInflater.from(parent.getContext()).inflate(io.github.muntashirakon.ui.R.layout.m3_preference, parent, false);
-                View action = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_right_summary, parent, false);
-                LinearLayoutCompat layoutCompat = view.findViewById(android.R.id.widget_frame);
-                layoutCompat.addView(action);
-                break;
-            }
-            case LIST_ITEM_REGULAR:
-            default:
-                view = LayoutInflater.from(parent.getContext()).inflate(io.github.muntashirakon.ui.R.layout.m3_preference, parent, false);
-                break;
+        Context context = parent.getContext();
+        LinearLayoutCompat row = new LinearLayoutCompat(context);
+        boolean inline = viewType == LIST_ITEM_INLINE;
+        row.setOrientation(inline ? LinearLayoutCompat.HORIZONTAL : LinearLayoutCompat.VERTICAL);
+        row.setBaselineAligned(false);
+        row.setGravity(inline ? Gravity.CENTER_VERTICAL | Gravity.START : Gravity.START);
+        int padV = viewType == LIST_ITEM_GROUP_BEGIN ? 0 : AppInfoLook.px(context, ROW_PAD_V_DP);
+        row.setPadding(0, padV, 0, padV);
+        RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        int margin = AppInfoLook.px(context, ROW_MARGIN_DP);
+        lp.setMargins(margin, 0, margin, 0);
+        row.setLayoutParams(lp);
+        TextView title = new AppCompatTextView(context);
+        TextView value = null;
+        row.addView(title, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (inline) {
+            title.setMinimumWidth(AppInfoLook.px(context, INLINE_LABEL_DP));
         }
-        return new ViewHolder(view, viewType);
+        if (viewType != LIST_ITEM_GROUP_BEGIN) {
+            value = new AppCompatTextView(context);
+            LinearLayoutCompat.LayoutParams vlp;
+            if (inline) {
+                vlp = new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                vlp.setMarginStart(AppInfoLook.px(context, 12));
+            } else {
+                vlp = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                vlp.topMargin = AppInfoLook.px(context, 2);
+            }
+            row.addView(value, vlp);
+        }
+        return new ViewHolder(row, title, value);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        ListItem listItem = getItem(position);
-
-        // Set title
-        holder.title.setText(listItem.getTitle());
-        if (listItem.type == LIST_ITEM_GROUP_BEGIN) {
+        ListItem item = getItem(position);
+        CharSequence title = item.getTitle() != null ? item.getTitle() : "";
+        int iconColor = ForkPalette.get(holder.title.getContext(), item.getIconRole());
+        if (item.type == LIST_ITEM_GROUP_BEGIN) {
+            AppInfoLook.heading(holder.title, title);
+            AppInfoLook.icon(holder.title, item.getIconRes(), iconColor);
             return;
         }
-        // At this point, itemView is a MaterialCardView
-        MaterialCardView cardView = (MaterialCardView) holder.itemView;
-        boolean isFirst = isFirstInGroup(position);
-        boolean isLast = isLastInGroup(position);
-
-        if (isFirst && isLast) {
-            // Standalone preference
-            UiUtils.setCardRadius(cardView, mCornerRadius, mCornerRadius);
-        } else if (isFirst) {
-            // Top of a preference group
-            UiUtils.setCardRadius(cardView, mCornerRadius, mCornerRadiusInner);
-        } else if (isLast) {
-            // Bottom of a preference group
-            UiUtils.setCardRadius(cardView, mCornerRadiusInner, mCornerRadius);
+        if (item.type == LIST_ITEM_REGULAR_ACTION && item.getOnActionClickListener() != null) {
+            AppInfoLook.pill(holder.title, title, AppInfoLook.LABEL_SP, true);
+            holder.title.setOnClickListener(item.getOnActionClickListener());
         } else {
-            // Middle of a preference group
-            UiUtils.setCardRadius(cardView, mCornerRadiusInner, mCornerRadiusInner);
+            AppInfoLook.label(holder.title, title);
+            holder.title.setBackground(null);
+            holder.title.setOnClickListener(null);
+            holder.title.setClickable(false);
+            holder.title.setFocusable(false);
         }
-        // Set common properties
-        holder.subtitle.setText(listItem.getSubtitle());
-        holder.subtitle.setTextIsSelectable(listItem.isSelectable());
-        holder.subtitle.setTypeface(listItem.isMonospace() ? Typeface.MONOSPACE : Typeface.DEFAULT);
-        if (listItem.type == LIST_ITEM_INLINE) {
-            return;
+        AppInfoLook.icon(holder.title, item.getIconRes(), iconColor);
+        AppInfoLook.value(holder.value, item.getSubtitle(), item.isMonospace(), item.isSelectable());
+        if (item.type != LIST_ITEM_INLINE) {
+            holder.value.setPaddingRelative(AppInfoLook.textStart(holder.title), 0, 0, 0);
         }
-        if (listItem.type == LIST_ITEM_REGULAR_ACTION) {
-            holder.actionDivider.setVisibility(listItem.getOnActionClickListener() != null ? View.VISIBLE : View.GONE);
-            if (listItem.getActionIconRes() != 0) {
-                holder.actionIcon.setIconResource(listItem.getActionIconRes());
-            }
-            if (listItem.getActionContentDescription() != null) {
-                holder.actionIcon.setContentDescription(listItem.getActionContentDescription());
-            } else if (listItem.getActionContentDescriptionRes() != 0) {
-                holder.actionIcon.setContentDescription(mContext.getString(listItem.getActionContentDescriptionRes()));
-            }
-            if (listItem.getOnActionClickListener() != null) {
-                holder.actionIcon.setVisibility(View.VISIBLE);
-                holder.actionIcon.setOnClickListener(listItem.getOnActionClickListener());
-            } else holder.actionIcon.setVisibility(View.GONE);
-        }
-    }
-
-    private boolean isCategoryHeader(int position) {
-        return getItem(position).type == LIST_ITEM_GROUP_BEGIN;
-    }
-
-    private boolean isFirstInGroup(int position) {
-        if (position == 0) return true;
-
-        // If the element right above this choice is a section separator, this is the top card.
-        return isCategoryHeader(position - 1);
-    }
-
-    private boolean isLastInGroup(int position) {
-        if (position == getCurrentList().size() - 1) return true;
-
-        // If the element right below this card is a header separator, this is the bottom card.
-        return isCategoryHeader(position + 1);
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView title;
-        TextView subtitle;
-        MaterialButton actionIcon;
-        MaterialDivider actionDivider;
+        final TextView title;
+        /** Null in a group's heading only. */
+        final TextView value;
 
-        public ViewHolder(@NonNull View itemView, @ListItem.ListItemType int viewType) {
-            super(itemView);
-            itemView.findViewById(R.id.icon_frame).setVisibility(View.GONE);
-            switch (viewType) {
-                case LIST_ITEM_GROUP_BEGIN: {
-                    title = itemView.findViewById(android.R.id.title);
-                    itemView.findViewById(android.R.id.summary).setVisibility(View.GONE);
-                    // Fork (白い熊, +057): section headings in the Snooping page's style —
-                    // textAppearanceTitleSmall + bold.
-                    android.util.TypedValue tv = new android.util.TypedValue();
-                    if (itemView.getContext().getTheme().resolveAttribute(
-                            com.google.android.material.R.attr.textAppearanceTitleSmall, tv, true)) {
-                        androidx.core.widget.TextViewCompat.setTextAppearance(title, tv.resourceId);
-                    }
-                    title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
-                    break;
-                }
-                case LIST_ITEM_REGULAR:
-                case LIST_ITEM_REGULAR_ACTION:
-                    title = itemView.findViewById(android.R.id.title);
-                    subtitle = itemView.findViewById(android.R.id.summary);
-                    actionDivider = itemView.findViewById(R.id.divider);
-                    actionIcon = itemView.findViewById(android.R.id.button1);
-                    break;
-                case LIST_ITEM_INLINE:
-                    title = itemView.findViewById(android.R.id.title);
-                    subtitle = itemView.findViewById(android.R.id.text1);
-                    itemView.findViewById(android.R.id.summary).setVisibility(View.GONE);
-                    break;
-                default:
-                    break;
-            }
+        ViewHolder(@NonNull LinearLayoutCompat row, @NonNull TextView title, TextView value) {
+            super(row);
+            this.title = title;
+            this.value = value;
         }
     }
 }

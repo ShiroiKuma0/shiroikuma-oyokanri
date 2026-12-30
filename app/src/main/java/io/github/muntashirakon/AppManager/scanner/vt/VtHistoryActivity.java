@@ -62,6 +62,7 @@ import io.github.muntashirakon.AppManager.intercept.IntentCompat;
 import io.github.muntashirakon.AppManager.scanner.VirusTotalDialog;
 import io.github.muntashirakon.AppManager.settings.FeatureController;
 import io.github.muntashirakon.AppManager.utils.DateUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
 import io.github.muntashirakon.lifecycle.SingleLiveEvent;
@@ -341,11 +342,12 @@ public class VtHistoryActivity extends BaseActivity {
     }
 
     private void clearHistory() {
-        new MaterialAlertDialogBuilder(this)
+        Pills.danger(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.clear_history)
                 .setMessage(R.string.are_you_sure)
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes, (d, w) -> mViewModel.clearHistory()).show();
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.no, null)
+                .setNegativeButton(R.string.yes, (d, w) -> mViewModel.clearHistory()).show());
     }
 
     @Override

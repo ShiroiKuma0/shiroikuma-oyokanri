@@ -176,6 +176,10 @@ public class MainToolbarPreferences extends Fragment {
             if (titleRes != 0) h.label.setText(titleRes);
             else h.label.setText(key);
             if (iconRes != 0) h.icon.setImageResource(iconRes);
+            // Fork (白い熊, 2026-12-30): the colour the icon has on its pill.
+            h.icon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    io.github.muntashirakon.AppManager.utils.ForkPalette.get(h.icon.getContext(),
+                            RowPills.paneRole(key))));
             // Row click toggles the checkbox (alongside direct checkbox tap).
             h.itemView.setOnClickListener(v -> {
                 boolean next = !h.checkbox.isChecked();

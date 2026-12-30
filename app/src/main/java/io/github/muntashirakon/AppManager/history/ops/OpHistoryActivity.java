@@ -39,6 +39,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.db.entity.OpHistory;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.DateUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
@@ -66,15 +67,16 @@ public class OpHistoryActivity extends BaseActivity {
         listView.setAdapter(mAdapter);
         FloatingActionButton fab = findViewById(R.id.floatingActionButton);
         UiUtils.applyWindowInsetsAsMargin(fab);
-        fab.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+        fab.setOnClickListener(v -> Pills.danger(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.clear_history)
                 .setMessage(R.string.are_you_sure)
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.no, null)
+                .setNegativeButton(R.string.yes, (dialog, which) -> {
                     mProgressIndicator.show();
                     mViewModel.clearHistory();
                 })
-                .show());
+                .show()));
         mViewModel.getOpHistoriesLiveData().observe(this, opHistories -> {
             mProgressIndicator.hide();
             mAdapter.submitList(opHistories);

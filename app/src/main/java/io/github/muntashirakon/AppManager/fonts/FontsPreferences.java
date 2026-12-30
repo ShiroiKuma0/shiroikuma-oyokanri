@@ -62,6 +62,7 @@ import io.github.muntashirakon.AppManager.settings.AutomationAuth;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.settings.SettingsExportImportPanel;
 import io.github.muntashirakon.AppManager.utils.ClipboardUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 
 /**
@@ -514,7 +515,8 @@ public class FontsPreferences extends Fragment {
                 ForkPalette.TOPBAR_BG, ForkPalette.TOPBAR_TEXT,
                 ForkPalette.TOOLTIP_BG, ForkPalette.TOOLTIP_FRAME, ForkPalette.TOOLTIP_TEXT), at++);
         container.addView(buildPaletteGroup(inflater, container, R.string.palette_group_buttons,
-                ForkPalette.BUTTON_FRAME, ForkPalette.BUTTON_TEXT, ForkPalette.DELETE), at++);
+                ForkPalette.BUTTON_FRAME, ForkPalette.BUTTON_TEXT, ForkPalette.DELETE,
+                ForkPalette.RESTORE), at++);
         container.addView(buildPaletteGroup(inflater, container, R.string.palette_group_dialogs,
                 ForkPalette.DIALOG_BG, ForkPalette.DIALOG_FRAME, ForkPalette.DIALOG_TEXT), at++);
         container.addView(buildPaletteGroup(inflater, container, R.string.palette_group_menus,
@@ -796,15 +798,16 @@ public class FontsPreferences extends Fragment {
                 }));
         content.addView(actionRow(R.string.ui_reset_all_colours,
                 pillSummary(getString(R.string.ui_reset_all_colours_desc)), false, false, v ->
-                        io.github.muntashirakon.AppManager.utils.ForkDialog.present(
+                        Pills.danger(io.github.muntashirakon.AppManager.utils.ForkDialog.present(
                                 io.github.muntashirakon.AppManager.utils.ForkDialog.builder(requireContext())
                                         .setTitle(R.string.ui_reset_all_colours)
                                         .setMessage(R.string.ui_reset_all_colours_confirm)
-                                        .setPositiveButton(R.string.ui_reset_all_colours, (d, w) -> {
+                                        // Fork: the safe choice is the main button (see Pills).
+                                        .setNegativeButton(R.string.ui_reset_all_colours, (d, w) -> {
                                             ColorPrefs.resetAll(requireContext());
                                             requireActivity().recreate();
                                         })
-                                        .setNegativeButton(R.string.cancel, null))));
+                                        .setPositiveButton(R.string.cancel, null)))));
         return group;
     }
 
@@ -1006,8 +1009,9 @@ public class FontsPreferences extends Fragment {
                                 .setTitle(R.string.diag_purge)
                                 .setMessage(getString(R.string.diag_purge_warning, inv.files,
                                         android.text.format.Formatter.formatShortFileSize(app, inv.bytes), what))
-                                .setNegativeButton(R.string.cancel, null)
-                                .setPositiveButton(R.string.diag_purge_confirm, (d, w) ->
+                                // Fork: the safe choice is the main button (see Pills).
+                                .setPositiveButton(R.string.cancel, null)
+                                .setNegativeButton(R.string.diag_purge_confirm, (d, w) ->
                                         ThreadUtils.postOnBackgroundThread(() -> {
                                             int n = io.github.muntashirakon.AppManager.diag.ForkDiag.purge(app);
                                             ThreadUtils.postOnMainThread(() -> UIUtils.displayShortToast(
@@ -1406,14 +1410,15 @@ public class FontsPreferences extends Fragment {
         regenerate.setBackgroundResource(ripple.resourceId);
         regenerate.setClickable(true);
         regenerate.setFocusable(true);
-        regenerate.setOnClickListener(v -> ForkDialog.present(ForkDialog.builder(requireContext())
+        regenerate.setOnClickListener(v -> Pills.danger(ForkDialog.present(ForkDialog.builder(requireContext())
                 .setTitle(R.string.settings_automation_regenerate_title)
                 .setMessage(R.string.settings_automation_regenerate_msg)
-                .setPositiveButton(R.string.settings_automation_regenerate, (d, w) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setNegativeButton(R.string.settings_automation_regenerate, (d, w) -> {
                     value.setText(AutomationAuth.abbreviate(AutomationAuth.regenerate(appContext)));
                     UIUtils.displayShortToast(R.string.settings_automation_regenerated);
                 })
-                .setNegativeButton(R.string.cancel, null)));
+                .setPositiveButton(R.string.cancel, null))));
         row.addView(regenerate);
         return row;
     }

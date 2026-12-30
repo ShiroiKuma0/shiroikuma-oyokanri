@@ -2,10 +2,8 @@
 
 package io.github.muntashirakon.AppManager.details;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
@@ -16,10 +14,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.UserHandleHidden;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -58,8 +54,7 @@ import java.util.List;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.R;
-import io.github.muntashirakon.AppManager.apk.installer.PackageInstallerCompat;
-import io.github.muntashirakon.AppManager.compat.ActivityManagerCompat;
+import io.github.muntashirakon.AppManager.apk.installer.UninstallDialog;
 import io.github.muntashirakon.AppManager.compat.PackageManagerCompat;
 import io.github.muntashirakon.AppManager.details.struct.AppDetailsItem;
 import io.github.muntashirakon.AppManager.details.struct.AppDetailsSnoopingItem;
@@ -82,9 +77,9 @@ import io.github.muntashirakon.AppManager.utils.ContextUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
 import io.github.muntashirakon.AppManager.utils.FreezeUtils;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
-import io.github.muntashirakon.dialog.ScrollableDialogBuilder;
 import io.github.muntashirakon.view.ProgressIndicatorCompat;
 import io.github.muntashirakon.widget.MaterialAlertView;
 import io.github.muntashirakon.widget.RecyclerView;
@@ -208,8 +203,6 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
     /** Resolved on the worker so the uninstall dialog needs no lookup of its own. */
     @Nullable
     private CharSequence mAppLabel;
-    private boolean mAppIsSystem;
-    private boolean mAppIsUpdatedSystemApp;
     /**
      * Fork: the {@link AppDetailsViewModel#getStateEpoch() state epoch} this list
      * was built from. Tabs are loaded once and never again as you page between
@@ -369,10 +362,6 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
             boolean canUninstall = appInfo != null;
             CharSequence label = appInfo != null
                     ? appInfo.loadLabel(ContextUtils.getContext().getPackageManager()) : null;
-            boolean isSystem = appInfo != null
-                    && (appInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-            boolean isUpdatedSystem = appInfo != null
-                    && (appInfo.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0;
             ThreadUtils.postOnMainThread(() -> {
                 if (isDetached()) return;
                 mPolicyDelegate = delegate;
@@ -388,8 +377,6 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
                 System.arraycopy(gateAvailable, 0, mGateAvailable, 0, gateAvailable.length);
                 mCanUninstall = canUninstall;
                 mAppLabel = label;
-                mAppIsSystem = isSystem;
-                mAppIsUpdatedSystemApp = isUpdatedSystem;
                 if (mAdapter != null) mAdapter.notifyPolicyChanged();
             });
         });
@@ -699,14 +686,15 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
             UIUtils.displayShortToast(R.string.snooping_nothing_saved);
             return;
         }
-        UIUtils.presentWithYellowBorder(activity, UIUtils.yellowOnBlackDialog(activity)
+        Pills.danger(UIUtils.presentWithYellowBorder(activity, UIUtils.yellowOnBlackDialog(activity)
                 .setTitle(R.string.snooping_forget)
                 .setMessage(getString(R.string.snooping_forget_confirm, stored))
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.snooping_forget, (dialog, which) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setPositiveButton(R.string.cancel, null)
+                .setNegativeButton(R.string.snooping_forget, (dialog, which) -> {
                     viewModel.forgetSnoopingSettings();
                     refreshDetails();
-                }));
+                })));
     }
 
     /**
@@ -1054,71 +1042,32 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
     }
 
     /**
-     * Uninstall, with the same confirmation App info asks — including the
-     * keep-data checkbox and, for an updated system app, the "uninstall updates"
-     * third option. No shortcut of our own: an irreversible action is the one
-     * place on this page where a dialog earns its keep.
+     * Uninstall, through the one dialog the main list and App info use as well
+     * ({@link UninstallDialog}). No shortcut of our own: an irreversible action is
+     * the one place on this page where a dialog earns its keep.
      */
     private void promptUninstall() {
         if (viewModel == null) return;
         String packageName = viewModel.getPackageName();
         if (packageName == null) return;
-        int userId = viewModel.getUserId();
-        CharSequence label = mAppLabel != null ? mAppLabel : packageName;
-        if (userId != UserHandleHidden.myUserId()
-                && !SelfPermissions.checkSelfOrRemotePermission(Manifest.permission.DELETE_PACKAGES)) {
-            // Another user's package and no privilege to remove it ourselves —
-            // hand it to the platform's own uninstaller, as App info does.
-            try {
-                Intent uninstallIntent = new Intent(Intent.ACTION_DELETE);
-                uninstallIntent.setData(Uri.parse("package:" + packageName));
-                ActivityManagerCompat.startActivity(uninstallIntent, userId);
-            } catch (Throwable th) {
-                UIUtils.displayLongToast("Error: " + th.getLocalizedMessage());
-            }
-            return;
-        }
-        ScrollableDialogBuilder builder = new ScrollableDialogBuilder(activity,
-                mAppIsSystem ? R.string.uninstall_system_app_message : R.string.uninstall_app_message)
-                .setTitle(label)
-                .setCheckboxLabel(R.string.keep_data_and_app_signing_signatures)
-                .setPositiveButton(R.string.uninstall, (dialog, which, keepData) ->
-                        uninstall(packageName, userId, keepData, label))
-                .setNegativeButton(R.string.cancel, (dialog, which, keepData) -> {
-                    if (dialog != null) dialog.cancel();
-                });
-        if (mAppIsUpdatedSystemApp) {
-            builder.setNeutralButton(R.string.uninstall_updates, (dialog, which, keepData) ->
-                    uninstall(packageName, UserHandleHidden.USER_ALL, keepData, label));
-        }
-        builder.show();
-    }
+        UninstallDialog.show(activity, packageName, viewModel.getUserId(), mAppLabel,
+                new UninstallDialog.Listener() {
+                    @Override
+                    public void onStarted() {
+                        ProgressIndicatorCompat.setVisibility(progressIndicator, true);
+                    }
 
-    private void uninstall(@NonNull String packageName, int userId, boolean keepData,
-                           @NonNull CharSequence label) {
-        ProgressIndicatorCompat.setVisibility(progressIndicator, true);
-        ThreadUtils.postOnBackgroundThread(() -> {
-            // The 必要 guard also sits inside PackageInstallerCompat.uninstall, which
-            // simply returns false; asking first is what turns that into a message
-            // that says why.
-            boolean protectedApp = ProtectedAppsProfile.isProtected(packageName);
-            PackageInstallerCompat installer = PackageInstallerCompat.getNewInstance();
-            installer.setAppLabel(label);
-            boolean uninstalled = !protectedApp && installer.uninstall(packageName, userId, keepData);
-            ThreadUtils.postOnMainThread(() -> {
-                if (isDetached()) return;
-                ProgressIndicatorCompat.setVisibility(progressIndicator, false);
-                if (protectedApp) {
-                    UIUtils.displayLongToast(R.string.protected_profile_block, label);
-                } else if (uninstalled) {
-                    UIUtils.displayLongToast(R.string.uninstalled_successfully, label);
-                    activity.finish();
-                } else {
-                    UIUtils.displayLongToast(R.string.failed_to_uninstall, label);
-                    loadPolicyState();
-                }
-            });
-        });
+                    @Override
+                    public void onFinished(boolean successful, boolean updatesOnly) {
+                        if (isDetached()) return;
+                        ProgressIndicatorCompat.setVisibility(progressIndicator, false);
+                        if (successful && !updatesOnly) {
+                            activity.finish();
+                        } else {
+                            loadPolicyState();
+                        }
+                    }
+                });
     }
 
     /**

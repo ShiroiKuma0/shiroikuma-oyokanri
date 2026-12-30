@@ -33,6 +33,7 @@ import io.github.muntashirakon.AppManager.batchops.struct.IBatchOpOptions;
 import io.github.muntashirakon.AppManager.misc.SearchViewDebouncer;
 import io.github.muntashirakon.AppManager.profiles.AddToProfileDialogFragment;
 import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.StoragePermission;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.multiselection.MultiSelectionActionsView;
@@ -390,12 +391,13 @@ public class DebloaterActivity extends BaseActivity implements MultiSelectionVie
     }
 
     private void handleBatchOpWithWarning(@BatchOpsManager.OpType int op) {
-        new MaterialAlertDialogBuilder(this)
+        Pills.danger(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.are_you_sure)
                 .setMessage(R.string.this_action_cannot_be_undone)
-                .setPositiveButton(R.string.yes, (dialog, which) -> handleBatchOp(op))
-                .setNegativeButton(R.string.no, null)
-                .show();
+                // Fork: the safe choice is the main button (see Pills).
+                .setNegativeButton(R.string.yes, (dialog, which) -> handleBatchOp(op))
+                .setPositiveButton(R.string.no, null)
+                .show());
     }
 
     private void handleBatchOp(@BatchOpsManager.OpType int op) {

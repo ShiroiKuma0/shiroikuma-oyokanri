@@ -1165,7 +1165,6 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             return;
         }
         mBatchActions.removeAllViews();
-        int ink = ForkThemeUtils.getTextColor();
         android.view.Menu menu = mMultiSelectionView.getMenu();
         List<String> placed = new ArrayList<>();
         for (String key : MainToolbarPrefs.loadVisibleOrder(this)) {
@@ -1178,8 +1177,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             if (menuItem == null) {
                 continue;
             }
-            TextView pill = RowPills.actionPill(this, getString(titleRes),
-                    MainToolbarPrefs.iconForKey(key), ink, false);
+            TextView pill = RowPills.panePill(this, key, getString(titleRes),
+                    MainToolbarPrefs.iconForKey(key), false);
             pill.setTag(id);
             pill.setOnClickListener(v -> onNavigationItemSelected(menuItem));
             mBatchActions.addView(pill);

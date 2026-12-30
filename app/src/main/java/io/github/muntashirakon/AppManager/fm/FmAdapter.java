@@ -311,8 +311,9 @@ class FmAdapter extends MultiSelectionView.Adapter<FmItem, FmAdapter.ViewHolder>
             new MaterialAlertDialogBuilder(mFmActivity)
                     .setTitle(mFmActivity.getString(R.string.delete_filename, item.path.getName()))
                     .setMessage(R.string.are_you_sure)
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.confirm_file_deletion, (dialog, which) -> {
+                    // Fork: the safe choice is the main button (see Pills).
+                    .setPositiveButton(R.string.cancel, null)
+                    .setNegativeButton(R.string.confirm_file_deletion, (dialog, which) -> {
                         if (item.path.delete()) {
                             UIUtils.displayShortToast(R.string.deleted_successfully);
                             mViewModel.reload();

@@ -3,19 +3,18 @@
 package io.github.muntashirakon.AppManager.details.info;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.appcompat.widget.AppCompatTextView;
+import androidx.appcompat.widget.LinearLayoutCompat;
 
-import com.google.android.material.button.MaterialButton;
-
-import io.github.muntashirakon.AppManager.R;
-import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
+import io.github.muntashirakon.AppManager.utils.Pills;
 
 class ActionItem {
     @StringRes
@@ -47,42 +46,38 @@ class ActionItem {
         return this;
     }
 
-    public MaterialButton toActionButton(@NonNull Context context, @NonNull ViewGroup parent) {
-        MaterialButton button = (MaterialButton) LayoutInflater.from(context).inflate(R.layout.item_app_info_action, parent, false);
-        // Fork (白い熊, +057): a rounded outlined pill in the fork's ink, not a filled connected
-        // button-group segment. Half-height corner radius = a stadium; the framework clamps it.
-        int ink = mDim
-                ? androidx.core.content.ContextCompat.getColor(context, R.color.settings_description)
-                : io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor();
-        float density = context.getResources().getDisplayMetrics().density;
-        button.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
-        button.setCornerRadius(Math.round(density * 1000));
-        button.setStrokeColor(ColorStateList.valueOf(ink));
-        button.setStrokeWidth(Math.round(density * 1.5f));
-        button.setTextColor(ink);
-        button.setIconTint(ColorStateList.valueOf(ink));
-        button.setRippleColor(ColorStateList.valueOf((ink & 0x00FFFFFF) | 0x33000000));
-        // Fork (白い熊, +057): compact pills — the default MaterialButton is far too tall/wide here.
-        button.setInsetTop(0);
-        button.setInsetBottom(0);
-        button.setMinHeight(0);
-        button.setMinimumHeight(0);
-        button.setMinWidth(0);
-        button.setMinimumWidth(0);
-        int padH = Math.round(density * 14);
-        int padV = Math.round(density * 6);
-        button.setPadding(padH, padV, padH, padV);
-        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
-        button.setIconSize(Math.round(density * 18));
-        button.setIconPadding(Math.round(density * 4));
-        button.setText(mTitleRes);
-        button.setIconResource(mIconRes);
+    /**
+     * Fork (白い熊, 2026-12-30): one line, the icon beside the label and coloured by what the action
+     * does; a deleting action is red all over. It was a tall button with the icon above the label.
+     */
+    @NonNull
+    public TextView toPill(@NonNull Context context) {
+        TextView pill = new AppCompatTextView(context);
+        CharSequence title = context.getText(mTitleRes);
+        int frame;
+        int ink;
+        int icon;
+        if (mDim) {
+            frame = ink = icon = AppInfoLook.dim(context);
+        } else if (Pills.isDestructiveLabel(context, title)) {
+            frame = ink = icon = ForkPalette.get(context, ForkPalette.DELETE);
+        } else {
+            frame = ForkPalette.get(context, ForkPalette.BUTTON_FRAME);
+            ink = ForkPalette.get(context, ForkPalette.BUTTON_TEXT);
+            icon = ForkPalette.get(context, AppInfoLook.roleOf(context, mTitleRes));
+        }
+        AppInfoLook.pill(pill, title, AppInfoLook.LABEL_SP, false, frame, ink);
+        AppInfoLook.icon(pill, mIconRes, icon);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(AppInfoLook.px(context, 8));
+        pill.setLayoutParams(lp);
         if (mOnClickListener != null) {
-            button.setOnClickListener(mOnClickListener);
+            pill.setOnClickListener(mOnClickListener);
         }
         if (mOnLongClickListener != null) {
-            button.setOnLongClickListener(mOnLongClickListener);
+            pill.setOnLongClickListener(mOnLongClickListener);
         }
-        return button;
+        return pill;
     }
 }

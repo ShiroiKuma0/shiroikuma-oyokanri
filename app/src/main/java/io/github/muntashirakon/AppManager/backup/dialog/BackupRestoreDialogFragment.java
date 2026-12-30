@@ -51,6 +51,7 @@ import io.github.muntashirakon.AppManager.types.UserPackagePair;
 import io.github.muntashirakon.AppManager.users.UserInfo;
 import io.github.muntashirakon.AppManager.utils.ArrayUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.StoragePermission;
 import io.github.muntashirakon.dialog.BottomSheetBehavior;
 import io.github.muntashirakon.dialog.CapsuleBottomSheetDialogFragment;
@@ -429,16 +430,17 @@ public class BackupRestoreDialogFragment extends CapsuleBottomSheetDialogFragmen
         // TODO: 5/7/22 Clarify the message by including base backup in the message.
         // TODO: 5/7/22 Display a check box that will include all the backups instead of only base backups.
         // Fork: yellow-on-black + bordered like every other fork dialog.
-        ForkDialog.present(ForkDialog.builder(mActivity)
+        Pills.danger(ForkDialog.present(ForkDialog.builder(mActivity)
                 .setTitle(R.string.delete_backup)
                 .setMessage(R.string.are_you_sure)
-                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setNegativeButton(R.string.yes, (dialog, which) -> {
                     BackupRestoreDialogViewModel.OperationInfo operationInfo = new BackupRestoreDialogViewModel.OperationInfo();
                     operationInfo.mode = BackupRestoreDialogFragment.MODE_DELETE;
                     operationInfo.op = BatchOpsManager.OP_DELETE_BACKUP;
                     mViewModel.prepareForOperation(operationInfo);
                 })
-                .setNegativeButton(R.string.no, null));
+                .setPositiveButton(R.string.no, null)));
     }
 
     @UiThread

@@ -11,7 +11,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
 
 /**
  * Fork (白い熊, +057): draws each group of App-info rows inside a rounded outlined box, in the
@@ -24,17 +24,17 @@ class AppInfoGroupDecoration extends RecyclerView.ItemDecoration {
     private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float mInset;
     private final float mRadius;
-    private final float mVPad;
+    private final int mVPad;
     private final int mTopGap;
 
     AppInfoGroupDecoration(@NonNull Context context) {
         float density = context.getResources().getDisplayMetrics().density;
         mInset = density * 8;
         mRadius = density * 14;
-        mVPad = density * 2;
-        mTopGap = Math.round(density * 8);
+        mVPad = Math.round(density * 5);
+        mTopGap = Math.round(density * 6);
         mStroke.setStyle(Paint.Style.STROKE);
-        mStroke.setStrokeWidth(density * 1.5f);
+        mStroke.setStrokeWidth(Math.max(1, density));
     }
 
     @Override
@@ -47,15 +47,27 @@ class AppInfoGroupDecoration extends RecyclerView.ItemDecoration {
         if (adapter.getItemViewType(pos) == ListItem.LIST_ITEM_GROUP_BEGIN && pos > 0) {
             outRect.top = mTopGap;
         }
+        // Fork (白い熊, 2026-12-30): the air between the box and its first and last row.
+        if (adapter.getItemViewType(pos) != ListItem.LIST_ITEM_GROUP_BEGIN) {
+            if (pos == 0 || adapter.getItemViewType(pos - 1) == ListItem.LIST_ITEM_GROUP_BEGIN) {
+                outRect.top = mVPad;
+            }
+            if (pos == adapter.getItemCount() - 1
+                    || adapter.getItemViewType(pos + 1) == ListItem.LIST_ITEM_GROUP_BEGIN) {
+                outRect.bottom = mVPad;
+            }
+        }
     }
 
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
         RecyclerView.Adapter<?> adapter = parent.getAdapter();
         if (adapter == null) return;
-        mStroke.setColor(ForkThemeUtils.getTextColor());
+        // Quieter than a pill's frame: a bright frame on this page means "tap me".
+        mStroke.setColor(ForkPalette.get(parent.getContext(), ForkPalette.DIVIDER));
         float left = parent.getPaddingLeft() + mInset;
         float right = parent.getWidth() - parent.getPaddingRight() - mInset;
+        float half = mStroke.getStrokeWidth() / 2;
         int childCount = parent.getChildCount();
         int i = 0;
         while (i < childCount) {
@@ -80,7 +92,7 @@ class AppInfoGroupDecoration extends RecyclerView.ItemDecoration {
                 bottom = next.getY() + next.getHeight();
                 j++;
             }
-            RectF box = new RectF(left, top - mVPad, right, bottom + mVPad);
+            RectF box = new RectF(left, top - mVPad + half, right, bottom + mVPad - half);
             c.drawRoundRect(box, mRadius, mRadius, mStroke);
             i = j;
         }

@@ -40,6 +40,7 @@ import io.github.muntashirakon.AppManager.db.AppsDb;
 import io.github.muntashirakon.AppManager.db.dao.BatterySampleDao;
 import io.github.muntashirakon.AppManager.details.AppDetailsActivity;
 import io.github.muntashirakon.AppManager.utils.LayoutGeometry;
+import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 
 /**
@@ -624,13 +625,14 @@ public class BatteryUsageActivity extends BaseActivity {
         MaterialAlertDialogBuilder builder = UIUtils.yellowOnBlackDialog(this)
                 .setTitle(R.string.battery_clear_history)
                 .setMessage(R.string.battery_clear_history_confirm)
-                .setPositiveButton(R.string.ok, (dialog, which) -> new Thread(() -> {
+                // Fork: the safe choice is the main button (see Pills).
+                .setNegativeButton(R.string.ok, (dialog, which) -> new Thread(() -> {
                     AppsDb.getInstance().batterySampleDao().clear();
                     BatteryPrefs.clearState(this);
                     runOnUiThread(() -> mViewModel.load());
                 }).start())
-                .setNegativeButton(R.string.cancel, null);
-        UIUtils.presentWithYellowBorder(this, builder);
+                .setPositiveButton(R.string.cancel, null);
+        Pills.danger(UIUtils.presentWithYellowBorder(this, builder));
     }
 
     /** The ranking's whole point: from "this app drained it" to acting on it. */
