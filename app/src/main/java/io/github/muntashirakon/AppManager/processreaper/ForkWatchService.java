@@ -59,6 +59,7 @@ public class ForkWatchService extends Service {
     private Handler mHandler;
     private int mLastStatus = -1;
     private boolean mFixing;
+    private boolean mLoadShown;
 
     /** Start or stop the service according to its switch. Safe from any thread. */
     public static void sync(@NonNull Context context) {
@@ -105,6 +106,7 @@ public class ForkWatchService extends Service {
         mHandler = new Handler(mThread.getLooper());
         mHandler.postDelayed(mTick, 5_000L);
         mHandler.postDelayed(mLoadTick, 20_000L);
+        cancelLoad();  // one left behind by a process that ended while the load lasted
     }
 
     /**
@@ -121,15 +123,27 @@ public class ForkWatchService extends Service {
                     LoadWatch.Alert a = LoadWatch.get().tick(ForkWatchService.this);
                     if (a != null) notifyLoad(a);
                 }
+                // Fork (白い熊, 2026-12-31): the load is over (or no longer watched) — so is its notification.
+                // The one of 15:38 was still in the shade at 16:01 and read like a new one.
+                if (mLoadShown && !(LoadWatch.isWarnOn(ForkWatchService.this) && LoadWatch.get().isOpen())) {
+                    cancelLoad();
+                }
             } catch (Throwable ignore) {
             }
             mHandler.postDelayed(this, delay);
         }
     };
 
+    private void cancelLoad() {
+        mLoadShown = false;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(ID_LOAD);
+    }
+
     private void notifyLoad(@NonNull LoadWatch.Alert a) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm == null) return;
+        mLoadShown = true;
         String hms = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
         String text = a.text + " (" + hms + ")";
         nm.notify(ID_LOAD, new NotificationCompat.Builder(this, CHANNEL_LOAD)
@@ -156,6 +170,7 @@ public class ForkWatchService extends Service {
         ForkStartWatch.get().setBackground(false);
         if (mHandler != null) mHandler.removeCallbacksAndMessages(null);
         if (mThread != null) mThread.quitSafely();
+        cancelLoad();
         super.onDestroy();
     }
 

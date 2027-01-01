@@ -13,6 +13,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
 import java.util.Arrays;
+import java.util.List;
 
 // Fork: the owner of a sandboxed process, from lines the Mate XT printed on 2026-12-30.
 @RunWith(RobolectricTestRunner.class)
@@ -95,5 +96,55 @@ public class LoadWatchTest {
         assertEquals(" listFrom=23:05:06 listTo=23:05:09 listScreen=1", LoadWatch.listSpan(Arrays.asList(
                 "@@FROM@@ 23:05:06", "  PID USER", "@@THREADS@@", "@@TO@@ 23:05:09", "  mWakefulness=Awake")));
         assertEquals(" listFrom=? listTo=? listScreen=?", LoadWatch.listSpan(Arrays.asList("@@THREADS@@")));
+    }
+
+    @Test
+    public void theAverageRanksTheApps() {
+        LoadWatch.Window w = new LoadWatch.Window();
+        String cpu = "cpu  %d 0 0 0 0 0 0 0 0 0", cpu0 = "cpu0 0 0 0 0 0 0 0 0 0 0", cpu1 = "cpu1 0 0 0 0 0 0 0 0 0 0";
+        String owner = "PID #300: ProcessRecord{c230d0b 300:com.huawei.webview:sandboxed_process0:x:0/u0a366i971}";
+        assertTrue(w.add(Arrays.asList(String.format(cpu, 0), cpu0, cpu1, "  PID     TIME+ ARGS",
+                "  100   7:44.06 shiroikuma.ongaku", " 200   2:40.98 shiroikuma.chizu"), 1_000_000, 500_000));
+        assertTrue(Double.isNaN(w.cores()));
+        assertTrue(w.ranked().isEmpty());
+        // First half: the music leads. A renderer works, and is gone by the third sample.
+        assertTrue(w.add(Arrays.asList(String.format(cpu, 1500), cpu0, cpu1,
+                "  100   7:55.06 shiroikuma.ongaku", " 200   2:50.98 shiroikuma.chizu",
+                "  300   0:06.00 com.huawei.webview:sandboxed_process0:x:0", "  400   0:09.00 top -b", owner),
+                1_015_000, 515_000));
+        assertTrue(w.add(Arrays.asList(String.format(cpu, 4500), cpu0, cpu1,
+                "  100   8:02.06 shiroikuma.ongaku", " 200   3:16.98 shiroikuma.chizu -x"), 1_030_000, 530_000));
+        assertEquals(30_000, w.spanMs());
+        assertEquals(1.5, w.cores(), 0.001);
+        List<LoadWatch.Usage> r = w.ranked();
+        assertEquals(3, r.size());
+        assertEquals("shiroikuma.chizu", r.get(0).name);
+        assertEquals(120.0, r.get(0).pct, 0.01);
+        assertEquals(60.0, r.get(1).pct, 0.01);
+        assertEquals(20.0, r.get(2).pct, 0.01);
+        assertEquals(10366, r.get(2).ownerUid);
+        // A fourth sample drops the first; no process times at all empties the window.
+        assertTrue(w.add(Arrays.asList(String.format(cpu, 4500), cpu0, " 200   3:16.98 shiroikuma.chizu"),
+                1_045_000, 545_000));
+        assertEquals(30_000, w.spanMs());
+        assertFalse(w.add(Arrays.asList(""), 1_060_000, 560_000));
+        assertEquals(0, w.spanMs());
+    }
+
+    @Test
+    public void anOrdinaryDriveIsNotAnAlarm() {
+        assertTrue(LoadWatch.speaksOfLoad(true, false, 3.1));
+        assertTrue(LoadWatch.speaksOfLoad(true, false, Double.NaN));
+        assertFalse(LoadWatch.speaksOfLoad(true, true, 4.4));
+        assertFalse(LoadWatch.speaksOfLoad(true, true, Double.NaN));
+        assertTrue(LoadWatch.speaksOfLoad(true, true, 6.2));
+        assertFalse(LoadWatch.speaksOfLoad(false, true, 6.2));
+    }
+
+    @Test
+    public void theCarSessionIsReadFromItsService() {
+        assertTrue(LoadWatch.isCarSession(Arrays.asList("cpu 1", "@@CAR@@", "    isForeground=true foregroundId=5")));
+        assertFalse(LoadWatch.isCarSession(Arrays.asList("cpu 1", "@@CAR@@")));
+        assertFalse(LoadWatch.isCarSession(Arrays.asList("isForeground=true")));
     }
 }

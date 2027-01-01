@@ -18,9 +18,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -39,7 +44,12 @@ import io.github.muntashirakon.AppManager.runner.Runner;
  * break for {@link #LASTING_MS}, or a CPU sensor reads {@link #HOT_CPU_C} °C or more; it closes
  * after two quiet ticks. While it is open the ten busiest processes and threads, the temperatures
  * and the app on top are captured (at its start, then once a minute) into the diagnostics kind
- * {@code load}, and one notification names the busiest app.
+ * {@code load}, and one notification names the busiest apps by their
+ * average over the last half minute ({@link Window}). The service withdraws it when the episode closes.
+ *
+ * <p><b>In the car</b> (白い熊, 2026-12-31): 地図 on the car screen, the music app, the compositor and
+ * the system keep about four cores busy on every ordinary drive. While 地図's car session runs, the
+ * notification needs {@link #CAR_BUSY_CORES} or a warm casing; the recording goes on as ever.
  *
  * <p><b>Cost.</b> A tick is one shell read of {@code /proc/stat} (the app itself cannot read it on
  * this phone); the thermal dump is read once a minute, or with every tick while the phone is busy
@@ -65,6 +75,14 @@ public final class LoadWatch {
     /** More sleep than this between two samples is a break (less is the reading's own jitter). */
     private static final long SLEPT_MS = 500L;
     private static final int TOP_ROWS = 10;
+    /** In the car the notification needs this many busy cores on average (drives of 2026-12-31: about 4). */
+    static final double CAR_BUSY_CORES = 6.0;
+    /** The car session counts as running this long after it was last seen: its load ends later than it. */
+    private static final long CAR_GRACE_MS = 2 * 60_000L;
+    /** Heat may speak with a shorter average than load: two hot readings are one tick apart. */
+    private static final long HEAT_WINDOW_MS = 10_000L;
+    /** So many ticks without a figure (no privileged shell) close an open episode. */
+    private static final int MAX_BLIND_TICKS = 4;
 
     private static final String KEY_WARN = "load_warn";
 
@@ -138,10 +156,18 @@ public final class LoadWatch {
     private long mNotifyMs;
     private boolean mNotifiedThisEpisode;
     private double mPeakCores, mPeakCelsius;
+    private final Window mWindow = new Window();
+    private long mCarMs;
+    private int mBlindTicks;
+
+    /** True while an episode is open; when it closes, the service withdraws the notification. */
+    public synchronized boolean isOpen() {
+        return mOpen;
+    }
 
     /**
      * One tick. Worker thread only (it runs shell commands, and {@code top} for six seconds when
-     * an episode opens). Returns the notification to show, or null.
+     * an episode is recorded). Returns the notification to show, or null.
      */
     @Nullable
     public synchronized Alert tick(@NonNull Context context) {
@@ -149,7 +175,14 @@ public final class LoadWatch {
 
         // 1. Busy cores since the last tick.
         long[] stat = readStat();  // {busy, online}
-        if (stat == null) return null;  // no privileged shell: nothing to judge by
+        if (stat == null) {  // no privileged shell: nothing to judge by
+            if (++mBlindTicks >= MAX_BLIND_TICKS) {
+                mOpen = false;
+                mWindow.clear();
+            }
+            return null;
+        }
+        mBlindTicks = 0;
         long now = SystemClock.elapsedRealtime();
         mMeter.add(stat[0], (int) stat[1], now, SystemClock.uptimeMillis());
         double cores = mMeter.cores;
@@ -170,6 +203,21 @@ public final class LoadWatch {
         boolean hot = fresh && cpu != null && cpu.celsius >= HOT_CPU_C;
         boolean hotLasting = (hot && mPrevHot) || (skin != null && skin.status >= SKIN_WARN_STATUS);
         if (fresh) mPrevHot = hot;
+
+        // Fork (白い熊, 2026-12-31): the process times, from the first busy or hot tick on, so that the
+        // notification can name the apps by their average and not by one three-second look.
+        boolean warn = isWarnOn(ctx);
+        boolean casing = skin != null && skin.status >= SKIN_WARN_STATUS;
+        boolean sampled = false;
+        if (warn && (busyNow || hot || casing || mOpen)) {
+            long ms = SystemClock.elapsedRealtime(), up = SystemClock.uptimeMillis();
+            List<String> out = readProcesses();
+            sampled = mWindow.add(out, ms, up);
+            if (isCarSession(out)) mCarMs = ms;
+        } else {
+            mWindow.clear();
+        }
+        boolean inCar = mCarMs != 0 && now - mCarMs < CAR_GRACE_MS;
 
         // 3. The episode.
         boolean trigger = heavy || hot || (skin != null && skin.status >= SKIN_WARN_STATUS);
@@ -192,6 +240,7 @@ public final class LoadWatch {
         } else if (!trigger && !busyNow) {
             if (++mQuietTicks >= 2) {
                 mOpen = false;
+                mWindow.clear();
                 if (record) {
                     ForkDiag.write(ctx, ForkDiag.KIND_LOAD, String.format(Locale.US,
                             "episode-end durS=%d peakCores=%.1f peakC=%.1f", (now - mOpenMs) / 1000L,
@@ -205,37 +254,223 @@ public final class LoadWatch {
         if (!Double.isNaN(cores)) mPeakCores = Math.max(mPeakCores, cores);
         if (cpu != null) mPeakCelsius = Math.max(mPeakCelsius, cpu.celsius);
 
-        // 4. Who it is: at the start, then once a minute; and whenever a notification is due.
-        boolean notifyDue = isWarnOn(ctx) && !mNotifiedThisEpisode && (heavy || hotLasting)
-                && (mNotifyMs == 0 || now - mNotifyMs >= NOTIFY_GAP_MS);
-        boolean captureDue = (record || notifyDue) && (mCaptureMs == 0 || now - mCaptureMs >= CAPTURE_GAP_MS);
-        if (!captureDue) {
-            if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "sample" + figures);
-            return null;
+        // 4. The recording: who it is, at the start and then once a minute.
+        if (record) {
+            if (mCaptureMs == 0 || now - mCaptureMs >= CAPTURE_GAP_MS) {
+                mCaptureMs = now;
+                capture(ctx, figures);
+            } else {
+                ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "sample" + figures);
+            }
         }
-        mCaptureMs = now;
-        List<Proc> procs = capture(ctx, record, figures);
-        if (!notifyDue) return null;
+
+        // 5. The notification.
+        if (!warn || mNotifiedThisEpisode || (mNotifyMs != 0 && now - mNotifyMs < NOTIFY_GAP_MS)) return null;
+        double average = sampled ? mWindow.cores() : Double.NaN;
+        boolean speakLoad = speaksOfLoad(heavy, inCar, average);
+        boolean speakHeat = inCar ? casing : hotLasting;
+        if (!speakLoad && !speakHeat) return null;
+        // Wait until the average covers its time; without process times it speaks at once, without names.
+        if (sampled && mWindow.spanMs() < (speakLoad ? LASTING_MS : HEAT_WINDOW_MS)) return null;
         mNotifiedThisEpisode = true;
         mNotifyMs = now;
-        StringBuilder who = new StringBuilder();
         PackageManager pm = ctx.getPackageManager();
+        List<Proc> procs = new ArrayList<>();
+        if (sampled) {
+            for (Usage u : mWindow.ranked()) {
+                if (procs.size() >= TOP_ROWS) break;
+                procs.add(new Proc(u.pct, u.name, owner(pm, u.ownerUid, u.name)));
+            }
+        }
+        if (record) {
+            ForkDiag.write(ctx, ForkDiag.KIND_LOAD, String.format(Locale.US,
+                    "notify why=%s car=%d avgCores=%.2f avgS=%d", speakLoad ? "cores" : "heat", inCar ? 1 : 0,
+                    average, mWindow.spanMs() / 1000L) + figures);
+            for (Proc p : procs) {
+                ForkDiag.write(ctx, ForkDiag.KIND_LOAD, String.format(Locale.US, "avg pct=%.1f", p.pct)
+                        + (p.owner != null ? " owner=" + p.owner : "") + " name=" + p.name);
+            }
+        }
+        StringBuilder who = new StringBuilder();
         for (int i = 0; i < procs.size() && i < 3; i++) {
             if (who.length() > 0) who.append(ctx.getString(R.string.load_watch_joiner));
             who.append(ctx.getString(R.string.load_watch_proc, label(ctx, pm, procs.get(i)),
                     String.format(Locale.US, "%.0f", procs.get(i).pct)));
         }
         String what;
-        if (heavy) {
-            what = ctx.getString(R.string.load_watch_text_cores, String.format(Locale.US, "%.1f", cores),
+        if (speakLoad) {
+            what = ctx.getString(R.string.load_watch_text_cores,
+                    String.format(Locale.US, "%.1f", Double.isNaN(average) ? cores : average),
                     (int) stat[1], (now - mMeter.busySinceMs) / 1000L);
         } else {
-            CpuLoad.Sensor named = skin != null && skin.status >= SKIN_WARN_STATUS ? skin : cpu;
+            CpuLoad.Sensor named = casing ? skin : cpu;
             what = ctx.getString(R.string.load_watch_text_heat, named != null ? named.name : "?",
                     String.format(Locale.US, "%.0f", named != null ? named.celsius : 0.0));
         }
         if (who.length() > 0) what += " " + ctx.getString(R.string.load_watch_text_busiest, who);
-        return new Alert(ctx.getString(heavy ? R.string.load_watch_title_cores : R.string.load_watch_title_heat), what);
+        return new Alert(ctx.getString(speakLoad ? R.string.load_watch_title_cores : R.string.load_watch_title_heat), what);
+    }
+
+    /** Lasting load speaks — in the car only when the average is clearly above an ordinary drive's. */
+    @VisibleForTesting
+    static boolean speaksOfLoad(boolean heavy, boolean inCar, double averageCores) {
+        return heavy && (!inCar || averageCores >= CAR_BUSY_CORES);
+    }
+
+    /**
+     * 地図's car service, in the foreground exactly as long as its car session lives. The other signs
+     * fail on this phone: the platform's car mode stays off, the androidx connection provider belongs
+     * to Android Auto, and 地図's "CarAppService" displays outlive the drive.
+     */
+    private static final String CAR_SERVICE = "shiroikuma.chizu/net.osmand.plus.auto.NavigationCarAppService";
+    private static final String CAR_MARK = "@@CAR@@";
+
+    /** Processor time and command line of every process, busy jiffies, sandbox owners, the car service. */
+    @NonNull
+    private static List<String> readProcesses() {
+        try {
+            Runner.Result r = Runner.runCommand("grep '^cpu' /proc/stat 2>/dev/null; ps -A -o PID,TIME+,ARGS 2>/dev/null; "
+                    + OWNERS_CMD + "; echo " + CAR_MARK + "; dumpsys activity services " + CAR_SERVICE
+                    + " 2>/dev/null | grep -m1 isForeground=true");
+            if (r != null) return r.getOutputAsList();
+        } catch (Throwable ignore) {
+        }
+        return new ArrayList<>();
+    }
+
+    @VisibleForTesting
+    static boolean isCarSession(@NonNull List<String> out) {
+        int mark = out.lastIndexOf(CAR_MARK);
+        for (int i = mark + 1; mark >= 0 && i < out.size(); i++) {
+            if (out.get(i).contains("isForeground=true")) return true;
+        }
+        return false;
+    }
+
+    /** One process's average over the window, in percent of a core. */
+    @VisibleForTesting
+    static final class Usage {
+        final double pct;
+        @NonNull
+        final String name;
+        /** The uid of the app a sandboxed process works for, or -1. */
+        final int ownerUid;
+
+        Usage(double pct, @NonNull String name, int ownerUid) {
+            this.pct = pct;
+            this.name = name;
+            this.ownerUid = ownerUid;
+        }
+    }
+
+    /**
+     * Fork (白い熊, 2026-12-31): processor time per process over the last half minute or a little more.
+     * On 2026-12-31 at 12:52 the notification put 音楽 first by one three-second look (71 % against
+     * 65 %), while 地図 used twice as much over the drive. The time between each two samples is added
+     * up, so a WebView renderer that ends within the window still counts until its last sample.
+     */
+    @VisibleForTesting
+    static final class Window {
+        private static final Pattern PS = Pattern.compile("\\s*(\\d+)\\s+(\\d+):(\\d+)\\.(\\d+)\\s+(\\S+).*");
+
+        private static final class Sample {
+            long ms, upMs, busy;
+            int online;
+            final Map<Integer, Long> centis = new HashMap<>();
+            final Map<Integer, String> names = new HashMap<>();
+            SparseIntArray owners;
+        }
+
+        private final ArrayDeque<Sample> mSamples = new ArrayDeque<>();
+
+        void clear() {
+            mSamples.clear();
+        }
+
+        /** False when the output holds no process times. */
+        boolean add(@NonNull List<String> out, long ms, long upMs) {
+            Sample s = new Sample();
+            s.ms = ms;
+            s.upMs = upMs;
+            for (String line : out) {
+                Matcher m = PS.matcher(line);
+                if (!m.matches()) continue;
+                try {
+                    int pid = Integer.parseInt(m.group(1));
+                    s.centis.put(pid, Long.parseLong(m.group(2)) * 6000 + Long.parseLong(m.group(3)) * 100
+                            + Long.parseLong(m.group(4)));
+                    s.names.put(pid, m.group(5));
+                } catch (NumberFormatException ignore) {
+                }
+            }
+            long[] stat = CpuLoad.parseStat(out);
+            if (s.centis.isEmpty() || stat == null) {
+                clear();
+                return false;
+            }
+            s.busy = stat[0];
+            s.online = (int) stat[1];
+            s.owners = parseOwners(out);
+            if (!mSamples.isEmpty() && ms - mSamples.getLast().ms > MAX_SAMPLE_GAP_MS) clear();
+            mSamples.addLast(s);
+            // Keep the newest sample that is old enough, and everything after it.
+            while (mSamples.size() > 2) {
+                Iterator<Sample> it = mSamples.iterator();
+                it.next();
+                if (ms - it.next().ms < LASTING_MS) break;
+                mSamples.removeFirst();
+            }
+            return true;
+        }
+
+        long spanMs() {
+            return mSamples.isEmpty() ? 0 : mSamples.getLast().ms - mSamples.getFirst().ms;
+        }
+
+        private long awakeMs() {
+            return mSamples.isEmpty() ? 0 : mSamples.getLast().upMs - mSamples.getFirst().upMs;
+        }
+
+        /** Busy cores on average; NaN before there are two samples. */
+        double cores() {
+            if (mSamples.size() < 2) return Double.NaN;
+            return CpuLoad.busyCores(mSamples.getLast().busy - mSamples.getFirst().busy, awakeMs(),
+                    mSamples.getLast().online);
+        }
+
+        /** The processes that did any work, busiest first. */
+        @NonNull
+        List<Usage> ranked() {
+            List<Usage> list = new ArrayList<>();
+            long awake = awakeMs();
+            if (mSamples.size() < 2 || awake <= 0) return list;
+            Map<Integer, Long> used = new HashMap<>();
+            Map<Integer, String> names = new HashMap<>();
+            SparseIntArray owners = new SparseIntArray();
+            Sample prev = null;
+            for (Sample s : mSamples) {
+                for (int i = 0; i < s.owners.size(); i++) owners.put(s.owners.keyAt(i), s.owners.valueAt(i));
+                if (prev != null) {
+                    for (Map.Entry<Integer, Long> e : s.centis.entrySet()) {
+                        Long before = prev.centis.get(e.getKey());
+                        // Not there before, or less than before (the pid was given out again): all of it is new.
+                        long d = before == null || before > e.getValue() ? e.getValue() : e.getValue() - before;
+                        if (d <= 0) continue;
+                        Long sum = used.get(e.getKey());
+                        used.put(e.getKey(), (sum == null ? 0 : sum) + d);
+                        names.put(e.getKey(), s.names.get(e.getKey()));
+                    }
+                }
+                prev = s;
+            }
+            for (Map.Entry<Integer, Long> e : used.entrySet()) {
+                String name = names.get(e.getKey());
+                if (name == null || name.equals("top") || name.equals("ps")) continue;  // our own measuring
+                list.add(new Usage(e.getValue() * 1000.0 / awake, name, owners.get(e.getKey(), -1)));
+            }
+            Collections.sort(list, (a, b) -> Double.compare(b.pct, a.pct));
+            return list;
+        }
     }
 
     /** {busy jiffies, cores online} from the shell, or null. */
@@ -314,12 +549,10 @@ public final class LoadWatch {
     private static final Pattern RESUMED = Pattern.compile("ResumedActivity: ActivityRecord\\{\\S+ \\S+ ([^/\\s]+)/");
 
     /**
-     * The busiest processes and threads over three seconds, and the app on top; written to the
-     * recording when it is on. Returns the processes, busiest first, without our own {@code top}.
+     * The busiest processes and threads over three seconds, and the app on top, for the recording —
+     * without our own {@code top}. The notification takes its names from {@link Window}.
      */
-    @NonNull
-    private static List<Proc> capture(@NonNull Context ctx, boolean record, @NonNull String figures) {
-        List<Proc> procs = new ArrayList<>();
+    private static void capture(@NonNull Context ctx, @NonNull String figures) {
         try {
             // Two iterations: the first of a batch top is its start-up, the second the 3 s after it.
             // The owners are read before and after: a renderer may start or end in between.
@@ -329,10 +562,10 @@ public final class LoadWatch {
                             + " top -H -b -n 2 -d 3 -m " + (TOP_ROWS + 2) + " -o PID,TID,USER,%CPU,CMD,NAME -s 4 2>/dev/null;"
                             + " echo @@TOP@@; dumpsys activity activities 2>/dev/null | grep ResumedActivity; "
                             + OWNERS_CMD);
-            if (r == null) return procs;
+            if (r == null) return;
             List<String> out = r.getOutputAsList();
             int threads = out.indexOf("@@THREADS@@"), top = out.indexOf("@@TOP@@");
-            if (threads < 0 || top < threads) return procs;
+            if (threads < 0 || top < threads) return;
             String fg = null;
             for (String line : out.subList(top + 1, out.size())) {
                 Matcher m = RESUMED.matcher(line);
@@ -341,7 +574,7 @@ public final class LoadWatch {
                     break;
                 }
             }
-            if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "capture fg=" + (fg != null ? fg : "?") + figures
+            ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "capture fg=" + (fg != null ? fg : "?") + figures
                     + listSpan(out));
             SparseIntArray ownerUids = parseOwners(out);
             PackageManager pm = ctx.getPackageManager();
@@ -356,14 +589,8 @@ public final class LoadWatch {
                     owner = owner(pm, ownerUids.get(Integer.parseInt(f[0]), -1), name);
                 } catch (NumberFormatException ignore) {
                 }
-                if (record) {
-                    ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "proc pid=" + f[0] + " user=" + f[1] + " pct=" + f[2]
-                            + " res=" + f[3] + " time=" + f[4] + (owner != null ? " owner=" + owner : "") + " name=" + f[5]);
-                }
-                try {
-                    procs.add(new Proc(Double.parseDouble(f[2]), name, owner));
-                } catch (NumberFormatException ignore) {
-                }
+                ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "proc pid=" + f[0] + " user=" + f[1] + " pct=" + f[2]
+                        + " res=" + f[3] + " time=" + f[4] + (owner != null ? " owner=" + owner : "") + " name=" + f[5]);
             }
             n = 0;
             for (String line : lastBlock(out.subList(threads + 1, top))) {
@@ -371,11 +598,10 @@ public final class LoadWatch {
                 if (t.isEmpty() || t.endsWith(" top")) continue;
                 if (++n > TOP_ROWS) break;
                 // PID TID USER %CPU, then the thread's name and the process's — either may hold spaces.
-                if (record) ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "thread " + t);
+                ForkDiag.write(ctx, ForkDiag.KIND_LOAD, "thread " + t);
             }
         } catch (Throwable ignore) {
         }
-        return procs;
     }
 
     /**

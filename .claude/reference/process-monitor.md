@@ -286,3 +286,16 @@ Fork replacement for the legacy "Running apps" screen, now **deleted** (`Running
   -1 = unknown) on every line with figures, `listFrom`/`listTo`/`listScreen` on `capture` — the list is measured
   after the tick, so its figures and `screen=` are older. Open: 11 of 235 screen-on captures up to +173
   show many more cores than their processes explain; compare them in recordings from +174 on.
+- **+175 — the heavy-load notification: withdrawn, averaged, quiet in the car (白い熊, 2026-12-31).**
+  (1) `ForkWatchService` cancels it when `LoadWatch.isOpen()` turns false, when the switch goes off and
+  when the service starts or ends; four ticks without a shell also close an episode. (2) The names come
+  from `LoadWatch.Window`: `ps -A -o PID,TIME+,ARGS` (40 ms) at every busy tick, the differences between
+  consecutive samples added up over ≥ 30 s; `top` runs only for the recording. The load notification
+  therefore comes one tick (15 s) later than before. New recording lines `notify` (`why= car= avgCores=
+  avgS=`) and `avg pct= name=`. (3) In the car (`isCarSession`, plus 2 min after it was last seen) it
+  needs `CAR_BUSY_CORES` 6.0 on average, or casing status ≥ 2; hot CPU clusters alone do not count.
+  **The only sure sign of a car session is 地図's `NavigationCarAppService` in the foreground** — it
+  started and stopped to the second with the session. `UiModeManager`'s car mode stays off under 白い熊 車,
+  the `androidx.car.app.connection` provider is Android Auto's, and 地図's `CarAppService` virtual
+  displays outlive the drive. Measured on four drives: 地図 1.0–1.45 cores, the music app 0.5–0.95,
+  about 4 in all, single ticks up to 6.6. If 地図 renames that service, the car rule silently stops.
