@@ -3,7 +3,7 @@
 <!--
     Colour picker dialog body: a large preview swatch, a hex input
     (#RRGGBB or #AARRGGBB), four A/R/G/B sliders (kept in sync with the hex),
-    and a row of preset swatches. Driven by FontsPreferences.openColorPicker.
+    and a row of preset swatches. Driven by ColorPickerDialog.
 -->
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -12,68 +12,81 @@
     android:paddingHorizontal="24dp"
     android:paddingTop="12dp">
 
-    <View
+    <!-- What is coloured stays in sight when the controls scroll. -->
+    <FrameLayout
         android:id="@+id/cp_preview"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginBottom="16dp" />
 
-    <androidx.appcompat.widget.AppCompatEditText
-        android:id="@+id/cp_hex"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="#RRGGBB or #AARRGGBB"
-        android:inputType="textNoSuggestions"
-        android:maxLength="9"
-        android:textSize="16sp" />
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="A" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
-        <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_alpha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_alpha_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="R" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
-        <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_red" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_red_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/cp_hex"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="#RRGGBB or #AARRGGBB"
+                android:inputType="textNoSuggestions"
+                android:maxLength="9"
+                android:textSize="16sp" />
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="G" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
-        <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_green" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_green_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="A" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
+                <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_alpha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_alpha_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="B" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
-        <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_blue" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_blue_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="R" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
+                <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_red" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_red_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/cp_presets"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal"
-        android:gravity="center" />
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="G" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
+                <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_green" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_green_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <androidx.appcompat.widget.AppCompatTextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="B" android:textColor="@color/theme_bright_yellow" android:textStyle="bold" />
+                <androidx.appcompat.widget.AppCompatSeekBar android:id="@+id/cp_blue" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                <androidx.appcompat.widget.AppCompatTextView android:id="@+id/cp_blue_val" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/settings_description" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/cp_presets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal"
+                android:gravity="center" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </ScrollView>
 
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.widget.Button;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -29,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyStoreManager;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.utils.ExUtils;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.Pills;
@@ -41,7 +41,7 @@ public class ImportExportKeyStoreDialogFragment extends DialogFragment {
 
     private FragmentActivity mActivity;
     private final ActivityResultLauncher<String> mExportKeyStore = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("application/octet-stream"), uri -> {
+            new FileDialog.Save("application/octet-stream", R.string.fd_for_keystore_export), uri -> {
                 if (uri == null) {
                     dismiss();
                     return;
@@ -64,7 +64,7 @@ public class ImportExportKeyStoreDialogFragment extends DialogFragment {
                 });
             });
     private final ActivityResultLauncher<String> mImportKeyStore = registerForActivityResult(
-            new ActivityResultContracts.GetContent(), uri -> {
+            new FileDialog.Open(R.string.fd_for_keystore_import), uri -> {
                 if (uri == null) {
                     dismiss();
                     return;
@@ -134,7 +134,7 @@ public class ImportExportKeyStoreDialogFragment extends DialogFragment {
             if (AM_KEYSTORE_FILE.exists()) {
                 exportButton.setOnClickListener(v -> mExportKeyStore.launch(KeyStoreManager.AM_KEYSTORE_FILE_NAME));
             }
-            importButton.setOnClickListener(v -> mImportKeyStore.launch("application/*"));
+            importButton.setOnClickListener(v -> mImportKeyStore.launch(null));
         });
         return alertDialog;
     }

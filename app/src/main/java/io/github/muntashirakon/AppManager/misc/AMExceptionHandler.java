@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.PendingIntentCompat;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.NotificationUtils;
 
 public class AMExceptionHandler implements Thread.UncaughtExceptionHandler {
@@ -56,7 +57,7 @@ public class AMExceptionHandler implements Thread.UncaughtExceptionHandler {
             i.putExtra(Intent.EXTRA_SUBJECT, "白い熊 応用管理: Crash report");
             i.putExtra(Intent.EXTRA_TEXT, report.toString());
             PendingIntent pendingIntent = PendingIntentCompat.getActivity(mContext, 0,
-                    Intent.createChooser(i, mContext.getText(R.string.send_crash_report)),
+                    ShareActivity.intent(mContext, i),
                     PendingIntent.FLAG_ONE_SHOT, false);
             NotificationCompat.Builder builder = NotificationUtils.getCrashNotificationBuilder(mContext)
                     .setAutoCancel(true)

@@ -37,6 +37,7 @@ import io.github.muntashirakon.AppManager.PerProcessActivity;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.io.Path;
@@ -193,7 +194,7 @@ public class ImageViewerActivity extends PerProcessActivity implements ImageDeco
                 .setType(getImageMimeType())
                 .putExtra(Intent.EXTRA_STREAM, shareUri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(intent, getString(R.string.share)));
+        ShareActivity.show(this, intent);
     }
 
     private void editImage() {

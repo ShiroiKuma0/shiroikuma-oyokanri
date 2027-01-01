@@ -27,6 +27,7 @@ import java.util.Locale;
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
+import io.github.muntashirakon.AppManager.utils.SideClip;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 
@@ -270,7 +271,7 @@ public class FilterPoolActivity extends BaseActivity {
                 v -> confirm(R.string.pool_page_size_explain, 2)));
         actions.addView(PanelViews.pill(c, getString(R.string.monitor_pool_churn_go) + "…", ink, false,
                 v -> confirm(R.string.pool_page_churn_explain, 3)));
-        HorizontalScrollView as = new HorizontalScrollView(c);
+        HorizontalScrollView as = SideClip.of(new HorizontalScrollView(c));
         as.setHorizontalScrollBarEnabled(false);
         as.addView(actions);
         mContent.addView(as);
@@ -344,7 +345,7 @@ public class FilterPoolActivity extends BaseActivity {
     /** A table wider than the screen scrolls sideways by itself. */
     @NonNull
     private HorizontalScrollView scrollable(@NonNull TextView table) {
-        HorizontalScrollView h = new HorizontalScrollView(this);
+        HorizontalScrollView h = SideClip.of(new HorizontalScrollView(this));
         h.setHorizontalScrollBarEnabled(false);
         h.addView(table);
         return h;
@@ -363,7 +364,7 @@ public class FilterPoolActivity extends BaseActivity {
             row.addView(PanelViews.pill(this, getString(labels[i]), PanelViews.ink(), i == chosen,
                     v -> on.choose(index)));
         }
-        HorizontalScrollView h = new HorizontalScrollView(this);
+        HorizontalScrollView h = SideClip.of(new HorizontalScrollView(this));
         h.setHorizontalScrollBarEnabled(false);
         h.addView(row);
         return h;

@@ -25,11 +25,13 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
+import io.github.muntashirakon.AppManager.filedialog.FileDialogPrefs;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -234,7 +236,7 @@ public class FontsPreferences extends Fragment {
     private static final String ADD_MARKER = "\u0000add_custom";
 
     @Nullable
-    private String mPendingImportCat;    private ActivityResultLauncher<String[]> mOpenFont;
+    private static String mPendingImportCat;    private ActivityResultLauncher<String> mOpenFont;
     @Nullable
     private Runnable mRefreshPending;
 
@@ -249,7 +251,16 @@ public class FontsPreferences extends Fragment {
 
     // Fork (白い熊, 2026-11-15): Diagnostics section — the export directory picker and the
     // "Stored" line it and the purge refresh.
-    private ActivityResultLauncher<Uri> mDiagExport;
+    private ActivityResultLauncher<String> mDiagExport;
+    private ActivityResultLauncher<String> mTagList;
+    private final io.github.muntashirakon.AppManager.utils.StoragePermission mStoragePermission =
+            io.github.muntashirakon.AppManager.utils.StoragePermission.init(this);
+    @Nullable
+    private AppCompatTextView mTagListValue;
+    private ActivityResultLauncher<String> mEimDirectory;
+    private ActivityResultLauncher<String> mEimArchive;
+    @Nullable
+    private SettingsExportImportPanel mEimPanel;
     @Nullable
     private AppCompatTextView mDiagStored;
 
@@ -264,7 +275,7 @@ public class FontsPreferences extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mDiagExport = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+        mDiagExport = registerForActivityResult(new FileDialog.Directory(R.string.fd_for_diag), uri -> {
             if (uri == null) return;
             final Context app = requireContext().getApplicationContext();
             ThreadUtils.postOnBackgroundThread(() -> {
@@ -273,7 +284,26 @@ public class FontsPreferences extends Fragment {
                         ? app.getString(R.string.diag_export_done, name) : app.getString(R.string.diag_export_failed)));
             });
         });
-        mOpenFont = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+        mTagList = registerForActivityResult(new FileDialog.Open(R.string.fd_for_tag_list, "org"), uri -> {
+            if (uri == null) return;
+            if (!"file".equals(uri.getScheme())) {
+                // The setting is a path that all sister apps can read.
+                UIUtils.displayLongToast(R.string.fd_no_path);
+                return;
+            }
+            FileDialogPrefs.setTagListPath(requireContext(), uri.getPath());
+            if (mTagListValue != null) mTagListValue.setText(tagListSummary());
+        });
+        mEimDirectory = registerForActivityResult(new FileDialog.DirectoryPath(R.string.fd_for_settings_export), path -> {
+            if (path == null) return;
+            io.github.muntashirakon.AppManager.settings.Prefs.Storage.setSettingsExportDirectory(path);
+            if (mEimPanel != null) mEimPanel.refreshStatus();
+        });
+        mEimArchive = registerForActivityResult(new FileDialog.Open(R.string.fd_for_settings_import, "zip"), uri -> {
+            if (uri != null) SettingsExportImportPanel.onArchive(requireActivity(), mEimPanel, uri, mEimDirectory, mEimArchive,
+                    () -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        });
+        mOpenFont = registerForActivityResult(new FileDialog.Open(R.string.fd_for_font, "ttf", "otf", "ttc"), uri -> {
             if (uri == null || mPendingImportCat == null) return;
             String path = resolveFontPath(uri);
             if (path != null) {
@@ -530,6 +560,8 @@ public class FontsPreferences extends Fragment {
         addItemRoles(inflater, container);
         // Fork (白い熊, 2026-12-15): the filter look's colours and measures.
         container.addView(buildFilterGroup(inflater, container));
+        container.addView(buildFileDialogGroup(inflater, container));
+        container.addView(buildShareDialogGroup(inflater, container));
         container.addView(buildMaintenanceGroup(inflater, container));
         // Fork (白い熊, 2026-11-27): "App language" — the first section and the first chip. Its
         // place comes from the registry in UiPageSections, not from where it is built.
@@ -689,6 +721,66 @@ public class FontsPreferences extends Fragment {
     }
 
     private static final String ACTION_TITLE_TAG = "fork_action_title";
+
+    /**
+     * Fork (白い熊, 2026-12-31): “File dialog” — the tag list its search reads, and its colours
+     * ({@code filedialog/FileDialogStyle}). The file is chosen with the dialog itself.
+     */
+    @NonNull
+    private View buildFileDialogGroup(@NonNull LayoutInflater inflater, @NonNull ViewGroup container) {
+        View group = inflater.inflate(R.layout.view_font_group, container, false);
+        header(group, R.string.fd_ui_group);
+        LinearLayoutCompat content = group.findViewById(R.id.group_content);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            AppCompatTextView access = pillSummary(accessSummary());
+            content.addView(actionRow(R.string.storage_ask_title, access, false, true,
+                    v -> mStoragePermission.openPage(granted -> access.setText(accessSummary()))));
+        }
+        mTagListValue = pillSummary(tagListSummary());
+        content.addView(actionRow(R.string.fd_tag_list, mTagListValue, true, true, v -> {
+            String now = FileDialogPrefs.tagListPath(requireContext());
+            mTagList.launch(now.isEmpty() ? null : new File(now).getParent());
+        }));
+        final float density = getResources().getDisplayMetrics().density;
+        LinearLayoutCompat rows = new LinearLayoutCompat(requireContext());
+        rows.setOrientation(LinearLayoutCompat.VERTICAL);
+        rows.setPaddingRelative(Math.round(72 * density), Math.round(4 * density),
+                Math.round(16 * density), Math.round(4 * density));
+        for (Object[] role : io.github.muntashirakon.AppManager.filedialog.FileDialogStyle.ROLES) {
+            addColorRow(rows, new ColorSpec((String) role[0], (Integer) role[1]), () -> {});
+        }
+        content.addView(rows);
+        return group;
+    }
+
+    /** Fork (白い熊, 2026-12-31): “Share dialog” — the colours of its count and scroll bar. */
+    @NonNull
+    private View buildShareDialogGroup(@NonNull LayoutInflater inflater, @NonNull ViewGroup container) {
+        View group = inflater.inflate(R.layout.view_font_group, container, false);
+        header(group, R.string.share_ui_group);
+        LinearLayoutCompat content = group.findViewById(R.id.group_content);
+        final float density = getResources().getDisplayMetrics().density;
+        LinearLayoutCompat rows = new LinearLayoutCompat(requireContext());
+        rows.setOrientation(LinearLayoutCompat.VERTICAL);
+        rows.setPaddingRelative(Math.round(72 * density), Math.round(4 * density),
+                Math.round(16 * density), Math.round(4 * density));
+        for (Object[] role : io.github.muntashirakon.AppManager.share.ShareStyle.ROLES) {
+            addColorRow(rows, new ColorSpec((String) role[0], (Integer) role[1]), () -> {});
+        }
+        content.addView(rows);
+        return group;
+    }
+
+    @NonNull
+    private String accessSummary() {
+        return getString(FileDialog.isAvailable() ? R.string.storage_granted : R.string.storage_not_granted);
+    }
+
+    @NonNull
+    private String tagListSummary() {
+        String path = FileDialogPrefs.tagListPath(requireContext());
+        return (path.isEmpty() ? getString(R.string.fd_tag_list_none) : path) + "\n" + getString(R.string.fd_tag_list_desc);
+    }
 
     /**
      * Fork (白い熊, 2026-12-15): “Filters” — every colour and measure of the filter look
@@ -877,8 +969,11 @@ public class FontsPreferences extends Fragment {
         AppCompatTextView summary = pillSummary(getString(R.string.settings_eim_desc));
         refreshEimSummary(summary);
         return actionRow(R.string.settings_eim_title, summary, true, true,
-                v -> SettingsExportImportPanel.show(requireActivity(),
-                        () -> refreshEimSummary(summary),
+                v -> mEimPanel = SettingsExportImportPanel.show(requireActivity(), mEimDirectory, mEimArchive,
+                        () -> {
+                            mEimPanel = null;
+                            refreshEimSummary(summary);
+                        },
                         () -> requireActivity().getOnBackPressedDispatcher().onBackPressed()));
     }
 
@@ -975,7 +1070,7 @@ public class FontsPreferences extends Fragment {
         content.addView(actionRow(R.string.diag_export, pillSummary(getString(R.string.diag_export_desc)), true, true,
                 v -> {
                     try {
-                        mDiagExport.launch(io.github.muntashirakon.AppManager.diag.ForkDiag.exportStartUri());
+                        mDiagExport.launch(io.github.muntashirakon.AppManager.diag.ForkDiag.exportStart());
                     } catch (Throwable t) {
                         UIUtils.displayLongToast(getString(R.string.diag_export_failed));
                     }
@@ -986,7 +1081,7 @@ public class FontsPreferences extends Fragment {
                     ThreadUtils.postOnMainThread(() -> {
                         if (!isAdded()) return;
                         if (share == null) UIUtils.displayShortToast(getString(R.string.diag_stored_none));
-                        else startActivity(share);
+                        else ShareActivity.show(requireActivity(), share);
                     });
                 })));
         content.addView(actionRow(R.string.diag_purge, pillSummary(getString(R.string.diag_purge_desc)), false, false,
@@ -2129,9 +2224,7 @@ public class FontsPreferences extends Fragment {
                             // assign the picked file to, then launch SAF.
                             mPendingImportCat = cat.key;
                             mRefreshPending = render;
-                            mOpenFont.launch(new String[]{"font/ttf", "font/otf",
-                                    "application/x-font-ttf", "application/x-font-otf",
-                                    "application/octet-stream", "*/*"});
+                            mOpenFont.launch(null);
                         } else {
                             FontPrefs.setFamily(requireContext(), cat.key, chosen.value);
                             render.run();
@@ -2229,127 +2322,15 @@ public class FontsPreferences extends Fragment {
         container.addView(row);
     }
 
-    /** Colour picker dialog: hex input + live preview + preset palette swatches. */
-    /** Wire one A/R/G/B slider: drag updates argb[index] + the hex/preview (the hex stays canonical). */
-    private void wireColorChannel(@NonNull AppCompatSeekBar seek, @NonNull AppCompatTextView val,
-                                  @NonNull int[] argb, int index, @NonNull EditText hexInput,
-                                  @NonNull View preview, @NonNull boolean[] updating) {
-        seek.setMax(255);
-        seek.setProgress(argb[index]);
-        val.setText(String.valueOf(argb[index]));
-        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
-                val.setText(String.valueOf(progress));
-                if (!fromUser) return;
-                argb[index] = progress;
-                int col = Color.argb(argb[0], argb[1], argb[2], argb[3]);
-                updating[0] = true;
-                hexInput.setText(hex(col));
-                updating[0] = false;
-                preview.setBackground(swatchDrawable(col));
-            }
-            @Override public void onStartTrackingTouch(SeekBar sb) {}
-            @Override public void onStopTrackingTouch(SeekBar sb) {}
-        });
-    }
-
     private void openColorPicker(@NonNull ColorSpec spec, @NonNull Runnable onChanged) {
-        View body = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_color_picker, null);
-        // The dialog's A/R/G/B value labels are the dim-gold description colour too; this is a
-        // separate view tree painted at the XML default, so recolour it to the role straight.
-        int cpDef = ContextCompat.getColor(requireContext(), R.color.settings_description);
-        int cpRole = ColorPrefs.getColor(requireContext(), ColorPrefs.SETTINGS_DESCRIPTION);
-        if (cpDef != cpRole) recolorMatching(body, cpDef, cpRole);
-        final View preview = body.findViewById(R.id.cp_preview);
-        final EditText hexInput = body.findViewById(R.id.cp_hex);
-        final LinearLayoutCompat presets = body.findViewById(R.id.cp_presets);
-        final AppCompatSeekBar aSeek = body.findViewById(R.id.cp_alpha);
-        final AppCompatSeekBar rSeek = body.findViewById(R.id.cp_red);
-        final AppCompatSeekBar gSeek = body.findViewById(R.id.cp_green);
-        final AppCompatSeekBar bSeek = body.findViewById(R.id.cp_blue);
-        final AppCompatTextView aVal = body.findViewById(R.id.cp_alpha_val);
-        final AppCompatTextView rVal = body.findViewById(R.id.cp_red_val);
-        final AppCompatTextView gVal = body.findViewById(R.id.cp_green_val);
-        final AppCompatTextView bVal = body.findViewById(R.id.cp_blue_val);
-        final int[] argb = new int[4];
-        final boolean[] updating = {false};
-        int current = ColorPrefs.getColor(requireContext(), spec.key);
-        hexInput.setText(hex(current));
-        preview.setBackground(swatchDrawable(current));
-        argb[0] = Color.alpha(current);
-        argb[1] = Color.red(current);
-        argb[2] = Color.green(current);
-        argb[3] = Color.blue(current);
-        wireColorChannel(aSeek, aVal, argb, 0, hexInput, preview, updating);
-        wireColorChannel(rSeek, rVal, argb, 1, hexInput, preview, updating);
-        wireColorChannel(gSeek, gVal, argb, 2, hexInput, preview, updating);
-        wireColorChannel(bSeek, bVal, argb, 3, hexInput, preview, updating);
-        hexInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void afterTextChanged(Editable e) {
-                if (updating[0]) return;
-                Integer col = parseColor(e.toString());
-                if (col == null) return;
-                preview.setBackground(swatchDrawable(col));
-                argb[0] = Color.alpha(col);
-                argb[1] = Color.red(col);
-                argb[2] = Color.green(col);
-                argb[3] = Color.blue(col);
-                updating[0] = true;
-                aSeek.setProgress(argb[0]);
-                rSeek.setProgress(argb[1]);
-                gSeek.setProgress(argb[2]);
-                bSeek.setProgress(argb[3]);
-                aVal.setText(String.valueOf(argb[0]));
-                rVal.setText(String.valueOf(argb[1]));
-                gVal.setText(String.valueOf(argb[2]));
-                bVal.setText(String.valueOf(argb[3]));
-                updating[0] = false;
-            }
-        });
-        int[] palette = {
-                ContextCompat.getColor(requireContext(), R.color.theme_bright_orange),
-                ContextCompat.getColor(requireContext(), R.color.theme_bright_yellow),
-                ContextCompat.getColor(requireContext(), R.color.theme_ice_blue),
-                ContextCompat.getColor(requireContext(), io.github.muntashirakon.ui.R.color.stopped),
-                Color.MAGENTA,
-                ContextCompat.getColor(requireContext(), io.github.muntashirakon.ui.R.color.textColorSecondary),
-                Color.WHITE,
-                Color.BLACK,
-        };
-        int sz = (int) dp(32);
-        int m = (int) dp(3);
-        for (int p : palette) {
-            View sw = new View(requireContext());
-            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(sz, sz);
-            lp.setMargins(m, 0, m, 0);
-            sw.setLayoutParams(lp);
-            sw.setBackground(swatchDrawable(p));
-            sw.setOnClickListener(v -> {
-                hexInput.setText(hex(p));
-                preview.setBackground(swatchDrawable(p));
-            });
-            presets.addView(sw);
-        }
-        ForkDialog.present(ForkDialog.builder(requireContext())
-                .setTitle(spec.label != null ? spec.label : getString(spec.labelRes))
-                .setView(body)
-                .setPositiveButton(R.string.ok, (d, w) -> {
-                    Integer col = parseColor(hexInput.getText().toString());
-                    if (col != null) {
-                        ColorPrefs.setColor(requireContext(), spec.key, col);
-                        onChanged.run();
-                    } else {
-                        UIUtils.displayShortToast(R.string.pref_color_invalid);
-                    }
-                })
-                .setNeutralButton(R.string.pref_color_reset, (d, w) -> {
+        ColorPickerDialog.show(requireContext(), spec.label != null ? spec.label : getString(spec.labelRes),
+                ColorPrefs.getColor(requireContext(), spec.key), color -> {
+                    ColorPrefs.setColor(requireContext(), spec.key, color);
+                    onChanged.run();
+                }, () -> {
                     ColorPrefs.reset(requireContext(), spec.key);
                     onChanged.run();
-                })
-                .setNegativeButton(R.string.cancel, null));
+                });
     }
 
     @NonNull
@@ -2437,6 +2418,8 @@ public class FontsPreferences extends Fragment {
      */
     @Nullable
     private String resolveFontPath(@NonNull Uri uri) {
+        // Fork: a real path from our own file dialog is used in place.
+        if ("file".equals(uri.getScheme())) return uri.getPath();
         String docId = null;
         try {
             docId = android.provider.DocumentsContract.getDocumentId(uri);

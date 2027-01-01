@@ -268,6 +268,11 @@ public final class ColorPrefs {
         // Fork (白い熊, 2026-12-15): the filter look's roles keep their defaults beside their keys.
         Integer filter = io.github.muntashirakon.AppManager.filterlook.FilterStyle.defaultColor(key);
         if (filter != null) return filter;
+        // Fork (白い熊, 2026-12-31): so do the roles of the file dialog.
+        Integer dialog = io.github.muntashirakon.AppManager.filedialog.FileDialogStyle.defaultColor(key);
+        if (dialog != null) return dialog;
+        Integer share = io.github.muntashirakon.AppManager.share.ShareStyle.defaultColor(key);
+        if (share != null) return share;
         switch (key) {
             case SETTINGS_DESCRIPTION:
                 // A literal, not the resource: ForkPalette lays the stored colour over the

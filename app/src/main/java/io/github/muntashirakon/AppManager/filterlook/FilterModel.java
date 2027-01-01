@@ -155,6 +155,11 @@ public final class FilterModel {
     /** The colour and icon of the “All” chip. */
     @ColorInt
     public int allColor;
+    /** Fork (2026-12-31): what the line of the states is called, and its icon, where it is not “State”. */
+    @Nullable
+    public CharSequence stateLabel;
+    @DrawableRes
+    public int stateIcon;
     public boolean sisterShown;
     public boolean sisterOn;
     public final List<Group> groups = new ArrayList<>();

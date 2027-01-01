@@ -16,7 +16,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
@@ -49,6 +48,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.db.AppsDb;
 import io.github.muntashirakon.AppManager.db.dao.LogFilterDao;
 import io.github.muntashirakon.AppManager.db.entity.LogFilter;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
 import io.github.muntashirakon.AppManager.logcat.helper.SaveLogHelper;
@@ -58,6 +58,7 @@ import io.github.muntashirakon.AppManager.logcat.struct.SearchCriteria;
 import io.github.muntashirakon.AppManager.misc.SearchViewDebouncer;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.settings.SettingsActivity;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.BetterActivityResult;
 import io.github.muntashirakon.AppManager.utils.CpuUtils;
 import io.github.muntashirakon.AppManager.utils.MultithreadedExecutor;
@@ -115,7 +116,7 @@ public class LogViewerActivity extends BaseActivity implements SearchView.OnSugg
             BetterActivityResult.registerActivityForResult(this);
     private final StoragePermission mStoragePermission = StoragePermission.init(this);
     private final BetterActivityResult<String, Uri> mSaveLauncher = BetterActivityResult
-            .registerForActivityResult(this, new ActivityResultContracts.CreateDocument("*/*"));
+            .registerForActivityResult(this, new FileDialog.Save("*/*", R.string.fd_for_log));
 
     public static void startChooser(@NonNull Context context, @Nullable String subject,
                                     @NonNull String attachmentType, @NonNull Path attachment) {
@@ -125,8 +126,7 @@ public class LogViewerActivity extends BaseActivity implements SearchView.OnSugg
                 .putExtra(Intent.EXTRA_STREAM, FmProvider.getContentUri(attachment))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
-            context.startActivity(Intent.createChooser(actionSendIntent, context.getResources().getText(R.string.send_log_title))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            ShareActivity.show(context, actionSendIntent);
         } catch (Exception e) {
             UIUtils.displayLongToast(e.getMessage());
         }

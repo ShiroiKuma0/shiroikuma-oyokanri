@@ -118,6 +118,8 @@ or answering a question about it**, and read `privileges-and-startup.md` before 
 | `.claude/reference/process-monitor.md` | `processreaper/` — classifier, kill routing, leak grouping, `SystemHealth`, the monitor's dialogs. |
 | `.claude/reference/virustotal.md` | `scanner/vt/` — the APK-vetting chain, `VtContract`, `VtReportActivity`, `VtVerdict`, uploads, parking, the key store, bundles, the in-house install. |
 | `.claude/reference/installer-downgrade.md` | `PackageInstallerActivity`/`PackageInstallerCompat` install and uninstall flags, a downgrade (installer dialog or Restore), system-flagged apps, `pm uninstall -k`; signing certificates of installed apps (`PackageUtils.getSignerInfo`, `isSignatureDifferent`, signature spoofing by microG); also the Android Auto test bench (Desktop Head Unit, content insets, the wallpaper app-op). |
+| `.claude/reference/file-dialog.md` | `filedialog/` — any place that saves or opens a file or chooses a directory, `file:` addresses in place of trees, the search by names and tags, the tag list, the section “File dialog” of the UI page. |
+| `.claude/reference/share-dialog.md` | `share/` — any place that shares something, direct targets, order and hidden apps of the share dialog. |
 | `.claude/reference/filter-look.md` | `filterlook/` — `FilterHead`, the share bar, the fold-under, `MainFilterHead`, any screen's search, filters or sort, `FilterLookPrefs` screen keys, the “Filters” section of the UI page. |
 | `.claude/reference/branding.md` | Any user-visible text naming the app, the About screen, links to a repository — and after every rebase (new upstream strings saying “App Manager”). |
 

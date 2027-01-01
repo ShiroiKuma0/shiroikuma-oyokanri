@@ -13,4 +13,6 @@
     <!-- Fork: the hint a view handed over to ForkTooltips, and the text size a label icon was drawn for. -->
     <item name="fork_tooltip_text" type="id" />
     <item name="fork_label_icon" type="id" />
+    <!-- Fork (白い熊, 2026-12-31): which file a tile of the file dialog is to show. -->
+    <item name="fd_picture" type="id" />
 </resources>

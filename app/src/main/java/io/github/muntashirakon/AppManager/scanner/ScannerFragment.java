@@ -49,6 +49,7 @@ import io.github.muntashirakon.AppManager.scanner.vt.VtFileReport;
 import io.github.muntashirakon.AppManager.scanner.vt.VtAvEngineResult;
 import io.github.muntashirakon.AppManager.settings.FeatureController;
 import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.ArrayUtils;
 import io.github.muntashirakon.AppManager.utils.DateUtils;
 import io.github.muntashirakon.AppManager.utils.DigestUtils;
@@ -180,7 +181,7 @@ public class ScannerFragment extends Fragment {
                             i.putExtra(Intent.EXTRA_EMAIL, new String[]{"am4android@riseup.net"});
                             i.putExtra(Intent.EXTRA_SUBJECT, "白い熊 応用管理: Missing signatures");
                             i.putExtra(Intent.EXTRA_TEXT, message);
-                            startActivity(Intent.createChooser(i, getText(R.string.signatures)));
+                            ShareActivity.show(mActivity, i);
                         })
                         .show());
             }

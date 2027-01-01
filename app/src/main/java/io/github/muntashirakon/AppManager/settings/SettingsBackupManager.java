@@ -190,6 +190,8 @@ public final class SettingsBackupManager {
                     // keyed by installed version. Both are derived state about THIS device; a
                     // remembered screen for an app another phone does not have is worse than none.
                     LastScreenPrefs.PREF_FILE, TrackerScan.PREF_FILE,
+                    // Fork (2026-12-31): the directories the file dialog was used in on THIS phone.
+                    io.github.muntashirakon.AppManager.filedialog.FileDialogPrefs.USED_PREF_FILE,
                     // Fork (+154): whether the migration offer has been made on THIS phone.
                     io.github.muntashirakon.AppManager.appdata.self.MigrationKit.PREF_FILE,
                     // Fork (2026-12-13): the CPU speed limits learned on THIS phone.
@@ -206,6 +208,10 @@ public final class SettingsBackupManager {
             "shiroikuma_screen_layout",
             // Fork (+116): how the batch operation log is drawn.
             OpLogPrefs.PREF_FILE,
+            // Fork (2026-12-31): order, looks and tag list of the file dialog.
+            io.github.muntashirakon.AppManager.filedialog.FileDialogPrefs.PREF_FILE,
+            // Fork (2026-12-31): order, direct targets and hidden apps of the share dialog.
+            io.github.muntashirakon.AppManager.share.ShareTargets.PREF_FILE,
             // Fork (白い熊, 2026-12-15): the filter look — measures, drag order, pins, fold state.
             io.github.muntashirakon.AppManager.filterlook.FilterLookPrefs.PREF_FILE));
     private static final Set<String> MONITOR_PREFS = new HashSet<>(Arrays.asList(

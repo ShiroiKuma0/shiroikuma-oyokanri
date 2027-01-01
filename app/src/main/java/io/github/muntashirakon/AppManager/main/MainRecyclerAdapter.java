@@ -91,6 +91,7 @@ import io.github.muntashirakon.AppManager.self.imagecache.ImageLoader;
 import io.github.muntashirakon.AppManager.settings.FeatureController;
 import io.github.muntashirakon.AppManager.main.lens.MainLens;
 import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.types.UserPackagePair;
 import io.github.muntashirakon.AppManager.users.UserInfo;
 import io.github.muntashirakon.AppManager.users.Users;
@@ -1652,7 +1653,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                             .putExtra(Intent.EXTRA_STREAM,
                                     io.github.muntashirakon.AppManager.fm.FmProvider.getContentUri(apk))
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    mActivity.startActivity(Intent.createChooser(intent, ctx.getString(R.string.share_apk)));
+                    ShareActivity.show(mActivity, intent);
                 });
             } catch (Throwable th) {
                 Log.e(TAG, "Share APK failed for " + item.packageName, th);

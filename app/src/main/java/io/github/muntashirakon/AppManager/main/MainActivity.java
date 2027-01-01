@@ -33,7 +33,6 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -76,6 +75,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.apk.behavior.FreezeUnfreeze;
 import io.github.muntashirakon.AppManager.apk.dexopt.DexOptDialog;
 import io.github.muntashirakon.AppManager.apk.list.ListExporter;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.fonts.ColorPrefs;
 import io.github.muntashirakon.AppManager.fonts.FontPrefs;
 import io.github.muntashirakon.AppManager.fonts.FontUtil;
@@ -213,7 +213,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     private final StoragePermission mStoragePermission = StoragePermission.init(this);
 
     private final ActivityResultLauncher<String> mBatchExportRules = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("text/tab-separated-values"),
+            new FileDialog.Save("text/tab-separated-values", R.string.fd_for_rules_export),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -235,7 +235,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             });
 
     private final ActivityResultLauncher<String> mExportAppListCsv = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("text/csv"),
+            new FileDialog.Save("text/csv", R.string.fd_for_app_list),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -246,7 +246,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 clearSelection();
             });
     private final ActivityResultLauncher<String> mExportAppListJson = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("application/json"),
+            new FileDialog.Save("application/json", R.string.fd_for_app_list),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -257,7 +257,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 clearSelection();
             });
     private final ActivityResultLauncher<String> mExportAppListXml = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("text/xml"),
+            new FileDialog.Save("text/xml", R.string.fd_for_app_list),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -268,7 +268,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 clearSelection();
             });
     private final ActivityResultLauncher<String> mExportAppListMarkdown = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("text/markdown"),
+            new FileDialog.Save("text/markdown", R.string.fd_for_app_list),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -367,6 +367,10 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         // it is what starts the load, and a window that is about to be covered should not pay for
         // one. Started at the end of this method, once there is something to cover.
         mPendingReopen = pendingReopen(savedInstanceState);
+        // Fork (白い熊, 2026-12-31): opened from the recent apps in a new process, past the splash screen.
+        // Never over what another app asked to open.
+        if (!StoragePermission.isAsked() && getIntent().getData() == null) mStoragePermission.askAtStart(this, null, () -> {
+        });
         if (mPendingReopen != null) {
             viewModel.setLoadDeferred(true);
         }
@@ -2158,8 +2162,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     private static volatile String sPendingApkPackage;
     private static volatile int sPendingApkUser;
 
-    private final ActivityResultLauncher<Uri> mSaveApkDirectory = registerForActivityResult(
-            new ActivityResultContracts.OpenDocumentTree(), tree -> {
+    private final ActivityResultLauncher<String> mSaveApkDirectory = registerForActivityResult(
+            new FileDialog.Directory(R.string.fd_for_apk), tree -> {
                 String pkg = sPendingApkPackage;
                 int userId = sPendingApkUser;
                 sPendingApkPackage = null;
@@ -2197,24 +2201,18 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                             userId);
             io.github.muntashirakon.io.Path src =
                     io.github.muntashirakon.AppManager.apk.ApkUtils.getSharableApkFile(ctx, info);
-            androidx.documentfile.provider.DocumentFile root =
-                    androidx.documentfile.provider.DocumentFile.fromTreeUri(ctx, tree);
-            if (root == null) return null;
-            String name = src.getName();
-            androidx.documentfile.provider.DocumentFile existing = root.findFile(name);
-            if (existing != null) existing.delete();
             // octet-stream, so the provider does not append an extension of its own to ".apks".
-            androidx.documentfile.provider.DocumentFile dst = root.createFile("application/octet-stream", name);
-            if (dst == null) return null;
+            Uri dst = FileDialog.createIn(ctx, tree, "application/octet-stream", src.getName(), true);
             try (java.io.InputStream in = src.openInputStream();
-                 java.io.OutputStream os = ctx.getContentResolver().openOutputStream(dst.getUri())) {
+                 java.io.OutputStream os = ctx.getContentResolver().openOutputStream(dst)) {
                 if (os == null) return null;
                 byte[] buf = new byte[256 * 1024];
                 int r;
                 while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
             }
+            String name = src.getName();
             src.delete();
-            return dst.getName() != null ? dst.getName() : name;
+            return name;
         } catch (Throwable th) {
             io.github.muntashirakon.AppManager.logs.Log.e("MainActivity", "Save APK failed for " + pkg, th);
             return null;

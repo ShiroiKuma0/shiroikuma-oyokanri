@@ -48,6 +48,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.ForkPalette;
 import io.github.muntashirakon.AppManager.utils.Pills;
+import io.github.muntashirakon.AppManager.utils.SideClip;
 import io.github.muntashirakon.widget.FlowLayout;
 
 /**
@@ -153,6 +154,8 @@ public final class FilterHead extends LinearLayout {
     private final TextView mHelp;
     private final TextView mClearPill;
 
+    private boolean mBarShown = true;
+    private boolean mFoldShown = true;
     private boolean mOpen;
     private boolean mWide;
     /** The open fold-under is out of sight because the list was scrolled down. */
@@ -227,7 +230,7 @@ public final class FilterHead extends LinearLayout {
             return true;
         });
         mRow.addView(mSister);
-        mTokenScroll = new HorizontalScrollView(context);
+        mTokenScroll = SideClip.of(new HorizontalScrollView(context));
         mTokenScroll.setHorizontalScrollBarEnabled(false);
         mTokenScroll.setFillViewport(false);
         mTokens = new LinearLayout(context);
@@ -299,6 +302,31 @@ public final class FilterHead extends LinearLayout {
 
     public void setListener(@Nullable Listener listener) {
         mListener = listener;
+    }
+
+    /**
+     * Fork (2026-12-31): no field — the file dialog has one of its own elsewhere. The count and its ✕
+     * stand at the left of the filter row.
+     */
+    public void setCountInRow() {
+        mSearchRow.removeView(mCount);
+        mSearchRow.removeView(mClearAll);
+        mSearchRow.setVisibility(GONE);
+        mRow.addView(mCount, 0);
+        mRow.addView(mClearAll, 1);
+    }
+
+    /** Fork (2026-12-31): a screen with a search and 族 only has nothing to fold. */
+    public void setFoldShown(boolean shown) {
+        mFoldShown = shown;
+        render();
+    }
+
+    /** Fork (2026-12-31): the share bar steps aside where there is little room. */
+    public void setBarShown(boolean shown) {
+        if (mBarShown == shown) return;
+        mBarShown = shown;
+        mBar.setVisibility(mModel == null || mModel.states.isEmpty() || !shown ? GONE : VISIBLE);
     }
 
     /**
@@ -552,7 +580,7 @@ public final class FilterHead extends LinearLayout {
         mMore.setColorFilter(FilterStyle.color(c, FilterStyle.FIELD_TEXT));
 
         // 2. The share bar.
-        mBar.setVisibility(m.states.isEmpty() ? GONE : VISIBLE);
+        mBar.setVisibility(m.states.isEmpty() || !mBarShown ? GONE : VISIBLE);
         mBar.setStates(m.states, m.chosenState);
 
         // 3. The row.
@@ -588,7 +616,8 @@ public final class FilterHead extends LinearLayout {
         mBadge.setVisibility(on > 0 ? VISIBLE : GONE);
 
         // 4. The fold-under.
-        mPanel.setVisibility(mOpen && !mScrolledAway ? VISIBLE : GONE);
+        mFold.setVisibility(mFoldShown ? VISIBLE : GONE);
+        mPanel.setVisibility(mFoldShown && mOpen && !mScrolledAway ? VISIBLE : GONE);
         float panelW = FilterStyle.px(c, FilterStyle.PANEL_FRAME_W);
         mPanel.setBackground(new GlowFrame(FilterStyle.color(c, FilterStyle.PANEL_FRAME), panelW,
                 FilterStyle.px(c, FilterStyle.PANEL_RADIUS), 0, 0, 0,
@@ -888,7 +917,8 @@ public final class FilterHead extends LinearLayout {
                 t.setOnLongClickListener(v -> startChipDrag(v, GROUP_STATE, s.id, true));
                 chips.add(t);
             }
-            addLine(GROUP_STATE, c.getString(R.string.fl_group_state), R.drawable.ic_fl_layers, base, chips, false,
+            addLine(GROUP_STATE, m.stateLabel != null ? m.stateLabel : c.getString(R.string.fl_group_state),
+                    m.stateIcon != 0 ? m.stateIcon : R.drawable.ic_fl_layers, base, chips, false,
                     scrolls);
         }
         for (FilterModel.Group g : orderedGroups(m)) {
@@ -967,7 +997,7 @@ public final class FilterHead extends LinearLayout {
             line.setOrientation(HORIZONTAL);
             line.setGravity(Gravity.CENTER_VERTICAL);
             line.addView(head, new LayoutParams(dp(92), ViewGroup.LayoutParams.WRAP_CONTENT));
-            HorizontalScrollView hs = new HorizontalScrollView(c);
+            HorizontalScrollView hs = SideClip.of(new HorizontalScrollView(c));
             hs.setHorizontalScrollBarEnabled(false);
             LinearLayout box = new LinearLayout(c);
             box.setOrientation(HORIZONTAL);

@@ -18,7 +18,6 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
@@ -42,6 +41,7 @@ import java.util.Objects;
 
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.profiles.struct.BaseProfile;
 import io.github.muntashirakon.AppManager.shortcut.CreateShortcutDialogFragment;
@@ -68,7 +68,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
     private String mProfileId;
 
     private final ActivityResultLauncher<String> mExportProfile = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("application/json"),
+            new FileDialog.Save("application/json", R.string.fd_for_profile_export),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -91,7 +91,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
                 }
             });
     private final ActivityResultLauncher<String> mImportProfile = registerForActivityResult(
-            new ActivityResultContracts.GetContent(),
+            new FileDialog.Open(R.string.fd_for_profile_import, "json"),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -156,7 +156,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
         if (id == android.R.id.home) {
             finish();
         } else if (id == R.id.action_import) {
-            mImportProfile.launch("application/json");
+            mImportProfile.launch(null);
         } else if (id == R.id.action_refresh) {
             mProgressIndicator.show();
             mModel.loadProfiles();

@@ -218,7 +218,8 @@ public class FmActivity extends BaseActivity {
             }
         }
         uri = FmUtils.sanitizeContentInput(uri);
-        if (savedInstanceState == null) {
+        // Fork: turned or folded while the access was asked for, the files are not loaded yet.
+        if (savedInstanceState == null || getSupportFragmentManager().findFragmentByTag(FmFragment.TAG) == null) {
             Options options = getIntent().getExtras() != null ? BundleCompat.getParcelable(getIntent().getExtras(), EXTRA_OPTIONS, Options.class) : null;
             Integer position = null;
             if (options == null) {
@@ -248,7 +249,14 @@ public class FmActivity extends BaseActivity {
             if (options.isVfs()) {
                 options.setInitUriForVfs(uri);
             }
-            loadFragment(options, position);
+            Options shown = options;
+            Integer at = position;
+            if (savedInstanceState != null) {
+                doLoadFragment(shown, at);
+            } else if (getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) {
+                // Fork (白い熊, 2026-12-31): the icon “Files” is a start by hand too.
+                mStoragePermission.askAtStart(this, null, () -> doLoadFragment(shown, at));
+            } else loadFragment(shown, at);
         }
     }
 

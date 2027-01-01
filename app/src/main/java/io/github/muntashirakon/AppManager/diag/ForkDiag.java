@@ -287,17 +287,27 @@ public final class ForkDiag {
     @Nullable
     public static String exportTo(@NonNull Context ctx, @NonNull Uri tree) {
         try {
-            DocumentFile root = DocumentFile.fromTreeUri(ctx, tree);
-            if (root == null) return null;
             String name = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(new Date()) + "_oyokanri-diag";
-            DocumentFile out = root.createDirectory(name);
-            if (out == null) return null;
+            Uri out;
+            // Fork: a real path from our own file dialog, or a tree of Android's picker.
+            if ("file".equals(tree.getScheme())) {
+                File directory = new File(tree.getPath(), name);
+                if (!directory.mkdir()) return null;
+                out = Uri.fromFile(directory);
+            } else {
+                DocumentFile root = DocumentFile.fromTreeUri(ctx, tree);
+                DocumentFile directory = root == null ? null : root.createDirectory(name);
+                if (directory == null) return null;
+                out = directory.getUri();
+            }
             byte[] buf = new byte[64 * 1024];
             for (File f : list(ctx)) {
-                DocumentFile dst = out.createFile("text/plain", f.getName());
+                Uri dst = "file".equals(out.getScheme()) ? Uri.fromFile(new File(out.getPath(), f.getName()))
+                        : android.provider.DocumentsContract.createDocument(ctx.getContentResolver(), out,
+                        "text/plain", f.getName());
                 if (dst == null) return null;
                 try (InputStream in = new FileInputStream(f);
-                     OutputStream os = ctx.getContentResolver().openOutputStream(dst.getUri())) {
+                     OutputStream os = ctx.getContentResolver().openOutputStream(dst)) {
                     if (os == null) return null;
                     int r;
                     while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
@@ -309,15 +319,10 @@ public final class ForkDiag {
         }
     }
 
-    /** Where the export picker first opens: {@code /sdcard/tmp}. */
-    @Nullable
-    public static Uri exportStartUri() {
-        try {
-            return android.provider.DocumentsContract.buildDocumentUri(
-                    "com.android.externalstorage.documents", "primary:tmp");
-        } catch (Throwable t) {
-            return null;
-        }
+    /** Where the export dialog first opens: {@code /sdcard/tmp}. */
+    @NonNull
+    public static String exportStart() {
+        return new File(android.os.Environment.getExternalStorageDirectory(), "tmp").getPath();
     }
 
     @Nullable
@@ -329,7 +334,7 @@ public final class ForkDiag {
                 .setType("text/plain")
                 .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        return Intent.createChooser(i, null);
+        return i;
     }
 
     // ---- Recording notification ----------------------------------------------

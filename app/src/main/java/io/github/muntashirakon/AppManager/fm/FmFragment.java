@@ -70,6 +70,7 @@ import io.github.muntashirakon.AppManager.fm.dialogs.NewSymbolicLinkDialogFragme
 import io.github.muntashirakon.AppManager.fm.dialogs.RenameDialogFragment;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.settings.SettingsActivity;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.shortcut.CreateShortcutDialogFragment;
 import io.github.muntashirakon.AppManager.utils.FileUtils;
 import io.github.muntashirakon.AppManager.utils.Pills;
@@ -427,7 +428,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             dialog.show(getChildFragmentManager(), CreateShortcutDialogFragment.TAG);
         });
         mModel.getSharableItemsLiveData().observe(getViewLifecycleOwner(), sharableItems ->
-                mActivity.startActivity(sharableItems.toSharableIntent()));
+                ShareActivity.show(mActivity, sharableItems.toSharableIntent()));
         mModel.setOptions(options, uri);
     }
 

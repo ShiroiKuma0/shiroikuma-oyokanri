@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.biometric.BiometricPrompt;
@@ -41,6 +42,7 @@ import io.github.muntashirakon.AppManager.self.life.BuildExpiryChecker;
 import io.github.muntashirakon.AppManager.settings.Ops;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.settings.SecurityAndOpsViewModel;
+import io.github.muntashirakon.AppManager.utils.StoragePermission;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 
 @SuppressLint("CustomSplashScreen")
@@ -56,6 +58,12 @@ public class SplashActivity extends AppCompatActivity {
      * exists</b> — see {@link #handOff()}.
      */
     private boolean mLaunchedOntoExistingTask;
+    private static final String STATE_STORAGE_ANSWERED = "storage_answered";
+    private final StoragePermission mStoragePermission = StoragePermission.init(this);
+    /** Survives folding the phone on Android’s page, so that one start asks once. */
+    private boolean mStorageAnswered;
+    @Nullable
+    private AlertDialog mStorageDialog;
 
     private final ActivityResultLauncher<Intent> mKeyStoreActivity = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -84,6 +92,7 @@ public class SplashActivity extends AppCompatActivity {
                 && intent != null
                 && Intent.ACTION_MAIN.equals(intent.getAction())
                 && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
+        mStorageAnswered = savedInstanceState != null && savedInstanceState.getBoolean(STATE_STORAGE_ANSWERED);
         if (mLaunchedOntoExistingTask && Ops.isAuthenticated()) {
             // The app is already running and set up: the screen the user left is
             // directly underneath, so go straight back to it. Bail out before the
@@ -241,6 +250,26 @@ public class SplashActivity extends AppCompatActivity {
      * privileges are up by the time the restored screen is resumed.
      */
     private void handOff() {
+        // Fork (白い熊, 2026-12-31): “All files access” is requested at the start, after everything else.
+        if (mStorageAnswered) goOn();
+        else mStorageDialog = mStoragePermission.askAtStart(this, () -> mStorageAnswered = true, this::goOn);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_STORAGE_ANSWERED, mStorageAnswered);
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Turned or folded: the next instance asks again.
+        if (mStorageDialog != null) mStorageDialog.dismiss();
+        super.onDestroy();
+    }
+
+    private void goOn() {
+        if (isFinishing()) return;
         if (mLaunchedOntoExistingTask) {
             finish();
             overridePendingTransition(0, 0);

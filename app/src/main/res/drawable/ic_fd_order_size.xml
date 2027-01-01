@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Fork (白い熊, 2026-12-31): an icon of the file dialog, from 白い熊 書類管理; a mask, tinted in code. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M12,3a3,3 0,0 0,-2.83 4H6.5L4,21h16L17.5,7h-2.67A3,3 0,0 0,12 3zM12,5a1,1 0,1 1,0 2a1,1 0,0 1,0 -2z" />
+</vector>

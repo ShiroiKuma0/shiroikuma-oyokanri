@@ -43,6 +43,7 @@ import io.github.muntashirakon.AppManager.PerProcessActivity;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.io.Path;
 import io.github.muntashirakon.io.Paths;
@@ -209,7 +210,7 @@ public class FontViewerActivity extends PerProcessActivity implements FontLoadCo
                 .setType(mFontPath.getType())
                 .putExtra(Intent.EXTRA_STREAM, shareUri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(intent, getString(R.string.share)));
+        ShareActivity.show(this, intent);
     }
 
     private void printFont() {

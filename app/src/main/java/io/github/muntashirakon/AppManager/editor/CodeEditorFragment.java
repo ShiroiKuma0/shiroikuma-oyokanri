@@ -2,7 +2,6 @@
 
 package io.github.muntashirakon.AppManager.editor;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
@@ -24,7 +23,6 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -52,8 +50,9 @@ import java.util.regex.PatternSyntaxException;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.app.AndroidFragment;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
-import io.github.muntashirakon.AppManager.intercept.IntentCompat;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.io.Path;
@@ -214,27 +213,18 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
     private MenuItem mShareMenu;
     private CodeEditorViewModel mViewModel;
     private boolean mTextModified = false;
-    private final ActivityResultLauncher<Intent> mSaveOpenedFile = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
+    private final ActivityResultLauncher<String> mSaveOpenedFile = registerForActivityResult(
+            new FileDialog.Save("*/*", R.string.fd_for_edited),
+            uri -> {
                 try {
-                    if (result.getResultCode() != Activity.RESULT_OK) {
-                        return;
-                    }
-                    Intent data = result.getData();
-                    Uri uri = IntentCompat.getDataUri(data);
                     if (uri == null) return;
-                    int takeFlags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                     saveFile(mEditor.getText(), uri);
-                    if (takeFlags != 0) {
-                        // Make this URI the current URI
-                        mOptions = new Options.Builder(mOptions)
-                                .setUri(uri)
-                                .setSubtitle(Paths.get(uri).getName())
-                                .build();
-                        mViewModel.setOptions(mOptions);
-                    }
+                    // Make this URI the current URI
+                    mOptions = new Options.Builder(mOptions)
+                            .setUri(uri)
+                            .setSubtitle(Paths.get(uri).getName())
+                            .build();
+                    mViewModel.setOptions(mOptions);
                 } finally {
                     showProgressIndicator(false);
                     unlockEditor();
@@ -593,8 +583,8 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
                 Intent intent = new Intent(Intent.ACTION_SEND)
                         .setType(filePath.getType())
                         .putExtra(Intent.EXTRA_STREAM, FmProvider.getContentUri(filePath))
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(Intent.createChooser(intent, getString(R.string.share)));
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                ShareActivity.show(requireActivity(), intent);
             }
             return true;
         } else if (id == R.id.action_java_smali_toggle) {
@@ -761,12 +751,6 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
     private void launchIntentSaver() {
         showProgressIndicator(true);
         lockEditor();
-        mSaveOpenedFile.launch(getSaveIntent());
-    }
-
-    private Intent getSaveIntent() {
-        return new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                .setType("*/*")
-                .putExtra(Intent.EXTRA_TITLE, mViewModel.getFilename());
+        mSaveOpenedFile.launch(mViewModel.getFilename());
     }
 }

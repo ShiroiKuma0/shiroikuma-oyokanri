@@ -36,7 +36,7 @@ final class UiRowIcons {
             {"purge", R.drawable.ic_trash_can}, {"reset", R.drawable.ic_undo}, {"delete", R.drawable.ic_trash_can},
             {"share", R.drawable.ic_share}, {"export", R.drawable.ic_file_export}, {"eim", R.drawable.ic_file_export},
             {"migration", R.drawable.ic_package}, {"import", R.drawable.ic_file_import},
-            {"token", R.drawable.ic_shield_key}, {"automation", R.drawable.ic_autorenew},
+            {"storage_ask", R.drawable.ic_shield_key}, {"token", R.drawable.ic_shield_key}, {"automation", R.drawable.ic_autorenew},
             {"reopen", R.drawable.ic_restore}, {"roaming", R.drawable.ic_transit_connection},
             {"wifi", R.drawable.ic_wifi}, {"lookup", R.drawable.ic_eye}, {"upload", R.drawable.ic_file_export},
             {"rescan", R.drawable.ic_history}, {"vt_", R.drawable.ic_vt},

@@ -25,7 +25,6 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
@@ -58,6 +57,7 @@ import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.db.entity.VtFile;
 import io.github.muntashirakon.AppManager.db.entity.VtScanAttempt;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
 import io.github.muntashirakon.AppManager.scanner.VirusTotalDialog;
 import io.github.muntashirakon.AppManager.settings.FeatureController;
@@ -65,6 +65,7 @@ import io.github.muntashirakon.AppManager.utils.DateUtils;
 import io.github.muntashirakon.AppManager.utils.Pills;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.AppManager.utils.appearance.ColorCodes;
+import io.github.muntashirakon.io.Paths;
 import io.github.muntashirakon.lifecycle.SingleLiveEvent;
 import io.github.muntashirakon.widget.RecyclerView;
 import io.github.muntashirakon.util.UiUtils;
@@ -78,8 +79,8 @@ public class VtHistoryActivity extends BaseActivity {
     private boolean mResumed;
     private final Set<Long> mConsentDialogsShown = new HashSet<>();
 
-    private final ActivityResultLauncher<String[]> mFilePicker = registerForActivityResult(
-            new ActivityResultContracts.OpenDocument(), this::onFilePicked);
+    private final ActivityResultLauncher<String> mFilePicker = registerForActivityResult(
+            new FileDialog.Open(R.string.fd_for_vt), this::onFilePicked);
 
     private final Runnable mRefreshRunnable = new Runnable() {
         @Override
@@ -113,7 +114,7 @@ public class VtHistoryActivity extends BaseActivity {
         listView.setAdapter(mAdapter);
         FloatingActionButton fab = findViewById(R.id.add_file);
         UiUtils.applyWindowInsetsAsMargin(fab);
-        fab.setOnClickListener(v -> mFilePicker.launch(new String[]{"*/*"}));
+        fab.setOnClickListener(v -> mFilePicker.launch(null));
         mViewModel.getHistoryLiveData().observe(this, history -> {
             mProgress.hide();
             mAdapter.submitList(history);
@@ -189,8 +190,11 @@ public class VtHistoryActivity extends BaseActivity {
             return;
         }
         mProgress.show();
-        mViewModel.observeUri(uri, getContentResolver().getType(uri),
-                VtScanRepository.SOURCE_FILE_PICKER);
+        String type = getContentResolver().getType(uri);
+        // Fork: a real path has no provider to name its type.
+        if (type == null) type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                Paths.get(uri).getExtension());
+        mViewModel.observeUri(uri, type, VtScanRepository.SOURCE_FILE_PICKER);
     }
 
     @Override

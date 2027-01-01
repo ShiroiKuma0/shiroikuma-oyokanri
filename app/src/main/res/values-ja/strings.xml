@@ -1178,7 +1178,6 @@
     <string name="op_log_latest">最新へ移動</string>
     <string name="op_log_copy">記録をコピー</string>
     <string name="op_log_save">記録を保存</string>
-    <string name="op_log_save_here">ここに記録を保存</string>
     <string name="op_log_saved">記録を保存しました: %s</string>
     <string name="op_log_save_failed">記録を保存できませんでした。</string>
     <string name="op_log_share">記録を共有</string>

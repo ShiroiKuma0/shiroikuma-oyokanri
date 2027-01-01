@@ -42,7 +42,7 @@ public class SharableItems {
                     .putParcelableArrayListExtra(Intent.EXTRA_STREAM, sharableUris)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
-        return Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return intent;
     }
 
     @NonNull

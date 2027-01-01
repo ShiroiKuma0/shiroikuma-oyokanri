@@ -10,7 +10,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -24,6 +23,7 @@ import java.util.ArrayList;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyPair;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyStoreUtils;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.BetterActivityResult;
 import io.github.muntashirakon.AppManager.utils.ExUtils;
@@ -59,7 +59,7 @@ public class KeyPairImporterDialogFragment extends DialogFragment {
     @Nullable
     private Uri mPk8File;
     private final BetterActivityResult<String, Uri> mImportFile = BetterActivityResult
-            .registerForActivityResult(this, new ActivityResultContracts.GetContent());
+            .registerForActivityResult(this, new FileDialog.Open(R.string.fd_for_key));
 
     public void setOnKeySelectedListener(OnKeySelectedListener listener) {
         mListener = listener;
@@ -86,7 +86,7 @@ public class KeyPairImporterDialogFragment extends DialogFragment {
                 v.performClick();
             }
         });
-        mKsLocationOrPem.setOnClickListener(v -> mImportFile.launch("application/*", result -> {
+        mKsLocationOrPem.setOnClickListener(v -> mImportFile.launch(null, result -> {
             mKsOrPemFile = result;
             if (result != null) {
                 mKsLocationOrPem.setText(result.toString());
@@ -107,7 +107,7 @@ public class KeyPairImporterDialogFragment extends DialogFragment {
                             v.performClick();
                         }
                     });
-                    mKsPassOrPk8.setOnClickListener(v -> mImportFile.launch("application/*", result -> {
+                    mKsPassOrPk8.setOnClickListener(v -> mImportFile.launch(null, result -> {
                         mPk8File = result;
                         if (result != null) {
                             mKsPassOrPk8.setText(result.toString());

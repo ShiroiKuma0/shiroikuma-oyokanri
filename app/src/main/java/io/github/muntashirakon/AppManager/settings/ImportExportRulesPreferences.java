@@ -7,7 +7,6 @@ import android.os.UserHandleHidden;
 import android.text.SpannableStringBuilder;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
@@ -22,6 +21,7 @@ import java.util.concurrent.Future;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.db.entity.App;
 import io.github.muntashirakon.AppManager.db.utils.AppDb;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.oneclickops.ItemCount;
 import io.github.muntashirakon.AppManager.rules.RulesTypeSelectionDialogFragment;
 import io.github.muntashirakon.AppManager.rules.compontents.ExternalComponentsImporter;
@@ -37,16 +37,14 @@ import io.github.muntashirakon.dialog.SearchableMultiChoiceDialogBuilder;
 import io.github.muntashirakon.view.ProgressIndicatorCompat;
 
 public class ImportExportRulesPreferences extends PreferenceFragment {
-    private static final String MIME_JSON = "application/json";
     private static final String MIME_TSV = "text/tab-separated-values";
-    private static final String MIME_XML = "text/xml";
 
     private final int mUserHandle = UserHandleHidden.myUserId();
     private SettingsActivity mActivity;
     @Nullable
     private Future<?> importExistingFuture;
     private final ActivityResultLauncher<String> mExportRules = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument(MIME_TSV),
+            new FileDialog.Save(MIME_TSV, R.string.fd_for_rules_export),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -62,7 +60,7 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
                 dialogFragment.show(getParentFragmentManager(), RulesTypeSelectionDialogFragment.TAG);
             });
     private final ActivityResultLauncher<String> mImportRules = registerForActivityResult(
-            new ActivityResultContracts.GetContent(),
+            new FileDialog.Open(R.string.fd_for_rules_import, "tsv"),
             uri -> {
                 if (uri == null) {
                     // Back button pressed.
@@ -78,7 +76,7 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
                 dialogFragment.show(getParentFragmentManager(), RulesTypeSelectionDialogFragment.TAG);
             });
     private final ActivityResultLauncher<String> mImportFromWatt = registerForActivityResult(
-            new ActivityResultContracts.GetMultipleContents(),
+            new FileDialog.OpenSeveral(R.string.fd_for_watt, "xml"),
             uris -> {
                 if (uris == null || uris.isEmpty()) {
                     // Back button pressed.
@@ -90,7 +88,7 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
                 });
             });
     private final ActivityResultLauncher<String> mImportFromBlocker = registerForActivityResult(
-            new ActivityResultContracts.GetMultipleContents(),
+            new FileDialog.OpenSeveral(R.string.fd_for_blocker, "json"),
             uris -> {
                 if (uris == null || uris.isEmpty()) {
                     // Back button pressed.
@@ -116,7 +114,7 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
                 });
         ((Preference) Objects.requireNonNull(findPreference("import")))
                 .setOnPreferenceClickListener(preference -> {
-                    mImportRules.launch(MIME_TSV);
+                    mImportRules.launch(null);
                     return true;
                 });
         ((Preference) Objects.requireNonNull(findPreference("import_existing")))
@@ -130,12 +128,12 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
                 });
         ((Preference) Objects.requireNonNull(findPreference("import_watt")))
                 .setOnPreferenceClickListener(preference -> {
-                    mImportFromWatt.launch(MIME_XML);
+                    mImportFromWatt.launch(null);
                     return true;
                 });
         ((Preference) Objects.requireNonNull(findPreference("import_blocker")))
                 .setOnPreferenceClickListener(preference -> {
-                    mImportFromBlocker.launch(MIME_JSON);
+                    mImportFromBlocker.launch(null);
                     return true;
                 });
     }

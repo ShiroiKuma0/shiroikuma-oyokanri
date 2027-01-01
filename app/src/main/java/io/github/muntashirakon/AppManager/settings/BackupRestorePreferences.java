@@ -45,6 +45,7 @@ import io.github.muntashirakon.AppManager.batchops.BatchOpsService;
 import io.github.muntashirakon.AppManager.batchops.BatchQueueItem;
 import io.github.muntashirakon.AppManager.batchops.struct.BatchBackupImportOptions;
 import io.github.muntashirakon.AppManager.crypto.RSACrypto;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.settings.crypto.AESCryptoSelectionDialogFragment;
 import io.github.muntashirakon.AppManager.settings.crypto.ECCCryptoSelectionDialogFragment;
 import io.github.muntashirakon.AppManager.settings.crypto.OpenPgpKeySelectionDialogFragment;
@@ -56,6 +57,7 @@ import io.github.muntashirakon.dialog.SearchableItemsDialogBuilder;
 import io.github.muntashirakon.dialog.SearchableMultiChoiceDialogBuilder;
 import io.github.muntashirakon.dialog.SearchableSingleChoiceDialogBuilder;
 import io.github.muntashirakon.io.Paths;
+import java.io.File;
 
 public class BackupRestorePreferences extends PreferenceFragment {
     private static final String[] ENCRYPTION = new String[]{
@@ -99,18 +101,18 @@ public class BackupRestorePreferences extends PreferenceFragment {
                     mModel.loadStorageVolumes();
                 }
             });
-    private final ActivityResultLauncher<Intent> mSafSelectImportDirectory = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() != Activity.RESULT_OK) return;
-                Intent data = result.getData();
-                if (data == null) return;
-                Uri treeUri = data.getData();
-                if (treeUri == null) return;
-                int takeFlags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                requireContext().getContentResolver().takePersistableUriPermission(treeUri, takeFlags);
-                startImportOperation(mImportType, treeUri, mDeleteBackupsAfterImport);
+    private final ActivityResultLauncher<String> mImportDirectory = registerForActivityResult(
+            new FileDialog.Directory(R.string.fd_for_backup_import), directory -> {
+                if (directory == null) return;
+                FileDialog.persist(requireContext(), directory);
+                startImportOperation(mImportType, directory, mDeleteBackupsAfterImport);
+            });
+    private final ActivityResultLauncher<String> mBackupDirectory = registerForActivityResult(
+            new FileDialog.DirectoryPath(R.string.fd_for_backups), path -> {
+                if (path == null) return;
+                Prefs.Storage.setBackupDirectory(path);
+                Preference pref = findPreference("backup_directory");
+                if (pref != null) updateBackupDirectorySummary(pref);
             });
 
     @Override
@@ -276,11 +278,11 @@ public class BackupRestorePreferences extends PreferenceFragment {
                                         .setMessage(R.string.import_backups_warning_delete_backups_after_import)
                                         .setPositiveButton(R.string.no, (dialog1, which1) -> {
                                             mDeleteBackupsAfterImport = false;
-                                            mSafSelectImportDirectory.launch(getSafIntent(path));
+                                            mImportDirectory.launch(new File(Environment.getExternalStorageDirectory(), path).getPath());
                                         })
                                         .setNegativeButton(R.string.yes, (dialog1, which1) -> {
                                             mDeleteBackupsAfterImport = true;
-                                            mSafSelectImportDirectory.launch(getSafIntent(path));
+                                            mImportDirectory.launch(new File(Environment.getExternalStorageDirectory(), path).getPath());
                                         })
                                         .setNeutralButton(R.string.cancel, null)));
                             })
@@ -312,23 +314,20 @@ public class BackupRestorePreferences extends PreferenceFragment {
     }
 
     private void showBackupDirectoryChooser(@NonNull Preference pref) {
-        String start = Prefs.Storage.hasBackupDirectory()
-                ? Prefs.Storage.getBackupDirectory()
-                : Environment.getExternalStorageDirectory().getAbsolutePath();
-        DirectoryChooserDialog.show(mActivity, start, R.string.backup_directory_choose,
-                R.string.backup_directory_use_volume, new DirectoryChooserDialog.Callback() {
-                    @Override
-                    public void onChosen(@NonNull String absolutePath) {
-                        Prefs.Storage.setBackupDirectory(absolutePath);
-                        updateBackupDirectorySummary(pref);
-                    }
-
-                    @Override
-                    public void onCleared() {
-                        Prefs.Storage.setBackupDirectory("");
-                        updateBackupDirectorySummary(pref);
-                    }
-                });
+        if (!Prefs.Storage.hasBackupDirectory()) {
+            mBackupDirectory.launch(null);
+            return;
+        }
+        String now = Prefs.Storage.getBackupDirectory();
+        ForkDialog.present(ForkDialog.builder(mActivity)
+                .setTitle(pref.getTitle())
+                .setMessage(now)
+                .setPositiveButton(R.string.fd_directory_title, (d, w) -> mBackupDirectory.launch(now))
+                .setNeutralButton(R.string.backup_directory_use_volume, (d, w) -> {
+                    Prefs.Storage.setBackupDirectory("");
+                    updateBackupDirectorySummary(pref);
+                })
+                .setNegativeButton(R.string.cancel, null));
     }
 
     @UiThread

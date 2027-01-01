@@ -34,14 +34,16 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import androidx.activity.result.ActivityResultLauncher;
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.fonts.ColorPrefs;
 import io.github.muntashirakon.AppManager.main.RowPills;
 import io.github.muntashirakon.AppManager.main.ShareBackupHandler;
-import io.github.muntashirakon.AppManager.settings.DirectoryChooserDialog;
 import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.types.UserPackagePair;
 import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
@@ -65,6 +67,14 @@ import io.github.muntashirakon.io.Paths;
  * offers the way back rather than taking it.
  */
 public class BatchOpsProgressActivity extends BaseActivity {
+    private final ActivityResultLauncher<String> mLogDirectory = registerForActivityResult(
+            new FileDialog.DirectoryPath(R.string.fd_for_op_log), path -> {
+                if (path == null) return;
+                Prefs.Storage.setOpLogDirectory(path);
+                String text = OpLog.getInstance().asText();
+                if (!text.isEmpty()) writeLogInto(new File(path), text);
+            });
+
     /** The one destructive control on this page. Not a theme colour: it must never be furniture. */
     private static final int CANCEL_RED = 0xFFFF6E6E;
 
@@ -412,10 +422,7 @@ public class BatchOpsProgressActivity extends BaseActivity {
      * to read the toast fast enough. A log is saved in order to be looked at afterwards, so the
      * action asks for the place.
      *
-     * <p>{@link DirectoryChooserDialog} is the fork's own plain-path browser — the same one the
-     * backup directory and the Export/Import panel use. Not SAF: this app holds
-     * {@code MANAGE_EXTERNAL_STORAGE} and writes with plain {@link File}, and a SAF tree would
-     * hand back a URI the one writer below cannot use.
+     * <p>The file dialog answers with a plain path, which is what the one writer below takes.
      */
     private void saveLog() {
         String text = OpLog.getInstance().asText();
@@ -433,20 +440,7 @@ public class BatchOpsProgressActivity extends BaseActivity {
         if (TextUtils.isEmpty(start)) {
             start = Environment.getExternalStorageDirectory().getAbsolutePath();
         }
-        DirectoryChooserDialog.show(this, start, R.string.op_log_save_here, 0,
-                new DirectoryChooserDialog.Callback() {
-                    @Override
-                    public void onChosen(@NonNull String absolutePath) {
-                        Prefs.Storage.setOpLogDirectory(absolutePath);
-                        writeLogInto(new File(absolutePath), text);
-                    }
-
-                    @Override
-                    public void onCleared() {
-                        // No clear button is offered (clearLabelRes == 0): there is nothing to
-                        // clear — the remembered directory is only the chooser's starting point.
-                    }
-                });
+        mLogDirectory.launch(start);
     }
 
     /** The write itself, off the main thread — the log can be 20 000 lines. */
@@ -508,7 +502,7 @@ public class BatchOpsProgressActivity extends BaseActivity {
                         .putExtra(Intent.EXTRA_STREAM, FmProvider.getContentUri(Paths.get(finalOut)))
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
-                    startActivity(Intent.createChooser(intent, getString(R.string.op_log_share)));
+                    ShareActivity.show(this, intent);
                 } catch (Throwable th) {
                     UIUtils.displayLongToast(R.string.op_log_share_failed);
                 }

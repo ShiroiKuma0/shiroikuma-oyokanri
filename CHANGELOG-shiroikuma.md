@@ -17,6 +17,46 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
+## Unreleased
+
+### 白い熊 応用管理
+
+- **Every pill of the share dialog can be edited (+177).** Hold it, let go and choose “Edit…”: name, icon
+  and colour. The icon is the original, one of 25 glyphs, the icon of any app or the middle of any picture;
+  the colour is for the glyph alone or for the frame and the text too, with the pill itself as the preview.
+  “Reset” brings the original back. It takes the place of “Rename”.
+- **Chats of 白い熊 GNU Jami can be direct targets (+177)**, with their picture. For a protected contact the
+  editor opens first, and nothing of it is kept before “Add”. A text goes as text to an app that takes it.
+- **File dialog: Cancel and the main pill keep their distance (+177).** They could touch.
+- **“Access to all files” is checked at every start and requested right there (+177)**, with “Grant” and “Not
+  now”. “Grant” opens Android’s page for this app; without the access the app goes on with Android’s picker.
+  Its state stands in the UI settings, section “File dialog”.
+- **What scrolls sideways is clipped at its own edge (+177)**, so that a filter chip never runs over the
+  buttons beside it.
+- **One file dialog for every save, open and choice of a directory (+176).** The same dialog as in the
+  sister apps takes the place of Android’s picker and of the old directory chooser: a list in five
+  looks, four orders, storages, bookmarks of the file manager and directories used last, a typed path,
+  a new directory, and a second question before a file is replaced.
+- **It searches names and tags (+176)** in the open directory and everything below it: by name, by tags
+  (`sumo -- 相撲`), or by regular expression, with filters by kind, code, year and tag. The tag list, an
+  Org file shared by the sister apps, is set in the UI settings under “File dialog”, beside the
+  dialog’s colours.
+- **The archive to import the settings from** is chosen in the same dialog, so it may lie anywhere.
+- **Our own share dialog wherever something is shared (+176)** — an APK, files of the file manager, a
+  picture, a PDF, a font, logs, diagnostics, a crash report. Every app is a pill with its icon; hold and
+  move sets the order, hold and let go opens a menu (to the top, to the bottom, hide). “Add…” brings
+  direct targets, such as one paired device of 魔法絨毯, and shows hidden apps again.
+- Android’s picker remains for adding a storage location or a backup volume of another app, which only
+  it can grant, and wherever the access to all files is missing.
+- **The “Heavy load” notification goes away with the load (+175).** It used to stay until it was
+  swiped away, so an alarm from 15:38 still looked current at 16:01.
+- **It names the busiest apps by their average (+175)** over the last half minute or a little more,
+  not by one three-second look that could put the wrong app first. The alarm comes about 15 seconds
+  later for it.
+- **An ordinary drive is no longer an alarm (+175).** While 白い熊 地図 is on the car screen, and for two
+  minutes after, the notification needs six busy cores on average or a warm casing; elsewhere it
+  stays at three cores. The heavy-load recording goes on unchanged, and notes each notification.
+
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+174 — 2026-12-30
 
 ### 白い熊 応用管理

@@ -12,7 +12,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Environment;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -35,8 +34,6 @@ import androidx.core.widget.NestedScrollView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -45,7 +42,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import androidx.activity.result.ActivityResultLauncher;
+import android.net.Uri;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.utils.ForkDialog;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.AppManager.utils.UIUtils;
 import io.github.muntashirakon.io.Path;
@@ -82,14 +82,36 @@ public final class SettingsExportImportPanel {
     private TextView mDirValue;
     private TextView mStatus;
 
+    // Fork: the file dialog is asked through launchers of the page, which outlive a fold of the
+    // phone; the panel, a plain dialog, does not. So does what was ticked for an import.
+    private final ActivityResultLauncher<String> mAskDirectory;
+    private final ActivityResultLauncher<String> mAskArchive;
+    private static Set<SettingsBackupManager.Category> sImportCategories =
+            EnumSet.noneOf(SettingsBackupManager.Category.class);
+
     /** Show the panel. {@code onDismiss} refreshes the UI-page row beneath. */
-    public static void show(@NonNull Activity activity, @NonNull Runnable onDismiss,
-                            @NonNull Runnable closePage) {
-        new SettingsExportImportPanel(activity, closePage).present(onDismiss);
+    @NonNull
+    public static SettingsExportImportPanel show(@NonNull Activity activity, @NonNull ActivityResultLauncher<String> askDirectory,
+                                                 @NonNull ActivityResultLauncher<String> askArchive,
+                                                 @NonNull Runnable onDismiss, @NonNull Runnable closePage) {
+        SettingsExportImportPanel panel = new SettingsExportImportPanel(activity, askDirectory, askArchive, closePage);
+        panel.present(onDismiss);
+        return panel;
     }
 
-    private SettingsExportImportPanel(@NonNull Activity activity, @NonNull Runnable closePage) {
+    /** The answer of {@code askArchive}; {@code panel} is null when it is gone by now. */
+    public static void onArchive(@NonNull Activity activity, @Nullable SettingsExportImportPanel panel, @NonNull Uri uri,
+                                 @NonNull ActivityResultLauncher<String> askDirectory,
+                                 @NonNull ActivityResultLauncher<String> askArchive, @NonNull Runnable closePage) {
+        (panel != null ? panel : new SettingsExportImportPanel(activity, askDirectory, askArchive, closePage))
+                .importFrom(Paths.get(uri), sImportCategories);
+    }
+
+    private SettingsExportImportPanel(@NonNull Activity activity, @NonNull ActivityResultLauncher<String> askDirectory,
+                                      @NonNull ActivityResultLauncher<String> askArchive, @NonNull Runnable closePage) {
         mActivity = activity;
+        mAskDirectory = askDirectory;
+        mAskArchive = askArchive;
         mClosePage = closePage;
         mYellow = ContextCompat.getColor(activity, R.color.theme_bright_yellow);
         mDensity = activity.getResources().getDisplayMetrics().density;
@@ -244,7 +266,7 @@ public final class SettingsExportImportPanel {
         }
     }
 
-    private void refreshStatus() {
+    public void refreshStatus() {
         String dir = Prefs.Storage.getSettingsExportDirectory();
         boolean unset = dir.isEmpty();
         mDirValue.setText(unset ? mActivity.getString(R.string.settings_eim_dir_unset) : dir);
@@ -256,23 +278,20 @@ public final class SettingsExportImportPanel {
     }
 
     private void openDirChooser() {
-        String start = Prefs.Storage.hasSettingsExportDirectory()
-                ? Prefs.Storage.getSettingsExportDirectory()
-                : Environment.getExternalStorageDirectory().getAbsolutePath();
-        DirectoryChooserDialog.show(mActivity, start, R.string.backup_directory_choose,
-                R.string.settings_export_dir_clear, new DirectoryChooserDialog.Callback() {
-                    @Override
-                    public void onChosen(@NonNull String absolutePath) {
-                        Prefs.Storage.setSettingsExportDirectory(absolutePath);
-                        refreshStatus();
-                    }
-
-                    @Override
-                    public void onCleared() {
-                        Prefs.Storage.setSettingsExportDirectory("");
-                        refreshStatus();
-                    }
-                });
+        if (!Prefs.Storage.hasSettingsExportDirectory()) {
+            mAskDirectory.launch(null);
+            return;
+        }
+        String now = Prefs.Storage.getSettingsExportDirectory();
+        ForkDialog.present(ForkDialog.builder(mActivity)
+                .setTitle(R.string.settings_eim_dir)
+                .setMessage(now)
+                .setPositiveButton(R.string.fd_directory_title, (d, w) -> mAskDirectory.launch(now))
+                .setNeutralButton(R.string.settings_export_dir_clear, (d, w) -> {
+                    Prefs.Storage.setSettingsExportDirectory("");
+                    refreshStatus();
+                })
+                .setNegativeButton(R.string.cancel, null));
     }
 
     @NonNull
@@ -333,38 +352,11 @@ public final class SettingsExportImportPanel {
             openDirChooser();
             return;
         }
-        Path dir = Paths.get(Prefs.Storage.getSettingsExportDirectory());
-        Path[] all = dir.exists() ? dir.listFiles() : null;
-        final List<Path> zips = new ArrayList<>();
-        if (all != null) {
-            // Newest first: export names are timestamped, so reverse-name sort works.
-            Arrays.sort(all, (a, b) -> b.getName().compareToIgnoreCase(a.getName()));
-            for (Path p : all) {
-                if (!p.isDirectory() && p.getName().endsWith(SettingsBackupManager.EXPORT_EXT)) {
-                    zips.add(p);
-                }
-            }
-        }
-        if (zips.isEmpty()) {
-            UIUtils.displayLongToast(R.string.settings_no_exports_found);
-            return;
-        }
-        CharSequence[] names = new CharSequence[zips.size()];
-        for (int i = 0; i < zips.size(); i++) {
-            names[i] = zips.get(i).getName();
-        }
-        AlertDialog picker = new MaterialAlertDialogBuilder(mActivity,
-                R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
-                .setTitle(R.string.settings_import)
-                .setItems(names, (d, which) -> importFrom(zips.get(which)))
-                .setNegativeButton(R.string.cancel, null)
-                .create();
-        picker.show();
-        DirectoryChooserDialog.applyYellowBorder(mActivity, picker);
+        sImportCategories = cats;
+        mAskArchive.launch(Prefs.Storage.getSettingsExportDirectory());
     }
 
-    private void importFrom(@NonNull Path zip) {
-        Set<SettingsBackupManager.Category> cats = selected();
+    private void importFrom(@NonNull Path zip, @NonNull Set<SettingsBackupManager.Category> cats) {
         Context appContext = mActivity.getApplicationContext();
         UIUtils.displayShortToast(R.string.settings_importing);
         ThreadUtils.postOnBackgroundThread(() -> {

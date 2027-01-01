@@ -88,6 +88,7 @@ import java.util.concurrent.Future;
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.accessibility.AccessibilityMultiplexer;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.fonts.ColorPrefs;
 import io.github.muntashirakon.AppManager.fonts.FontPrefs;
 import io.github.muntashirakon.AppManager.fonts.FontUtil;
@@ -146,6 +147,7 @@ import io.github.muntashirakon.AppManager.self.SelfPermissions;
 import io.github.muntashirakon.AppManager.self.imagecache.ImageLoader;
 import io.github.muntashirakon.AppManager.settings.FeatureController;
 import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.sharedpref.SharedPrefsActivity;
 import io.github.muntashirakon.AppManager.shortcut.CreateShortcutDialogFragment;
 import io.github.muntashirakon.AppManager.ssaid.ChangeSsaidDialog;
@@ -230,8 +232,10 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
 
     @GuardedBy("mListItems")
     private final List<ListItem> mListItems = new ArrayList<>();
-    private final BetterActivityResult<String, Uri> mExport = BetterActivityResult
-            .registerForActivityResult(this, new ActivityResultContracts.CreateDocument("*/*"));
+    private final BetterActivityResult<String, Uri> mExportRules = BetterActivityResult
+            .registerForActivityResult(this, new FileDialog.Save("*/*", R.string.fd_for_rules_export));
+    private final BetterActivityResult<String, Uri> mExportIcon = BetterActivityResult
+            .registerForActivityResult(this, new FileDialog.Save("*/*", R.string.fd_for_icon));
     private final BetterActivityResult<String, Boolean> mRequestPerm = BetterActivityResult
             .registerForActivityResult(this, new ActivityResultContracts.RequestPermission());
     private final BetterActivityResult<Intent, ActivityResult> mActivityLauncher = BetterActivityResult
@@ -499,13 +503,12 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                     Path tmpApkSource = ApkUtils.getSharableApkFile(requireContext(), mPackageInfo);
                     ThreadUtils.postOnMainThread(() -> {
                         showProgressIndicator(false);
-                        Context ctx = ContextUtils.getContext();
+                        Context ctx = getActivity() != null ? getActivity() : ContextUtils.getContext();
                         Intent intent = new Intent(Intent.ACTION_SEND)
                                 .setType("application/*")
                                 .putExtra(Intent.EXTRA_STREAM, FmProvider.getContentUri(tmpApkSource))
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        ctx.startActivity(Intent.createChooser(intent, ctx.getString(R.string.share_apk))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        ShareActivity.show(ctx, intent);
                     });
                 } catch (Exception e) {
                     Log.e(TAG, e);
@@ -533,7 +536,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         } else if (itemId == R.id.action_export_blocking_rules) {
             final String fileName = "app_manager_rules_export-"
                     + DateUtils.formatDateTimeForFilename(mActivity, System.currentTimeMillis()) + ".am.tsv";
-            mExport.launch(fileName, uri -> {
+            mExportRules.launch(fileName, uri -> {
                 if (uri == null || mMainModel == null) {
                     // Back button pressed.
                     return;
@@ -669,7 +672,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                     .show();
         } else if (itemId == R.id.action_extract_icon) {
             String iconName = mAppLabel + "_icon.png";
-            mExport.launch(iconName, uri -> {
+            mExportIcon.launch(iconName, uri -> {
                 if (uri == null) {
                     // Back button pressed.
                     return;

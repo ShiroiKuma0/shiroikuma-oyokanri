@@ -20,12 +20,10 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.Toolbar;
-import androidx.documentfile.provider.DocumentFile;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import java.io.FileOutputStream;
@@ -41,8 +39,10 @@ import java.util.TreeSet;
 
 import io.github.muntashirakon.AppManager.PerProcessActivity;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.filedialog.FileDialog;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
+import io.github.muntashirakon.AppManager.share.ShareActivity;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.io.Path;
 import io.github.muntashirakon.io.Paths;
@@ -59,23 +59,21 @@ public class PdfViewerActivity extends PerProcessActivity {
     private int mPageCount;
     private ArrayDeque<Integer> mExportPages;
     @Nullable
-    private DocumentFile mExportDirectory;
+    private Uri mExportDirectory;
     private String mExportExtension;
     private String mExportMimeType;
     private boolean mDestroyed;
-    private final ActivityResultLauncher<Intent> mExportDirectoryPicker = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), result -> {
-                Intent data = result.getData();
-                if (result.getResultCode() == RESULT_OK && data != null && data.getData() != null
-                        && mExportPages != null) {
-                    mExportDirectory = DocumentFile.fromTreeUri(this, data.getData());
+    private final ActivityResultLauncher<String> mExportDirectoryPicker = registerForActivityResult(
+            new FileDialog.Directory(R.string.fd_for_pages), directory -> {
+                if (directory != null && mExportPages != null) {
+                    mExportDirectory = directory;
                     exportNextPage();
                 }
             });
     private final ActivityResultLauncher<String> mExportPngDocument = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("image/png"), this::exportSinglePage);
+            new FileDialog.Save("image/png", R.string.fd_for_page), this::exportSinglePage);
     private final ActivityResultLauncher<String> mExportJpegDocument = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("image/jpeg"), this::exportSinglePage);
+            new FileDialog.Save("image/jpeg", R.string.fd_for_page), this::exportSinglePage);
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -203,7 +201,7 @@ public class PdfViewerActivity extends PerProcessActivity {
                 .setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, shareUri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(intent, null));
+        ShareActivity.show(this, intent);
     }
 
     private void showExportDialog() {
@@ -237,9 +235,7 @@ public class PdfViewerActivity extends PerProcessActivity {
                                 mExportPngDocument.launch(filename);
                             } else mExportJpegDocument.launch(filename);
                         } else {
-                            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            mExportDirectoryPicker.launch(intent);
+                            mExportDirectoryPicker.launch(null);
                         }
                     } catch (IllegalArgumentException e) {
                         Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -292,9 +288,8 @@ public class PdfViewerActivity extends PerProcessActivity {
                     try {
                         String name = getExportBaseName() + "-page-" + String.format(Locale.US, "%03d", pageIndex + 1)
                                 + "." + mExportExtension;
-                        DocumentFile file = mExportDirectory.createFile(mExportMimeType, name);
-                        if (file == null) throw new IOException("Unable to create export file");
-                        try (OutputStream output = getContentResolver().openOutputStream(file.getUri())) {
+                        Uri file = FileDialog.createIn(PdfViewerActivity.this, mExportDirectory, mExportMimeType, name, false);
+                        try (OutputStream output = getContentResolver().openOutputStream(file)) {
                             if (output == null || !bitmap.compress("png".equals(mExportExtension)
                                             ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG,
                                     95, output))

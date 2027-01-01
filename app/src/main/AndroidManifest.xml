@@ -628,6 +628,22 @@
             android:exported="false"
             android:label="@string/title_ui_tracker"
             android:theme="@style/AppTheme.TransparentBackground" />
+        <!-- Fork (白い熊, 2026-12-31): the file dialog; asked for only through filedialog/FileDialog. -->
+        <activity
+            android:name=".filedialog.FileDialogActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:theme="@style/AppTheme.TransparentBackground"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <!-- Fork (白い熊, 2026-12-31): the share dialog; it lays itself anew after a fold, so that an open editor stays. -->
+        <activity
+            android:name=".share.ShareActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:enableOnBackInvokedCallback="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/AppTheme.TransparentBackground" />
         <activity
             android:name=".misc.LabsActivity"
             android:enableOnBackInvokedCallback="true"
