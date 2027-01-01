@@ -17,7 +17,7 @@ From the build after `+142` the build counter restarts at `+000` on every new up
 version code is a number of its own that rises with every build. Nothing already published is ever
 retagged.
 
-## Unreleased
+## 4.1.1+2026-11-03.19-47.gdc4154f4+177 — 2027-01-01
 
 ### 白い熊 応用管理
 
@@ -56,6 +56,10 @@ retagged.
 - **An ordinary drive is no longer an alarm (+175).** While 白い熊 地図 is on the car screen, and for two
   minutes after, the notification needs six busy cores on average or a warm casing; elsewhere it
   stays at three cores. The heavy-load recording goes on unchanged, and notes each notification.
+
+### Upstream AppManager 4.1.1 at `dc4154f4`
+
+- No new upstream commits; the base is still `dc4154f4` (2026-11-03).
 
 ## 4.1.1+2026-11-03.19-47.gdc4154f4+174 — 2026-12-30
 

@@ -25,9 +25,9 @@ actions**, readable **per-app backups**, a **remote-triggerable settings export*
 **battery-exemption toggle** and an **EMUI startup-manager hand-off** to the automation sister app,
 and the **AM Debug** toolset unlocked in a normal release build.
 
-**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+174`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
+**📥 Latest release: [`4.1.1+2026-11-03.19-47.gdc4154f4+177`](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-oyokanri/releases)
 
-<sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **174**.</sub>
+<sub>Version reads as **upstream `4.1.1`**, rebased onto upstream commit **`dc4154f4` of 2026-11-03 19:47 UTC**, fork build **177**.</sub>
 
 </div>
 
@@ -466,6 +466,19 @@ per-uid with its own history chart, the other per-pid with process grouping and 
 And a tap on a row **unrolls a pane inside the list** instead of leaving it, with the facts the row
 has no space for and configurable action pills — Save APK (into a directory you pick) and Share APK
 among them.
+
+## 🗂️ One file dialog and one share dialog
+
+**Saving, opening and choosing a directory happen in our own dialog** — the same one as in the sister
+apps — instead of Android’s picker: a list in five looks and four orders, storages, the bookmarks of
+the file manager, the directories used last, a typed path, a new directory, and a second question
+before a file is replaced. It **searches names and tags** in the open directory and everything below
+it: by name, by tags (`sumo -- 相撲`) or by regular expression, with filters by kind, code, year and tag.
+The access to all files that it needs is requested right at the start, with a plain “Not now”.
+
+**Whatever is shared goes through our own share dialog**: every app is a pill that can be moved, hidden
+or given another name, icon and colour, and **direct targets** — one paired device, one chat — stand
+beside the apps.
 
 ## ❌ Main-list quick actions
 
